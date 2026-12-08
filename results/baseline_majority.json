@@ -1,0 +1,93 @@
+{
+  "note": "These baselines ignore the text. A model must beat them to show it learned something. The train file is class-balanced, so the majority label comes from the natural validation file.",
+  "validation_label_counts": {
+    "MEDIUM": 470,
+    "HIGH": 386,
+    "CRITICAL": 127,
+    "LOW": 17
+  },
+  "baselines": {
+    "majority_of_natural_validation": {
+      "predicts": "MEDIUM",
+      "tests": {
+        "severity_test.jsonl": {
+          "file": "severity_test.jsonl",
+          "all": {
+            "n": 1000,
+            "accuracy": 0.51,
+            "macro_f1": 0.16887417218543047
+          },
+          "nvd": {
+            "n": 379,
+            "accuracy": 0.5171503957783641,
+            "macro_f1": 0.17043478260869566
+          },
+          "cna": {
+            "n": 621,
+            "accuracy": 0.5056360708534622,
+            "macro_f1": 0.1679144385026738
+          }
+        },
+        "severity_test_balanced.jsonl": {
+          "file": "severity_test_balanced.jsonl",
+          "all": {
+            "n": 600,
+            "accuracy": 0.25,
+            "macro_f1": 0.1
+          },
+          "nvd": {
+            "n": 218,
+            "accuracy": 0.24311926605504589,
+            "macro_f1": 0.09778597785977859
+          },
+          "cna": {
+            "n": 382,
+            "accuracy": 0.25392670157068065,
+            "macro_f1": 0.10125260960334029
+          }
+        }
+      }
+    },
+    "always_medium": {
+      "predicts": "MEDIUM",
+      "tests": {
+        "severity_test.jsonl": {
+          "file": "severity_test.jsonl",
+          "all": {
+            "n": 1000,
+            "accuracy": 0.51,
+            "macro_f1": 0.16887417218543047
+          },
+          "nvd": {
+            "n": 379,
+            "accuracy": 0.5171503957783641,
+            "macro_f1": 0.17043478260869566
+          },
+          "cna": {
+            "n": 621,
+            "accuracy": 0.5056360708534622,
+            "macro_f1": 0.1679144385026738
+          }
+        },
+        "severity_test_balanced.jsonl": {
+          "file": "severity_test_balanced.jsonl",
+          "all": {
+            "n": 600,
+            "accuracy": 0.25,
+            "macro_f1": 0.1
+          },
+          "nvd": {
+            "n": 218,
+            "accuracy": 0.24311926605504589,
+            "macro_f1": 0.09778597785977859
+          },
+          "cna": {
+            "n": 382,
+            "accuracy": 0.25392670157068065,
+            "macro_f1": 0.10125260960334029
+          }
+        }
+      }
+    }
+  }
+}
