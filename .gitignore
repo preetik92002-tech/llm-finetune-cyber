@@ -22,7 +22,8 @@ models/
 checkpoints/
 outputs/
 
-# Zip made on Colab for downloading results
+# Text logs and the zip made on Colab for downloading results
+logs/
 results_download*.zip
 
 # Secrets
