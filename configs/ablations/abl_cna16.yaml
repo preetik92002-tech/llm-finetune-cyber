@@ -1,0 +1,41 @@
+# Ablation run: abl_cna16
+# Group: label_source. LoRA rank 16, 1,600 severity examples with about 16% CNA labels.
+# Same setup as the main run (configs/qlora_05b.yaml) except what is listed below, and ONE epoch.
+# These runs are experiments. Their results go to results/ablations/ and results/abl_cna16.json and
+# are never mixed with the main run. Run with src/run_ablations.py or by hand:
+#   python src/train.py --config configs/ablations/abl_cna16.yaml --output_dir <drive folder>/abl_cna16
+
+model_name: Qwen/Qwen2.5-0.5B-Instruct
+output_dir: outputs/ablations/abl_cna16      # own folder. Override with --output_dir (for example on Drive)
+results_subdir: ablations                 # the loss log goes to results/ablations/, apart from the main run
+
+# ---- Data ----
+train_file: data/processed/ablation/severity_train_cna16.jsonl
+max_samples: null
+max_samples_per_class: null        # null: use every line of the file (400 per class, made by src/make_label_source_sets.py)
+attack_file: data/processed/attack_train.jsonl
+max_attack_samples: 2000                  # same as the main run, so only the severity data changes
+
+# ---- Training length and size ----
+num_train_epochs: 1                       # the main run uses 2. Ablations use 1 to save time
+max_steps: null
+max_length: 512
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4            # 4 x 4 = 16 examples per optimizer step, as in the main run
+learning_rate: 0.0002
+warmup_steps: 30
+seed: 42
+
+# ---- LoRA ----
+lora:
+  r: 16                                  # same as the main run
+  alpha: 32                          # twice the rank, as in the main run (16 / 32)
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# ---- Checkpoints ----
+save_steps: 100
+save_total_limit: 3
+push_to_hub: false
+
+wandb_project: cyber-slm

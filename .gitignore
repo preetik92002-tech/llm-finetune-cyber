@@ -11,6 +11,9 @@ data/processed/stats.json
 # Backup of the dataset files, made by src/check_dataset_unchanged.py --save
 data/backup/
 
+# Small training sets for the label-source ablation, rebuilt by src/make_label_source_sets.py
+data/processed/ablation/
+
 # Model weights and checkpoints
 *.safetensors
 *.bin

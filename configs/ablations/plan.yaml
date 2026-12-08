@@ -1,0 +1,22 @@
+# Plan of the ablation runs (Tier 2). Read by src/run_ablations.py.
+# Every run has its own config file, its own output folder and its own result file name,
+# so no ablation can overwrite the main run (outputs/qlora_05b, results/finetuned_05b.json).
+# All runs use ONE epoch (the main run uses 2) and the same seed, batch size and evaluation settings.
+#
+# group      what changes
+# rank       the LoRA rank (8, 16, 32), with about 4,000 severity examples
+# size       the number of severity examples (1,000 and 2,000; the 4,000 point is abl_r16_n4000), rank 16
+# label_source  the share of CNA labels in the severity training data (16% and 50%), rank 16
+#
+# severity_examples is the number planned by the config. The real number is printed by train.py.
+# planned_steps is calculated with the formula of train.py (examples / 16 per step, 1 epoch,
+# severity + 2,000 ATT&CK examples). It is not a measurement.
+
+runs:
+  - {name: abl_r8_n4000,  config: configs/ablations/abl_r8_n4000.yaml,  group: rank,         rank: 8,  severity_examples: 4000, cna_share: null, planned_steps: 375}
+  - {name: abl_r16_n4000, config: configs/ablations/abl_r16_n4000.yaml, group: rank,         rank: 16, severity_examples: 4000, cna_share: null, planned_steps: 375}
+  - {name: abl_r32_n4000, config: configs/ablations/abl_r32_n4000.yaml, group: rank,         rank: 32, severity_examples: 4000, cna_share: null, planned_steps: 375}
+  - {name: abl_r16_n2000, config: configs/ablations/abl_r16_n2000.yaml, group: size,         rank: 16, severity_examples: 2000, cna_share: null, planned_steps: 250}
+  - {name: abl_r16_n1000, config: configs/ablations/abl_r16_n1000.yaml, group: size,         rank: 16, severity_examples: 1000, cna_share: null, planned_steps: 187}
+  - {name: abl_cna16,     config: configs/ablations/abl_cna16.yaml,     group: label_source, rank: 16, severity_examples: 1600, cna_share: 0.16, planned_steps: 225}
+  - {name: abl_cna50,     config: configs/ablations/abl_cna50.yaml,     group: label_source, rank: 16, severity_examples: 1600, cna_share: 0.50, planned_steps: 225}
