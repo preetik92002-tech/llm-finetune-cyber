@@ -55,6 +55,12 @@ Success looks like:
 - `clean_cves.py` prints the funnel, and it writes `data/processed/stats_clean.json` itself. The funnel now has a step "severity is not NONE".
 - The two builders print their step counts without an error.
 
+**Close other programs before running `build_cve_dataset.py`** (browsers use the most memory). Its near-duplicate step keeps a MinHash index of about 131,000 records in memory and needs several GB of free RAM. On 2026-12-08 a re-run stopped with `MemoryError` in that step while other programs were open.
+
+Status of the data files: the files in `data/processed/` come from an earlier successful build on this laptop. The re-run on 2026-12-08 was skipped, not fixed. `--compare` showed all 7 dataset files unchanged. A later re-run is only an optional reproducibility check.
+
+If `python` stops with `OpenBLAS error: Memory allocation still failed`, run `$env:OPENBLAS_NUM_THREADS = "1"` first in the same PowerShell window. It lowers the memory that the maths library asks for.
+
 ### 1.4 Compare
 
 ```

@@ -291,3 +291,19 @@ Commit: `f004ff8` (14:45).
 **What is still open.** Rebuilding the cleaned file and the datasets on the laptop (and comparing the hashes), the 10-step test, the training, all model evaluations, the Hub upload and the model card values. All of these are Pending.
 
 **What I learned.** A fingerprint check before a rebuild is cheap, and it protects every later comparison.
+
+---
+
+## Session 16: A re-run that ran out of memory
+
+**Goal.** Refresh the cleaning stats, run the dataset builders once more and compare the files with a saved fingerprint, before the main Colab run.
+
+**What happened.** I saved the fingerprints of the 7 dataset files and ran `clean_cves.py`. It worked and rewrote `cves_clean.jsonl` and `stats_clean.json`. Then `build_cve_dataset.py` stopped with a `MemoryError` in the near-duplicate step ([E20](errors-and-fixes.md#e20)). That step keeps a MinHash index for about 131,000 records and needs several GB of free RAM. Other programs were using most of the 5.85 GB of this laptop.
+
+**How I found the cause.** The traceback ended inside `datasketch` while inserting into the index, and the exact dedup step before it had finished. The free memory was about 0.6 GB.
+
+**What I decided.** I did not retry and I did not change `num_perm`, because that would change the result. The check script showed that all 7 dataset files were unchanged, so the earlier build is still valid. The first successful build ran earlier on this laptop. This re-run was skipped, not fixed. Running it once more when memory is free is only an optional reproducibility check.
+
+**A second memory problem.** Later, `baseline_majority.py` and `make_figures.py` failed at start-up with an OpenBLAS memory error ([E21](errors-and-fixes.md#e21)). Setting `OPENBLAS_NUM_THREADS=1` fixed it without any code change.
+
+**What I learned.** Saving fingerprints before a rebuild paid off at once: a failed rebuild is harmless when I can prove the files did not change. I also learned to close other programs before the memory-heavy steps. I have not written any new numbers into the docs in this session.
