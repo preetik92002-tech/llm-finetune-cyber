@@ -7,8 +7,11 @@ Modes
 
 Metrics
   severity : accuracy, macro-F1, confusion matrix, unparseable count.
-             Also reported separately for samples with cvss_source = nvd and = cna
-             (results JSON key "severity_by_source", with sample counts).
+             It runs on both severity test files in one run (the natural mix and the
+             balanced one). For each file the metrics are reported for all samples, only
+             cvss_source = nvd, and only cvss_source = cna, each with its sample count.
+             Two simple baselines are added to each file: the majority label of the natural
+             validation file, and "always MEDIUM". Results JSON key: "severity_tests".
   ATT&CK   : exact-match accuracy on the technique id, parent-technique accuracy
              (T1566 for T1566.001), unparseable count, ids that do not exist
   halluc.  : how often the model gives a severity for CVE ids that do not exist
@@ -16,13 +19,15 @@ Metrics
 Outputs (in results/)
   <name>.json                       all metrics and the run settings
   <name>_predictions.jsonl          gold answer, parsed prediction and raw output per example
-  <name>_severity_confusion.png     confusion matrix plot
+  <name>_<test file>_confusion.png  confusion matrix plot, one per severity test file
   <name>_attack_accuracy.png        ATT&CK accuracy bars
 
 Examples
-  python src/evaluate.py --mode zero-shot --model Qwen/Qwen2.5-1.5B-Instruct
-  python src/evaluate.py --mode few-shot  --model Qwen/Qwen2.5-1.5B-Instruct --few-shot-k 4
-  python src/evaluate.py --mode fine-tuned --model Qwen/Qwen2.5-1.5B-Instruct --adapter outputs/qlora_main
+  python src/evaluate.py --mode zero-shot --model Qwen/Qwen2.5-0.5B-Instruct
+  python src/evaluate.py --mode few-shot  --model Qwen/Qwen2.5-0.5B-Instruct --few-shot-k 4
+  python src/evaluate.py --mode fine-tuned --model Qwen/Qwen2.5-0.5B-Instruct --adapter outputs/qlora_05b
+
+In fine-tuned mode the script stops if the adapter was trained on a different base model.
 
 Needs a CUDA GPU for reasonable speed (use Colab). It also runs on CPU, very slowly.
 """
@@ -207,26 +212,56 @@ def warn_if_mostly_unparseable(task, outputs, parsed, show=3):
             print(f"  {o[:300]!r}")
 
 
-def majority_baseline(train_path, golds, sources):
-    """Severity metrics of a model that always predicts the most frequent train label.
+def check_adapter_matches_model(adapter, model_name):
+    """Stop with a clear message if the adapter was trained on a different base model.
 
-    The train file is class-balanced on purpose (capped per class), so several labels
-    can tie for most frequent. A tie is broken by label name and reported under
-    "tied_labels", so nobody mistakes the choice for a real finding.
+    An adapter only works with the base model it was trained on. A mismatch (for
+    example a 0.5B adapter on the 1.5B model) either fails with a confusing error or,
+    worse, gives wrong answers. The adapter folder records its base model in
+    adapter_config.json. A Hub id (not a local folder) is not checked.
     """
-    path = Path(train_path)
-    if not path.exists() or not path.stat().st_size:
-        return {"note": f"{path.name} is missing or empty, so there is no majority baseline"}
-    counts = Counter(r["messages"][-1]["content"].strip().upper() for r in read_jsonl(path))
-    top = max(counts.values())
-    tied = sorted(label for label, c in counts.items() if c == top)
-    label = tied[0]
-    result = {"predicts": label, "train_label_counts": dict(counts), "tied_labels": tied,
-              "metrics": severity_by_source(golds, [label] * len(golds), sources)}
-    all_part = result["metrics"]["all"]
-    print(f"Majority baseline (always '{label}'{', tie: ' + ', '.join(tied) if len(tied) > 1 else ''}): "
-          f"accuracy {all_part['accuracy']:.3f}, macro-F1 {all_part['macro_f1']:.3f}")
-    return result
+    config = Path(adapter) / "adapter_config.json"
+    if not Path(adapter).is_dir():
+        print(f"Adapter '{adapter}' is not a local folder, so the base-model check is skipped.")
+        return
+    if not config.exists():
+        raise SystemExit(f"No adapter_config.json in {adapter}. Is this the adapter folder? (Training saves it in output_dir.)")
+    trained_on = json.loads(config.read_text(encoding="utf-8")).get("base_model_name_or_path")
+    if trained_on != model_name:
+        raise SystemExit(
+            f"Model mismatch. The adapter was trained on '{trained_on}' but --model is '{model_name}'. "
+            f"Use --model {trained_on}."
+        )
+    print(f"Adapter check passed: trained on {trained_on}.")
+
+
+def majority_baselines(val_path, golds, sources):
+    """Two simple baselines that need no model. A real model must beat both.
+
+    1. majority_of_natural_validation: always answer the most frequent label of the
+       natural validation file. The train file is class-balanced on purpose, so three
+       labels tie there and "most frequent" would mean nothing.
+    2. always_medium: always answer MEDIUM. It is the most common class in the natural
+       data. It is listed on its own so the choice is visible.
+    Both are measured on the test file that is being evaluated.
+    """
+    out = {}
+    path = Path(val_path)
+    if path.exists() and path.stat().st_size:
+        counts = Counter(r["messages"][-1]["content"].strip().upper() for r in read_jsonl(path))
+        label = counts.most_common(1)[0][0]
+        out["majority_of_natural_validation"] = {
+            "predicts": label, "validation_label_counts": dict(counts),
+            "metrics": severity_by_source(golds, [label] * len(golds), sources)}
+    else:
+        out["majority_of_natural_validation"] = {"note": f"{path.name} is missing or empty"}
+    out["always_medium"] = {"predicts": "MEDIUM",
+                            "metrics": severity_by_source(golds, ["MEDIUM"] * len(golds), sources)}
+    for key, entry in out.items():
+        if "metrics" in entry:
+            m = entry["metrics"]["all"]
+            print(f"  Baseline {key} (always {entry['predicts']}): accuracy {m['accuracy']:.3f}, macro-F1 {m['macro_f1']:.3f}")
+    return out
 
 
 def severity_by_source(golds, preds, sources):
@@ -393,7 +428,11 @@ def main():
     p.add_argument("--mode", required=True, choices=["zero-shot", "few-shot", "fine-tuned"])
     p.add_argument("--adapter", help="path or Hub id of the LoRA adapter (fine-tuned mode)")
     p.add_argument("--task", default="both", choices=["severity", "attack", "both"])
-    p.add_argument("--severity-test", default=str(PROCESSED / "severity_test.jsonl"))
+    p.add_argument("--severity-test", nargs="+",
+                   default=[str(PROCESSED / "severity_test.jsonl"), str(PROCESSED / "severity_test_balanced.jsonl")],
+                   help="one or more severity test files (default: the natural and the balanced test file)")
+    p.add_argument("--severity-val", default=str(PROCESSED / "severity_val.jsonl"),
+                   help="natural validation file, used for the majority-class baseline")
     p.add_argument("--attack-test", default=str(PROCESSED / "attack_test.jsonl"))
     p.add_argument("--severity-train", default=str(PROCESSED / "severity_train.jsonl"), help="source of few-shot examples")
     p.add_argument("--attack-train", default=str(PROCESSED / "attack_train.jsonl"), help="source of few-shot examples")
@@ -414,33 +453,41 @@ def main():
         raise SystemExit("--adapter is only used with --mode fine-tuned.")
     name = args.name or f"{args.mode}_{args.model.split('/')[-1]}"
     RESULTS.mkdir(exist_ok=True)
+    if args.mode == "fine-tuned":
+        check_adapter_matches_model(args.adapter, args.model)  # stop early if adapter and model do not match
 
     # ---- Load the model ----
     model, tokenizer = load_model(args)
     result = {"run": {k: v for k, v in vars(args).items()}}
     predictions = []
 
-    # ---- Severity ----
+    # ---- Severity: one pass per test file (natural mix, then balanced) ----
+    result["severity_tests"] = {}
     if args.task in ("severity", "both"):
-        print("Severity test set")
-        rows = load_test_rows(args.severity_test, args.max_samples, args.seed)
         shots = pick_shots(args.severity_train, args.few_shot_k, args.seed, True) if args.mode == "few-shot" else []
-        outputs = generate(model, tokenizer, [build_messages(r["prompt"], shots) for r in rows],
-                           args.batch_size, args.max_new_tokens)
-        golds = [r["gold"].upper() for r in rows]
-        preds = [parse_severity(o) for o in outputs]
-        warn_if_mostly_unparseable("severity", outputs, preds)  # shows raw outputs when the parser fails a lot
-        sources = [r["source"] for r in rows]  # "nvd", "cna" or None
-        # "severity" keeps the all-samples metrics (other scripts read it).
-        # "severity_by_source" holds the same metrics for all, nvd and cna.
-        result["severity"] = severity_metrics(golds, preds)
-        result["severity_by_source"] = severity_by_source(golds, preds, sources)
-        # Majority-class baseline: always answer the most frequent label of the train set.
-        # A model has to beat this to show it learned something.
-        result["severity_majority_baseline"] = majority_baseline(args.severity_train, golds, sources)
-        plot_confusion(result["severity"], RESULTS / f"{name}_severity_confusion.png", f"Severity: {name}")
-        predictions += [{"task": "severity", "cvss_source": src, "gold": g, "pred": pr, "raw": o}
-                        for g, pr, o, src in zip(golds, preds, outputs, sources)]
+        for test_path in args.severity_test:
+            stem = Path(test_path).stem  # severity_test or severity_test_balanced
+            print(f"Severity test set: {stem}")
+            rows = load_test_rows(test_path, args.max_samples, args.seed)
+            outputs = generate(model, tokenizer, [build_messages(r["prompt"], shots) for r in rows],
+                               args.batch_size, args.max_new_tokens)
+            golds = [r["gold"].upper() for r in rows]
+            preds = [parse_severity(o) for o in outputs]
+            warn_if_mostly_unparseable(f"severity ({stem})", outputs, preds)  # shows raw outputs when the parser fails a lot
+            sources = [r["source"] for r in rows]  # "nvd", "cna" or None
+            metrics = severity_metrics(golds, preds)
+            result["severity_tests"][stem] = {
+                "severity": metrics,  # all samples
+                "by_source": severity_by_source(golds, preds, sources),  # all, nvd, cna
+                "majority_baselines": majority_baselines(args.severity_val, golds, sources),
+            }
+            plot_confusion(metrics, RESULTS / f"{name}_{stem}_confusion.png", f"{stem}: {name}")
+            predictions += [{"task": "severity", "test_file": stem, "cvss_source": src, "gold": g, "pred": pr, "raw": o}
+                            for g, pr, o, src in zip(golds, preds, outputs, sources)]
+        # "severity" and "severity_by_source" copy the FIRST test file, so older scripts keep working.
+        first = next(iter(result["severity_tests"].values()))
+        result["severity"] = first["severity"]
+        result["severity_by_source"] = first["by_source"]
 
     # ---- ATT&CK ----
     if args.task in ("attack", "both"):
@@ -463,8 +510,9 @@ def main():
     if args.hallucination_n > 0:
         print("Hallucination check")
         system = DEFAULT_SEVERITY_SYSTEM
-        if Path(args.severity_test).exists() and Path(args.severity_test).stat().st_size:
-            system = read_jsonl(args.severity_test)[0]["messages"][0]["content"]  # same system prompt as training
+        first_test = Path(args.severity_test[0])
+        if first_test.exists() and first_test.stat().st_size:
+            system = read_jsonl(first_test)[0]["messages"][0]["content"]  # same system prompt as training
         result["hallucination"] = hallucination_check(model, tokenizer, system, args.hallucination_n,
                                                       args.seed, args.batch_size, args.max_new_tokens)
 
@@ -475,17 +523,17 @@ def main():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     # ---- Short summary ----
-    if "severity" in result:
-        s = result["severity"]
-        print(f"Severity: accuracy {s['accuracy']:.3f}, macro-F1 {s['macro_f1']:.3f}, unparseable {s['unparseable']}/{s['n']}")
+    for stem, entry in result["severity_tests"].items():
+        s = entry["severity"]
+        print(f"Severity ({stem}): accuracy {s['accuracy']:.3f}, macro-F1 {s['macro_f1']:.3f}, unparseable {s['unparseable']}/{s['n']}")
         for part in ("nvd", "cna"):  # the same numbers per label source
-            p = result["severity_by_source"][part]
-            if p["n"]:
-                print(f"  {part.upper()} only: n={p['n']}, accuracy {p['accuracy']:.3f}, macro-F1 {p['macro_f1']:.3f}")
+            q = entry["by_source"][part]
+            if q["n"]:
+                print(f"  {part.upper()} only: n={q['n']}, accuracy {q['accuracy']:.3f}, macro-F1 {q['macro_f1']:.3f}")
             else:
                 print(f"  {part.upper()} only: n=0")
-        if result["severity_by_source"].get("note"):
-            print("  " + result["severity_by_source"]["note"])
+        if entry["by_source"].get("note"):
+            print("  " + entry["by_source"]["note"])
     if "attack" in result:
         a = result["attack"]
         print(f"ATT&CK: exact {a['exact_match_accuracy']:.3f}, parent {a['parent_accuracy']:.3f}, unparseable {a['unparseable']}/{a['n']}")

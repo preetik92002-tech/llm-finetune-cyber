@@ -1,0 +1,43 @@
+{
+  "model": "TF-IDF (1-2 grams) + logistic regression",
+  "train_examples": 7343,
+  "features": 34121,
+  "tests": {
+    "severity_test.jsonl": {
+      "file": "severity_test.jsonl",
+      "all": {
+        "n": 1000,
+        "accuracy": 0.535,
+        "macro_f1": 0.4475465853214592
+      },
+      "nvd": {
+        "n": 379,
+        "accuracy": 0.6279683377308707,
+        "macro_f1": 0.4929217920024358
+      },
+      "cna": {
+        "n": 621,
+        "accuracy": 0.4782608695652174,
+        "macro_f1": 0.39701288139145813
+      }
+    },
+    "severity_test_balanced.jsonl": {
+      "file": "severity_test_balanced.jsonl",
+      "all": {
+        "n": 600,
+        "accuracy": 0.5516666666666666,
+        "macro_f1": 0.549249132757302
+      },
+      "nvd": {
+        "n": 218,
+        "accuracy": 0.6743119266055045,
+        "macro_f1": 0.6378214091398525
+      },
+      "cna": {
+        "n": 382,
+        "accuracy": 0.4816753926701571,
+        "macro_f1": 0.48992982744508146
+      }
+    }
+  }
+}
