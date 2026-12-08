@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Update rule: after every future change to code or data, update the affected docs section and add an entry to [journal.md](journal.md).** Numbers must come from files in this repo (`data/processed/stats_*.json`, `results/*.json`, `configs/`). If something has not run yet, write "Pending". Never put secrets, tokens, e-mail addresses or local paths with a user name in the docs.
+> **Update rule: after every future change to code or data, update the affected docs section and add an entry to [journal.md](journal.md).** After every run, also fill the row in [experiment-log.md](experiment-log.md) and run `python src/collect_results.py --write docs/resume-facts.md`. Numbers must come from files in this repo (`data/processed/stats_*.json`, `results/*.json`, `configs/`). If something has not run yet, write "Pending". Never put secrets, tokens, e-mail addresses or local paths with a user name in the docs.
 
 Home: [project README](../README.md)
 
@@ -12,6 +12,11 @@ Home: [project README](../README.md)
 | [errors-and-fixes.md](errors-and-fixes.md) | Table of every error: symptom, text, cause, fix, check, lesson |
 | [metrics.md](metrics.md) | All metrics by stage. Real values only, otherwise "Pending" |
 | [glossary.md](glossary.md) | Simple definitions of the terms used |
+| [evaluation-protocol.md](evaluation-protocol.md) | Exact test files, metrics, decoding settings, parsing rules and the fairness rule |
+| [experiment-log.md](experiment-log.md) | One row per run: config, seed, date, hardware, time, metrics, result file |
+| [roadmap-advanced.md](roadmap-advanced.md) | Planned experiments beyond one run (Tier 1, Tier 2, Tier 3): hypothesis, command, metric, acceptance check, allowed claim |
+| [error-analysis-template.md](error-analysis-template.md) | How to sort 30 sampled mistakes into fixed categories |
+| [resume-facts.md](resume-facts.md) | Every quotable number with its source file and status (generated, do not edit by hand) |
 | [run-sheet.md](run-sheet.md) | Copy-and-paste steps for the laptop and for Colab, what success looks like, what to paste back, how to resume |
 | [interview-qa.md](interview-qa.md) | Interview questions (empty for now) |
 
@@ -23,12 +28,12 @@ Home: [project README](../README.md)
 | [02](stage-02-data-collection/README.md) | Data collection | Done |
 | [03](stage-03-data-cleaning/README.md) | Data cleaning | Done (re-run Pending) |
 | [04](stage-04-dataset-building/README.md) | Dataset building | Done |
-| [05](stage-05-smoke-test/README.md) | Smoke test | In progress |
-| [06](stage-06-qlora-training/README.md) | QLoRA training | In progress |
-| [07](stage-07-evaluation/README.md) | Evaluation | In progress |
-| [08](stage-08-ablations/README.md) | Ablations | In progress |
-| [09](stage-09-results-and-model-card/README.md) | Results and model card | In progress |
-| [10](stage-10-extensions/README.md) | Extensions | Todo |
+| [05](stage-05-smoke-test/README.md) | Smoke test | Done (a code check, not a result) |
+| [06](stage-06-qlora-training/README.md) | QLoRA training | Pending |
+| [07](stage-07-evaluation/README.md) | Evaluation | Pending (baselines done) |
+| [08](stage-08-ablations/README.md) | Ablations | Pending (7 runs planned) |
+| [09](stage-09-results-and-model-card/README.md) | Results and model card | Pending (draft card) |
+| [10](stage-10-extensions/README.md) | Extensions | Planned (nothing run) |
 
 Each stage page has the same sections: goal, concepts, flowchart, what the code does, how to run, results and metrics, errors faced, what was learned, navigation.
 
