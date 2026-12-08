@@ -133,3 +133,52 @@ Use the same config and the same data files as the first run. If the files in `d
 4. Run `python src\make_figures.py` to draw the training loss and evaluation charts.
 
 Files to commit after Colab: the files in `results/` (json, png, md) and `results/smoke/`. Do not commit the adapter, the checkpoints, `logs/`, `results_download.zip` or `data/backup/`.
+
+## 4. Experiments (Tier 1 and Tier 2)
+
+Do this only after the main run and the main evaluation are finished. The plan, hypotheses and what may be claimed are in [roadmap-advanced.md](roadmap-advanced.md). The commands run from `notebooks/colab_experiments.ipynb`. The main notebook `colab_main_run.ipynb` is not changed.
+
+**On the laptop, before Colab (once):**
+
+```
+python src\baseline_tfidf.py
+```
+
+It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example, with the CVE id). The paired test needs this file in the repository. The numbers in `results/baseline_tfidf.json` stay the same if the package versions are the same.
+
+**On Colab:** open `notebooks/colab_experiments.ipynb`. Cells 0.1 to 0.4 are the setup (GPU check, clone or pull, install, Drive and shared settings). They stop with a clear message if the main adapter is missing or was trained on another base model.
+
+| Cell | Job | Paste back |
+|---|---|---|
+| 1.1 | Make sure the TF-IDF predictions file exists (CPU) | Printed lines |
+| 1.2 | Fine-tuned model on both severity test files, with label probabilities | Summary lines. Tell me if they differ from the main evaluation. |
+| 1.3 | Bootstrap intervals and paired tests against TF-IDF (CPU) | All printed lines |
+| 1.4 | Per-class F1 and confusion matrices | The per-class table |
+| 1.5 | 30 sampled mistakes to a CSV | Printed lines. Then sort the CSV by hand. |
+| 1.6 | Merge the adapter and compare outputs | Printed lines |
+| 1.7 | 4-bit against fp16 | Printed lines |
+| 1.8 | Forgetting check on ARC-Easy | The printed line |
+| 1.9 | Calibration | Printed lines |
+| 1.10 | Save the Tier 1 results (zip download) | Nothing |
+| 2.1 to 2.4 | Label-source sets, plan, ablation runs (`RUN_NAMES`), table and charts | The last 20 lines of 2.3 and the table of 2.4 |
+| 2.5 | Facts table, save the Tier 2 results (zip download) | The facts table |
+
+Time: every experiment is "unknown until measured". Plan one or two per 2-hour session. If the session disconnects, run cells 0.2 and 0.4 again. A finished experiment is not repeated (ablations skip runs that have a result file; add `--resume` to continue a training run).
+
+**After Colab, on the laptop:**
+
+1. Unzip `results_experiments_tier1.zip` or `results_experiments_tier2.zip` into the project folder.
+2. Run `python src\collect_results.py --write docs/resume-facts.md` and read the changes.
+3. Fill the matching rows of [experiment-log.md](experiment-log.md) and add a journal entry. Do this only from the real result files.
+4. Commit `results/` and the docs. Do not commit `logs/`, the zips, `outputs/` or `data/processed/ablation/`.
+
+Common errors of this part:
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `has predictions without an 'id'` (cell 1.3) | The predictions file comes from an evaluation run before the id was saved | Run cell 1.2 again |
+| `The first tokens of the four labels are not all different` | The tokenizer gives two labels the same first token | Calibration cannot use this tokenizer. Tell me the message. |
+| `has no label_probs` (cell 1.9) | The evaluation was run without `--save-label-probs` | Run cell 1.2 |
+| `No adapter found in ...` (cell 0.4) | The main run is not finished or `ADAPTER` is wrong | Check the Drive folder of the main run |
+| `Not enough examples: class ..., source ...` (cell 2.1) | A class has too few examples of one label source | Lower `--per-class` or the CNA share, and tell me |
+| ARC-Easy download fails (cell 1.8) | No internet access or a Hub outage | Run the cell again later |
