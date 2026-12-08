@@ -1,0 +1,182 @@
+"""Collect every number that may be quoted (for example on a resume) with its source file.
+
+The script has a fixed list of facts. For each fact it opens the source file, reads the value
+and prints one table: group, fact, value, source file, status.
+  - status "Done"    the source file exists and holds the value
+  - status "Planned" the file does not exist yet (the value is "Pending")
+Nothing is typed by hand and nothing is estimated. A value that is computed from two numbers
+(for example a share) says so in the fact name.
+
+Usage:
+    python src/collect_results.py                              print the table
+    python src/collect_results.py --write docs/resume-facts.md  also write the markdown file
+
+Rule: a claim may only be used if its status is Done. Re-run this script after every new
+result file, then check the changes in the markdown file.
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PENDING = "Pending"
+
+
+def load(path):
+    """JSON file -> object, or None if the file is missing or broken."""
+    try:
+        return json.loads((ROOT / path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def dig(data, *keys):
+    """data[k1][k2]... or None if any key is missing."""
+    for key in keys:
+        try:
+            data = data[key]
+        except (KeyError, IndexError, TypeError):
+            return None
+    return data
+
+
+def num(value, digits=3):
+    if value is None:
+        return None
+    if isinstance(value, float):
+        return f"{value:.{digits}f}"
+    return f"{value:,}" if isinstance(value, int) else str(value)
+
+
+def share(part, whole):
+    return None if not whole or part is None else f"{100 * part / whole:.1f}%"
+
+
+def build_facts():
+    """The list of facts: (group, fact, source file, function that returns the value or None)."""
+    facts = []
+
+    def add(group, fact, source, getter):
+        facts.append((group, fact, source, getter))
+
+    # ---- Data ----
+    clean, cve, attack = "data/processed/stats_clean.json", "data/processed/stats_cve.json", "data/processed/stats_attack.json"
+    add("Data", "CVEs read from the raw NVD files (2022 to 2025)", clean, lambda: num(dig(load(clean), "cleaning_funnel", "read")))
+    add("Data", "Clean CVE records (after all filters)", clean, lambda: num(dig(load(clean), "cleaning_funnel", "description_long_enough")))
+    add("Data", "CVE records after exact and near-duplicate removal", cve, lambda: num(dig(load(cve), "steps", "2_near_dedup", "count")))
+    for key, name in (("5_final_train", "train"), ("5_final_val", "validation"), ("5_final_test", "natural test"), ("5_final_test_balanced", "balanced test")):
+        add("Data", f"Severity examples, {name} file", cve, lambda key=key: num(dig(load(cve), "steps", key, "count")))
+    for key, name in (("5_final_train", "final train"), ("5_final_test", "natural test")):
+        add("Data", f"CNA share of the {name} file (computed from the label-source counts)", cve,
+            lambda key=key: share(dig(load(cve), "steps", key, "cvss_source", "cna"), dig(load(cve), "steps", key, "count")))
+    add("Data", "ATT&CK usable examples", attack, lambda: num(dig(load(attack), "after_dedup")))
+    for split in ("train", "val", "test"):
+        add("Data", f"ATT&CK examples, {split} split", attack, lambda split=split: num(dig(load(attack), "splits", split, "examples")))
+
+    # ---- Baselines ----
+    tfidf, major = "results/baseline_tfidf.json", "results/baseline_majority.json"
+    for test_file, label in (("severity_test.jsonl", "natural test"), ("severity_test_balanced.jsonl", "balanced test")):
+        for part, part_label in (("all", "all labels"), ("nvd", "NVD labels"), ("cna", "CNA labels")):
+            add("Baselines", f"TF-IDF + logistic regression, macro-F1, {label}, {part_label}", tfidf,
+                lambda t=test_file, p=part: num(dig(load(tfidf), "tests", t, p, "macro_f1")))
+        add("Baselines", f"TF-IDF + logistic regression, accuracy, {label}", tfidf,
+            lambda t=test_file: num(dig(load(tfidf), "tests", t, "all", "accuracy")))
+        add("Baselines", f"Always-MEDIUM baseline, macro-F1, {label}", major,
+            lambda t=test_file: num(dig(load(major), "baselines", "always_medium", "tests", t, "all", "macro_f1")))
+
+    # ---- Training ----
+    train = "results/train_qlora_05b.json"
+    add("Training", "Main run: final training loss", train, lambda: num(dig(load(train), "final_train_loss"), 4))
+    add("Training", "Main run: training time in seconds", train, lambda: num(dig(load(train), "train_runtime_seconds"), 1))
+
+    # ---- Model evaluation ----
+    for run, run_label in (("zeroshot_05b", "zero-shot base"), ("fewshot_05b", "few-shot base"), ("finetuned_05b", "fine-tuned")):
+        path = f"results/{run}.json"
+        for test_file, label in (("severity_test", "natural test"), ("severity_test_balanced", "balanced test")):
+            for part, part_label in (("all", "all labels"), ("nvd", "NVD labels"), ("cna", "CNA labels")):
+                if test_file == "severity_test_balanced" and part != "all":
+                    continue
+                add("Model evaluation", f"{run_label}: severity macro-F1, {label}, {part_label}", path,
+                    lambda p=path, t=test_file, g=part: num(dig(load(p), "severity_tests", t, "by_source", g, "macro_f1")))
+        add("Model evaluation", f"{run_label}: ATT&CK exact-match accuracy", path, lambda p=path: num(dig(load(p), "attack", "exact_match_accuracy")))
+        add("Model evaluation", f"{run_label}: share of made-up CVE ids answered with a severity", path,
+            lambda p=path: num(dig(load(p), "hallucination", "hallucination_rate")))
+
+    # ---- Tier 1 ----
+    sig = "results/significance_finetuned_vs_tfidf.json"
+    add("Tier 1", "Fine-tuned minus TF-IDF, macro-F1 difference, natural test (paired bootstrap)", sig,
+        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_a_minus_b")))
+    add("Tier 1", "  95% interval of that difference, lower end", sig,
+        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_ci95", 0)))
+    add("Tier 1", "  95% interval of that difference, upper end", sig,
+        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_ci95", 1)))
+    add("Tier 1", "McNemar exact p value on accuracy, natural test", sig,
+        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "mcnemar_accuracy", "p_value"), 4))
+    merge = "results/merge_check.json"
+    add("Tier 1", "Adapter size on disk (MB)", merge, lambda: num(None if dig(load(merge), "adapter_folder_bytes") is None else dig(load(merge), "adapter_folder_bytes") / 1e6, 1))
+    add("Tier 1", "Trainable parameters (percent of the fp16 base)", merge, lambda: num(dig(load(merge), "trainable_percent"), 2))
+    add("Tier 1", "Merged vs adapter-only: identical labels", merge,
+        lambda: None if dig(load(merge), "identical_labels") is None else f"{dig(load(merge), 'identical_labels')} of {dig(load(merge), 'n')}")
+    prec = "results/precision_compare.json"
+    for i, label in ((0, "4-bit"), (1, "fp16")):
+        add("Tier 1", f"{label} inference: macro-F1 / peak GPU memory MB / tokens per second", prec,
+            lambda i=i: None if dig(load(prec), "runs", i, "macro_f1") is None else
+            f"{dig(load(prec), 'runs', i, 'macro_f1'):.3f} / {dig(load(prec), 'runs', i, 'peak_gpu_memory_mb'):.0f} / {dig(load(prec), 'runs', i, 'tokens_per_second_approx'):.1f}")
+    forget = "results/forgetting_arc_easy.json"
+    add("Tier 1", "ARC-Easy accuracy (300 questions): base model", forget, lambda: num(dig(load(forget), "base", "accuracy")))
+    add("Tier 1", "ARC-Easy accuracy (300 questions): fine-tuned model", forget, lambda: num(dig(load(forget), "finetuned", "accuracy")))
+    cal = "results/calibration_finetuned_05b.json"
+    add("Tier 1", "Expected calibration error, natural test", cal, lambda: num(dig(load(cal), "tests", "severity_test", "ece")))
+
+    # ---- Tier 2 ----
+    for name in ("abl_r8_n4000", "abl_r16_n4000", "abl_r32_n4000", "abl_r16_n2000", "abl_r16_n1000", "abl_cna16", "abl_cna50"):
+        path = f"results/{name}.json"
+        add("Tier 2", f"Ablation {name}: severity macro-F1, natural test (all / NVD / CNA)", path,
+            lambda p=path: None if dig(load(p), "severity_tests", "severity_test", "by_source", "all", "macro_f1") is None else
+            " / ".join(num(dig(load(p), "severity_tests", "severity_test", "by_source", g, "macro_f1")) for g in ("all", "nvd", "cna")))
+    return facts
+
+
+def build_rows():
+    rows = []
+    for group, fact, source, getter in build_facts():
+        value = getter()
+        exists = (ROOT / source).exists()
+        rows.append((group, fact, value if value is not None else PENDING, source if exists else f"{source} (file not found)",
+                     "Done" if value is not None else "Planned"))
+    return rows
+
+
+def to_markdown(rows):
+    done = sum(r[4] == "Done" for r in rows)
+    lines = [
+        "# Resume facts", "",
+        "Every number that may be quoted, with the file it comes from. This file is generated:",
+        "`python src/collect_results.py --write docs/resume-facts.md`. Do not edit it by hand.", "",
+        "- **Done**: the source file exists and holds the value.",
+        "- **Planned**: the file does not exist yet. The value is Pending and must not be quoted.",
+        "- A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.", "",
+        f"{done} of {len(rows)} facts are Done.", "",
+        "| Group | Fact | Value | Source file | Status |", "|---|---|---|---|---|",
+    ]
+    lines += [f"| {g} | {f} | {v} | `{s}` | {st} |" for g, f, v, s, st in rows]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--write", help="also write the table as markdown to this file")
+    args = parser.parse_args()
+    rows = build_rows()
+    width = max(len(r[1]) for r in rows)
+    print(f"{'Group':<17}{'Fact':<{width + 2}}{'Value':<22}Status   Source")
+    for g, f, v, s, st in rows:
+        print(f"{g:<17}{f:<{width + 2}}{str(v):<22}{st:<9}{s}")
+    if args.write:
+        (ROOT / args.write).write_text(to_markdown(rows), encoding="utf-8")
+        print(f"\nWrote {args.write}")
+
+
+if __name__ == "__main__":
+    main()
