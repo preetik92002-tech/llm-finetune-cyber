@@ -107,9 +107,11 @@ Source: `data/processed/stats_attack.json`.
 
 | Item | Value |
 |---|---|
-| Training loss at the first and last step | Pending |
-| Run time | Pending |
-| Adapter saved | Pending |
+| Training loss at the first and last logged step | 0.46 and 0.2003 (smoke test, 50 examples, not a result) |
+| Run time | 48.58 s for 20 steps on a Tesla T4 (smoke test, not a result) |
+| Adapter saved | Yes, on Colab (not in this repository) |
+
+Source: `results/smoke/smoke_test_log.txt`.
 
 ## Stage 06: QLoRA training (main run)
 

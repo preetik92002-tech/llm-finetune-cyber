@@ -1,41 +1,52 @@
 # Stage 10: Extensions
 
-**Status:** Todo
+**Status:** Planned. The experiments are written down and the scripts exist. Nothing has run.
 
 ## Goal
 
-After the main pipeline works, follow-up ideas are picked and tested one by one.
-Nothing here is planned in detail yet.
+After the main pipeline works, extra experiments check the finished model more closely and test a few ideas.
+They are planned in [docs/roadmap-advanced.md](../roadmap-advanced.md). This page is the stage summary.
 
 ## Concepts
 
-Ideas that may be tried, none started:
-
-- Predict the [CWE](../glossary.md#cwe) id of a CVE (the data already holds CWE ids).
-- Use other ATT&CK matrices (only Enterprise is used now).
-- A larger base model, if the small one is limited.
-- Compare NVD-scored and CNA-scored CVEs separately, since the label source is mixed ([stage 03](../stage-03-data-cleaning/README.md)).
+- **Tier 1: checks of the finished model.** Confidence intervals and a paired test against TF-IDF, per-class F1 and an error analysis, merging the adapter, 4-bit against fp16 inference, a forgetting check on ARC-Easy, and calibration. See [glossary](../glossary.md) for the terms.
+- **Tier 2: ablations.** LoRA rank, training-data size, and the share of CNA labels in training ([stage 08](../stage-08-ablations/README.md)).
+- **Tier 3: preference tuning (DPO).** Recommended to skip: the task has one correct label per example, so there is no real preference signal. The reasons are in the roadmap.
+- **Ideas not planned in detail:** predict the [CWE](../glossary.md#cwe) id of a CVE (the data holds CWE ids), use other ATT&CK matrices (only Enterprise is used now), try a larger base model.
+- A claim about an experiment is allowed only after it has run and a result file exists ([resume facts](../resume-facts.md)).
 
 ## Flowchart
 
 ```mermaid
-flowchart LR
-    A["Finished pipeline and results"] --> B["Choose one extension"]
-    B --> C["Repeat stages 04 to 09 for it"]
-    C --> D["Add a journal entry"]
+flowchart TD
+    A["Main run and main evaluation (stages 06 and 07)"] --> B["Tier 1: checks of the finished model"]
+    B --> C["Tier 2: ablations, if time allows"]
+    C --> D["collect_results.py: facts with source files"]
+    D --> E["Update docs, experiment log and journal"]
 ```
 
 ## What the code does
 
-No code yet.
+| Script | Experiment |
+|---|---|
+| [src/significance.py](../../src/significance.py) | Bootstrap 95% intervals, paired difference, McNemar test |
+| [src/make_error_sample.py](../../src/make_error_sample.py) | 30 sampled mistakes for manual sorting ([template](../error-analysis-template.md)) |
+| [src/merge_and_check.py](../../src/merge_and_check.py) | Merge the adapter, compare outputs, adapter size, trainable parameters |
+| [src/compare_precision.py](../../src/compare_precision.py) | 4-bit against fp16: accuracy, GPU memory, tokens per second |
+| [src/eval_forgetting.py](../../src/eval_forgetting.py) | ARC-Easy, 300 questions, base against fine-tuned |
+| [src/calibration.py](../../src/calibration.py) | Expected calibration error and reliability chart (needs `evaluate.py --save-label-probs`) |
+| [src/make_label_source_sets.py](../../src/make_label_source_sets.py), [src/run_ablations.py](../../src/run_ablations.py) | Label-source and other ablations |
+| [src/collect_results.py](../../src/collect_results.py) | The table of facts and source files |
+
+All of them run from `notebooks/colab_experiments.ipynb`.
 
 ## How to run
 
-Not applicable yet.
+Open `notebooks/colab_experiments.ipynb` on Colab after the main run is finished. Each cell has a note with what it does, what success looks like and what to paste back. See the [run sheet](../run-sheet.md).
 
 ## Results and metrics
 
-Pending. Nothing has run.
+Pending. Nothing has run. The planned results table is in the [README](../../README.md#checks-and-experiments) and the log is [experiment-log.md](../experiment-log.md).
 
 ## Errors faced in this stage
 
@@ -43,7 +54,7 @@ None yet.
 
 ## What was learned
 
-Pending.
+Pending. One lesson from planning: write the hypothesis and the acceptance check before the run, and decide what may be claimed afterwards.
 
 ## Navigation
 

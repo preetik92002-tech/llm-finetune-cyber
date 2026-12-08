@@ -1,7 +1,6 @@
 ---
 base_model: Qwen/Qwen2.5-0.5B-Instruct
 library_name: peft
-license: apache-2.0
 language:
   - en
 tags:
@@ -14,7 +13,7 @@ tags:
 
 # cyber-slm (LoRA adapter)
 
-> **Status: draft. No model has been trained or evaluated yet.** Every `TODO` below must be replaced with a real value before publishing. `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
+> **Status: draft. The main model has not been trained or evaluated yet, so every model metric below is `TODO` (Pending).** Replace each `TODO` with a value from a real result file before publishing. `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`. Values come from `docs/resume-facts.md`, which is generated from the result files.
 
 A LoRA adapter for `Qwen/Qwen2.5-0.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
 
@@ -25,12 +24,17 @@ Code and docs: https://github.com/preetik92002-tech/llm-finetune-cyber
 
 ## Intended use
 
-- **Intended:** defensive and educational work. Examples: triaging public vulnerability text, labelling threat reports with ATT&CK techniques, learning how CVE severity and ATT&CK labelling work, and research on small models.
-- **Data:** public data only. Do not send private, confidential or customer data to this model.
-- **Not intended:**
-  - the only basis for a patching or risk decision
-  - replacing the official CVSS score or analyst judgement
-  - generating exploits, attack tooling or instructions for attacking systems
+- **Intended:** defensive and educational work with **public** text. Examples: learning how CVE severity and ATT&CK labelling work, a first-pass sort of public vulnerability descriptions or public threat reports, and research on small models.
+- **Input:** short English text about a public CVE, or a short description of attacker behaviour.
+- **Output:** one severity label, or one ATT&CK technique id and name. A human should check it.
+
+## Out-of-scope use
+
+- **Do not use it for real security decisions.** It must not decide what to patch, what to accept as a risk, or how to respond to an incident. The official CVSS score and an analyst's judgement come first.
+- Do not give it private, confidential or customer data. It was only tested on public data.
+- Do not use it to build exploits, attack tools or instructions for attacking systems.
+- Do not rely on it for CVEs from other years, other languages or other scoring versions than CVSS v3.x. It was tested on CVEs published in 2025 only.
+- Do not treat a confident answer as a correct one. The model was trained to always answer with a label and it can answer for made-up ids.
 
 ## Data
 
@@ -39,7 +43,7 @@ Code and docs: https://github.com/preetik92002-tech/llm-finetune-cyber
 | NVD (National Vulnerability Database) | CVEs published 2022 to 2025: English description, CVSS v3.x base severity (NVD score first, CNA score if NVD has none), CWE ids | https://nvd.nist.gov |
 | MITRE ATT&CK Enterprise (STIX) | "uses" relationships from groups, malware and tools to techniques, with their description text | https://attack.mitre.org |
 
-ATT&CK® is a registered trademark of The MITRE Corporation. The ATT&CK data is used under MITRE's terms of use.
+ATT&CK® is a registered trademark of The MITRE Corporation. The ATT&CK data is used under MITRE's terms of use: "© The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation." The CVE data comes from the NVD API. This product uses the NVD API but is not endorsed or certified by the NVD.
 
 Processing (see `docs/stage-03-data-cleaning` and `docs/stage-04-dataset-building` in the repo):
 
@@ -55,7 +59,7 @@ Dataset sizes:
 | Severity (files) | 7,343 (2,000 each CRITICAL, HIGH, MEDIUM; 1,343 LOW) | 1,000 | 1,000 natural, plus 600 balanced (150 per class) |
 | Severity (used for training) | up to 1,000 per class, about 4,000 | not used for training | not used for training |
 
-The ATT&CK numbers come from `data/processed/stats.json`. Of the techniques in validation and test, 9 each do not appear in train. The severity numbers come from `data/processed/stats_cve.json`. CNA scores are 16.0% of the final train set but 62.1% of the natural test set (see Limitations).
+The ATT&CK numbers come from `data/processed/stats_attack.json`. Of the techniques in validation and test, 9 each do not appear in train. The severity numbers come from `data/processed/stats_cve.json`. CNA scores are 16.0% of the final train set but 62.1% of the natural test set (see Limitations).
 
 ## Training setup
 
@@ -78,7 +82,7 @@ Planned settings, from `configs/qlora_05b.yaml` (a free Colab T4 with limited ti
 
 ## Evaluation
 
-Run with `src/evaluate.py`. Metrics are on the 2025 severity test set and the ATT&CK test set (split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none are counted as wrong and reported as unparseable.
+Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, the same for every row). Test files: the natural 2025 severity file (1,000), the balanced severity file (600) and the ATT&CK test file (1,642, split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none are counted as wrong and reported as unparseable. Baselines are in the README (always MEDIUM, TF-IDF with logistic regression).
 
 | Metric | Zero-shot base | Few-shot base | This adapter |
 |---|---|---|---|
@@ -92,7 +96,16 @@ Run with `src/evaluate.py`. Metrics are on the 2025 severity test set and the AT
 | ATT&CK unparseable outputs | TODO | TODO | TODO |
 | Fake CVE ids answered with a severity (hallucination check) | TODO | TODO | TODO |
 
-Ablations (LoRA rank 8, 16, 64; 500, 2000, 5000 training examples): TODO: no runs yet. Summarise `results/ablations.md` once it exists.
+Experiments that have not run yet (all `TODO`): confidence intervals and a paired test against TF-IDF, merged-adapter check, 4-bit against fp16, forgetting check on 300 ARC-Easy questions, calibration, and the ablations (LoRA rank 8, 16, 32; 1,000, 2,000, 4,000 severity examples; 16% against 50% CNA labels in training). Plans: `docs/roadmap-advanced.md`.
+
+## Bias and label noise
+
+- **Two kinds of scorers.** A CVE score comes from the NVD analysts or from the CNA (often the vendor). The two can follow different habits. In this project the CNA share is 16.0% of the final train set and 62.1% of the natural test set. The model may learn the style of one scorer. Per-source metrics (NVD only, CNA only) are reported to show it.
+- **The label is a judgement.** CVSS scoring involves choices, so two analysts can give different severities to the same text. Some "mistakes" of the model may be disagreements about the label. A manual review of 30 sampled mistakes is planned (`docs/error-analysis-template.md`) and has not been done yet.
+- **Vendor and product coverage.** The data holds the CVEs that exist in the NVD, so popular vendors and products appear more often. Nothing was done to balance this.
+- **Selection.** CVEs without a CVSS v3 score and rejected CVEs were removed. Near-duplicate descriptions were removed (threshold 0.85), so templated advisories are under-represented.
+- **Class imbalance.** LOW is about 2% of the cleaned CVEs. The training set is capped per class, and the balanced test file has 150 per class, so reported scores depend on which test file is used.
+- **ATT&CK text.** The examples are MITRE's descriptions of how groups and software use techniques. They are short and uneven across groups.
 
 ## Limitations
 
@@ -105,6 +118,8 @@ Ablations (LoRA rank 8, 16, 64; 500, 2000, 5000 training examples): TODO: no run
 - ATT&CK covers the Enterprise matrix only. Each example has a single technique as the answer, while real behaviour often matches several.
 - Technique ids and names in the answers can be wrong or outdated as ATT&CK changes between versions.
 - Small model (0.5B parameters) and a small, partly capped training set. Results on other data, languages or newer CVEs may differ.
+- One training run (one seed) per configuration. The test files are small (1,000 and 600 severity examples), so differences of a few points can be noise. Intervals are given where they were computed.
+- Tested on CVEs published in 2025 only.
 - English only.
 
 ## How to use
@@ -126,3 +141,9 @@ inputs = tokenizer.apply_chat_template(messages, add_generation_prompt=True, ret
 output = model.generate(**inputs, max_new_tokens=16, do_sample=False)
 print(tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
+
+## License
+
+- Adapter and code license: **TODO (Pending): to be chosen by the author.** The upload script stops while this `TODO` is here.
+- Base model `Qwen/Qwen2.5-0.5B-Instruct`: Apache-2.0 according to the front matter of its official model card (checked on 2026-12-08). The author should confirm it again before publishing.
+- Data: NVD (see the notice above) and MITRE ATT&CK (see the notice above).

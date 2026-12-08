@@ -1,6 +1,6 @@
 # Stage 05: Smoke test
 
-**Status:** In progress. The code and config are written. They have not been run yet.
+**Status:** Done. The smoke test ran on a Tesla T4 on Colab (log: [results/smoke/smoke_test_log.txt](../../results/smoke/smoke_test_log.txt)). It is a code check, not a result.
 
 ## Goal
 
@@ -45,12 +45,18 @@ The Colab notebook clones the repo from GitHub, so `data/processed/severity_trai
 
 ## Results and metrics
 
+Values from the log. They describe a 50-example test of the code and must never be quoted as results.
+
 | Item | Value |
 |---|---|
-| Training loss, first and last step | Pending |
-| Run time | Pending |
-| GPU used | Pending |
-| Adapter saved | Pending |
+| GPU and precision | Tesla T4 (compute capability 7.5), fp16 |
+| Examples and steps | 50 examples, 20 steps |
+| Training loss, first and last logged step | 0.46 and 0.2003 (noisy: 50 examples) |
+| Mean training loss of the run | 0.4215 |
+| Run time | 48.58 s |
+| Gradient norm | `nan` in two of the first logged steps (the fp16 loss scaler may have skipped them; not confirmed). It was a number in all later steps. |
+| Trainable parameters by dtype before the float32 cast | 8,798,208 in bfloat16 (the LoRA adapters). After the cast: 8,798,208 in float32 ([E18](../errors-and-fixes.md#e18)) |
+| Adapter saved | Yes, in the Colab output folder (not part of this repository) |
 
 The loss chart `docs/images/training_loss.png` is created by `python src/make_figures.py` after a training run.
 

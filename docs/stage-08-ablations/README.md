@@ -1,68 +1,89 @@
 # Stage 08: Ablations
 
-**Status:** In progress. The plan and script are written. No run has finished yet.
+**Status:** Pending. Seven runs are planned and configured. No run has happened.
 
 ## Goal
 
-This stage changes one thing at a time (LoRA rank, or number of training examples) and measures again, to learn what matters.
-The result is a table and a plot of performance against data size.
+This stage changes one thing at a time (LoRA rank, number of training examples, or the share of CNA labels) and measures again, to learn what matters.
+Every ablation has its own config, output folder and result file, so it can never overwrite the main run.
 
 ## Concepts
 
-- An [ablation](../glossary.md#ablation) changes one setting and keeps the rest fixed, so any difference has one cause.
-- LoRA rank 8, 16 and 64 test how much adapter capacity helps.
-- Training sizes 500, 2000 and 5000 test how much data helps.
-- The default plan is "one at a time" (5 runs). The rank runs use 2000 examples. The size runs use rank 16. The run with rank 16 and 2000 examples is shared. `mode: grid` would run all 9 combinations.
-- A table of placeholders is not a result. The script now writes no table or plot until at least one run has metrics ([E10](../errors-and-fixes.md#e10)).
+- An [ablation](../glossary.md#ablation) changes one setting and keeps the rest fixed, so a difference has one cause.
+- **Rank** (8, 16, 32): how large the LoRA adapter is. Alpha is twice the rank in each run.
+- **Data size** (1,000, 2,000, 4,000 severity examples): how much training data helps. The 4,000 point is the same run as rank 16 in the rank group.
+- **Label source** (16% or 50% CNA labels in a 1,600-example training set): the test file is 62.1% CNA labels and the main training set 16.0%. See [stage 04](../stage-04-dataset-building/README.md).
+- All ablations use **one epoch** (the main run uses two) and the same seed, batch size, 2,000 ATT&CK examples and evaluation settings. They must never be mixed with the main run in a table.
+- One seed per run. A difference smaller than the bootstrap interval is "no clear difference" ([protocol](../evaluation-protocol.md#7-confidence-intervals-and-significance)).
+- A table of placeholders is not a result. The runner writes no table or chart until at least one run has a result file ([E10](../errors-and-fixes.md#e10)).
 
 ## Flowchart
 
 ```mermaid
 flowchart TD
-    A["configs/ablations.yaml"] --> B["Plan 5 runs"]
-    B --> C["For each run: write a config (rank, size)"]
-    C --> D["train.py"]
-    D --> E["evaluate.py"]
-    E --> F["results/ablation_run.json"]
-    F --> G["results/ablations.md and ablations_data_size.png"]
+    A["configs/ablations/plan.yaml"] --> B["For each run in --only"]
+    B --> C{"results/RUN.json exists?"}
+    C -- yes --> D["Skip"]
+    C -- no --> E["train.py with the run's own config and output folder"]
+    E --> F["evaluate.py with the shared settings"]
+    F --> G["results/RUN.json and RUN_predictions.jsonl"]
+    D --> H["results/ablations.md and ablations.png"]
+    G --> H
 ```
 
 ## What the code does
 
-- [configs/ablations.yaml](../../configs/ablations.yaml): base config `configs/qlora_main.yaml`, ranks 8, 16, 64, sizes 500, 2000, 5000, default rank 16, default size 2000, `alpha_multiplier: 2`, `attack_ratio: 1.0`.
-- [src/run_ablations.py](../../src/run_ablations.py): builds the plan, writes one config per run (no Hub push, no mid-run checkpoints), calls `train.py` and `evaluate.py`, skips runs that already have metrics, continues after a failed run, then builds the markdown table and the plot of macro-F1 and ATT&CK exact match against data size. `--dry-run` prints the plan. `--only-report` rebuilds the report from existing metrics.
+- [configs/ablations/plan.yaml](../../configs/ablations/plan.yaml): the 7 runs with group, rank, severity examples, CNA share and planned steps (calculated from the config, not measured).
+- `configs/ablations/abl_*.yaml`: one config per run. They differ from [configs/qlora_05b.yaml](../../configs/qlora_05b.yaml) only in rank and alpha, the number of severity examples (`max_samples_per_class`), the training file (label-source runs), the output folder, `results_subdir: ablations` and one epoch.
+- [src/make_label_source_sets.py](../../src/make_label_source_sets.py): builds the two label-source training sets (400 examples per class, nested, seeded) from `severity_train.jsonl`. It writes to `data/processed/ablation/`, which git ignores.
+- [src/run_ablations.py](../../src/run_ablations.py): trains and evaluates the runs named with `--only`, skips runs that have a result file, continues after a failed run, and builds `results/ablations.md` and `results/ablations.png`. `--dry-run` prints the plan, `--only-report` rebuilds the report, `--resume` continues a training run from its newest checkpoint.
 
-The five runs: `r8_n2000`, `r16_n2000`, `r64_n2000`, `r16_n500`, `r16_n5000`.
+| Run | Group | Severity examples | Rank | Planned steps |
+|---|---|---|---|---|
+| `abl_r8_n4000` | rank | about 4,000 | 8 | 375 |
+| `abl_r16_n4000` | rank and size | about 4,000 | 16 | 375 |
+| `abl_r32_n4000` | rank | about 4,000 | 32 | 375 |
+| `abl_r16_n2000` | size | about 2,000 | 16 | 250 |
+| `abl_r16_n1000` | size | about 1,000 | 16 | 187 |
+| `abl_cna16` | label source | 1,600 (16% CNA) | 16 | 225 |
+| `abl_cna50` | label source | 1,600 (50% CNA) | 16 | 225 |
 
 ## How to run
 
-On Colab:
+On Colab, in `notebooks/colab_experiments.ipynb` (cells 2.1 to 2.4), or in a terminal:
 
 ```
+python src/make_label_source_sets.py
 python src/run_ablations.py --dry-run
-python src/run_ablations.py
+python src/run_ablations.py --output-root /content/drive/MyDrive/cyber-slm/ablations --only abl_r16_n4000
+python src/run_ablations.py --only-report
 ```
+
+The time of a run is unknown until measured. Plan one or two runs per 2-hour session.
 
 ## Results and metrics
 
-| Run | LoRA rank | Severity examples | Severity macro-F1 | ATT&CK exact match |
-|---|---|---|---|---|
-| r8_n2000 | 8 | 2000 | Pending | Pending |
-| r16_n2000 | 16 | 2000 | Pending | Pending |
-| r64_n2000 | 64 | 2000 | Pending | Pending |
-| r16_n500 | 16 | 500 | Pending | Pending |
-| r16_n5000 | 16 | 5000 | Pending | Pending |
+| Run | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
+|---|---|---|
+| abl_r8_n4000 | Pending | Pending |
+| abl_r16_n4000 | Pending | Pending |
+| abl_r32_n4000 | Pending | Pending |
+| abl_r16_n2000 | Pending | Pending |
+| abl_r16_n1000 | Pending | Pending |
+| abl_cna16 | Pending | Pending |
+| abl_cna50 | Pending | Pending |
 
-When a run finishes, `results/ablations.md` holds the full table and `results/ablations_data_size.png` the plot. A size of 5000 uses fewer examples if the severity train file is smaller.
+When a run finishes, `results/ablations.md` has the full table and `results/ablations.png` the charts.
 
 ## Errors faced in this stage
 
-- [E10](../errors-and-fixes.md#e10): the script wrote a results table although every run had failed.
+- [E10](../errors-and-fixes.md#e10): the earlier script wrote a results table although every run had failed.
 
 ## What was learned
 
 - Never publish a table that has no measured numbers.
 - Change one thing at a time. Otherwise the cause of a difference is unknown.
+- Give every experiment its own config, folder and result file, so the main run cannot be overwritten by accident.
 
 ## Navigation
 

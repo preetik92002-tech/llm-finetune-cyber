@@ -307,3 +307,27 @@ Commit: `f004ff8` (14:45).
 **A second memory problem.** Later, `baseline_majority.py` and `make_figures.py` failed at start-up with an OpenBLAS memory error ([E21](errors-and-fixes.md#e21)). Setting `OPENBLAS_NUM_THREADS=1` fixed it without any code change.
 
 **What I learned.** Saving fingerprints before a rebuild paid off at once: a failed rebuild is harmless when I can prove the files did not change. I also learned to close other programs before the memory-heavy steps. I have not written any new numbers into the docs in this session.
+
+---
+
+## Session 17: Planning the advanced experiments and a traceable results table
+
+**Goal.** Make the project more than one fine-tuning run, and make every number I might quote traceable to a file. No training and no model evaluation ran in this session.
+
+**What I wrote.**
+- `docs/roadmap-advanced.md`: for each experiment a hypothesis, the command, the metric, the cost ("unknown until measured"), an acceptance check and the sentence I may claim after a real run. Tier 1 is checks of the finished model, Tier 2 is three ablations, Tier 3 is a recommendation to skip preference tuning because the task has one correct label per example.
+- `docs/evaluation-protocol.md`: the exact test files, decoding settings, parsing rules, metrics and the fairness rule (same seed, output length, batch size and 4-bit setting for every compared run).
+- Scripts: `significance.py` (bootstrap intervals and a paired test), `make_error_sample.py`, `calibration.py`, `merge_and_check.py`, `compare_precision.py`, `eval_forgetting.py`, `make_label_source_sets.py`, `collect_results.py`, and a new `run_ablations.py` with seven configs in `configs/ablations/`. `evaluate.py` now saves the CVE id of each example and, with `--save-label-probs`, the label probabilities.
+- `notebooks/colab_experiments.ipynb` (outputs cleared) and a new section in `docs/run-sheet.md`. `colab_main_run.ipynb` is unchanged.
+- A rewritten README with a status table, results tables with Pending cells, limitations, reproduction steps, a repository tree and license notes. The model card now has out-of-scope use and a bias and label-noise section.
+- `docs/experiment-log.md` and `docs/resume-facts.md` (written by `collect_results.py`). When I generated it, 23 of 62 facts were Done: the data counts and the baselines. Every model fact was Planned.
+
+**What I checked.** The scripts compile. I tried the parts that need no GPU with made-up inputs: the paired test (the exact test gave the value I computed by hand), the calibration error, the error sample, the label-source sets, the ablation table and the facts table. The scripts that load a model (`merge_and_check.py`, `compare_precision.py`, `eval_forgetting.py`, the label probabilities in `evaluate.py`) have not run, so they may still need fixes on Colab.
+
+**The label-source sets.** `make_label_source_sets.py` built two sets of 1,600 examples (400 per class) from the train file, with CNA shares of exactly 16.0% and 50.0%. The train file has 1,173 CNA examples in total (210 CRITICAL, 310 HIGH, 308 MEDIUM, 345 LOW), so 200 per class is the most that is possible at 50%. This is a small experiment and it does not explain why the label source shifts.
+
+**Licenses.** I read the front matter of the official model card of `Qwen/Qwen2.5-0.5B-Instruct`: Apache-2.0. The ARC dataset card says CC BY-SA 4.0. The NVD notice text comes from its terms of use. The MITRE license text I could only read in copies on other sites, because the official page did not load, so I marked it "to be verified". My own license is Pending.
+
+**Correction to an earlier entry.** In session 12 I wrote that I did not know which component made the adapters bfloat16. The smoke-test log shows it: 8,798,208 trainable parameters, the LoRA adapters, were bfloat16 after the PEFT model was created, while the base model was float16. The log does not show which component chose bfloat16. After the float32 cast the same 8,798,208 parameters were float32 and the 20 steps ran. I updated E18.
+
+**What I learned.** Writing the hypothesis, the acceptance check and the allowed claim before an experiment keeps me from fitting the story to the numbers afterwards. A facts table that is generated from files cannot drift from the files.
