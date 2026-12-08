@@ -36,7 +36,7 @@ def main():
     val_path = PROCESSED / "severity_val.jsonl"
     if not val_path.exists() or not val_path.stat().st_size:
         raise SystemExit(f"{val_path} is missing or empty. Run src/build_cve_dataset.py first.")
-    _, val_labels, _ = read_split(val_path)
+    _, val_labels, _, _ = read_split(val_path)
     counts = Counter(val_labels)
     majority = counts.most_common(1)[0][0]
     print(f"Validation label counts: {dict(counts)}")
@@ -63,6 +63,7 @@ def main():
                 result["baselines"][name]["tests"][test_name] = {"note": "file is missing or empty"}
                 continue
             r = evaluate(lambda texts, label=label: [label] * len(texts), path)
+            r.pop("_rows", None)  # per-example rows are not needed for these simple baselines
             result["baselines"][name]["tests"][test_name] = r
             print(f"{name} (always {label}) on {test_name}: n={r['all']['n']}, "
                   f"accuracy {r['all']['accuracy']:.3f}, macro-F1 {r['all']['macro_f1']:.3f}")

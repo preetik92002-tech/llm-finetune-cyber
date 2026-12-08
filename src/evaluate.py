@@ -82,7 +82,8 @@ def load_test_rows(path, max_samples, seed):
     # so the source is then None.
     rows = [{"prompt": r["messages"][:-1],
              "gold": r["messages"][-1]["content"].strip(),
-             "source": (r.get("meta") or {}).get("cvss_source")} for r in read_jsonl(path)]
+             "source": (r.get("meta") or {}).get("cvss_source"),
+             "id": (r.get("meta") or {}).get("id")} for r in read_jsonl(path)]
     if not rows:
         raise SystemExit(f"{path} has no examples.")
     if max_samples and len(rows) > max_samples:
@@ -180,6 +181,37 @@ def generate(model, tokenizer, message_lists, batch_size, max_new_tokens):
 
 
 # ------------------------------------------------------------------ parsing
+def label_first_token_probs(model, tokenizer, message_lists, batch_size):
+    """Probability of each severity label, from ONE forward pass per prompt.
+
+    The model's answer starts with the first token of the label. This reads the
+    probability of the first token of CRITICAL, HIGH, MEDIUM and LOW at the answer
+    position, and rescales the four numbers so they add up to 1. This is a simple
+    confidence score. It is not exact (a label has several tokens), but the four
+    first tokens are different, which is checked below.
+    Returns a list of dicts: {"probs": {label: p}, "mass": share of the model's
+    probability that went to these four first tokens before rescaling}.
+    """
+    token_ids = {label: tokenizer.encode(label, add_special_tokens=False)[0] for label in SEVERITY_LABELS}
+    if len(set(token_ids.values())) != len(SEVERITY_LABELS):
+        raise SystemExit(f"The first tokens of the four labels are not all different ({token_ids}), "
+                         "so --save-label-probs cannot be used with this tokenizer.")
+    prompts = [tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True) for m in message_lists]
+    results = []
+    for i in range(0, len(prompts), batch_size):
+        enc = tokenizer(prompts[i : i + batch_size], return_tensors="pt", padding=True, truncation=True,
+                        max_length=MAX_PROMPT_TOKENS).to(model.device)
+        with torch.no_grad():
+            logits = model(**enc).logits[:, -1, :].float()  # last position (padding is on the left)
+        log_p = torch.log_softmax(logits, dim=-1)
+        chosen = torch.stack([log_p[:, token_ids[l]] for l in SEVERITY_LABELS], dim=1)
+        rescaled = torch.softmax(chosen, dim=-1)
+        mass = chosen.exp().sum(dim=1)
+        for row, m in zip(rescaled.tolist(), mass.tolist()):
+            results.append({"probs": dict(zip(SEVERITY_LABELS, row)), "mass": m})
+    return results
+
+
 def parse_severity(text):
     """First severity word in the output, upper-cased; None if there is none."""
     m = SEVERITY_RE.search(text)
@@ -442,6 +474,8 @@ def main():
     p.add_argument("--max-new-tokens", type=int, default=32)
     p.add_argument("--hallucination-n", type=int, default=50, help="made-up CVE ids to ask about (0 = skip)")
     p.add_argument("--no-4bit", action="store_true", help="load in 16-bit instead of 4-bit")
+    p.add_argument("--save-label-probs", action="store_true",
+                   help="also save the probability of each severity label per example (for src/calibration.py). Off by default.")
     p.add_argument("--name", help="output name; default is <mode>_<model>")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
@@ -482,8 +516,15 @@ def main():
                 "majority_baselines": majority_baselines(args.severity_val, golds, sources),
             }
             plot_confusion(metrics, RESULTS / f"{name}_{stem}_confusion.png", f"{stem}: {name}")
-            predictions += [{"task": "severity", "test_file": stem, "cvss_source": src, "gold": g, "pred": pr, "raw": o}
-                            for g, pr, o, src in zip(golds, preds, outputs, sources)]
+            rows_out = [{"task": "severity", "test_file": stem, "id": r["id"], "cvss_source": src,
+                         "gold": g, "pred": pr, "raw": o}
+                        for r, g, pr, o, src in zip(rows, golds, preds, outputs, sources)]
+            if args.save_label_probs:
+                print("  computing label probabilities")
+                scored = label_first_token_probs(model, tokenizer, [build_messages(r["prompt"], shots) for r in rows], args.batch_size)
+                for row_out, s in zip(rows_out, scored):
+                    row_out["label_probs"], row_out["label_mass"] = s["probs"], s["mass"]
+            predictions += rows_out
         # "severity" and "severity_by_source" copy the FIRST test file, so older scripts keep working.
         first = next(iter(result["severity_tests"].values()))
         result["severity"] = first["severity"]

@@ -29,13 +29,14 @@ LABELS = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
 
 
 def read_split(path):
-    """Read a severity chat file -> (texts, labels, sources).
+    """Read a severity chat file -> (texts, labels, sources, ids).
 
     text   = the CVE description (the user message without its fixed prefix)
     label  = the assistant answer
     source = meta.cvss_source ("nvd" or "cna"), or None if the file has no meta field
+    id     = meta.id (the CVE id), or None
     """
-    texts, labels, sources = [], [], []
+    texts, labels, sources, ids = [], [], [], []
     with open(path, encoding="utf-8") as f:
         for line in f:
             row = json.loads(line)
@@ -43,7 +44,8 @@ def read_split(path):
             texts.append(user[len(PREFIX):] if user.startswith(PREFIX) else user)
             labels.append(row["messages"][-1]["content"].strip().upper())
             sources.append((row.get("meta") or {}).get("cvss_source"))
-    return texts, labels, sources
+            ids.append((row.get("meta") or {}).get("id"))
+    return texts, labels, sources, ids
 
 
 def scores(gold, pred):
@@ -60,9 +62,11 @@ def scores(gold, pred):
 
 def evaluate(model_predict, path):
     """Metrics for one test file: all samples, NVD labels only, CNA labels only."""
-    texts, gold, sources = read_split(path)
+    texts, gold, sources, ids = read_split(path)
     pred = list(model_predict(texts))
     out = {"file": Path(path).name}
+    out["_rows"] = [{"test_file": Path(path).stem, "id": i, "cvss_source": src, "gold": g, "pred": pr}
+                   for i, src, g, pr in zip(ids, sources, gold, pred)]  # removed before saving the json
     for part in (None, "nvd", "cna"):
         idx = [i for i, s in enumerate(sources) if part is None or s == part]
         out["all" if part is None else part] = scores([gold[i] for i in idx], [pred[i] for i in idx])
@@ -74,6 +78,8 @@ def evaluate(model_predict, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(ROOT / "results" / "baseline_tfidf.json"))
+    parser.add_argument("--predictions-out", default=str(ROOT / "results" / "baseline_tfidf_predictions.jsonl"),
+                        help="one line per test example (id, gold, pred), used by src/significance.py")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -81,7 +87,7 @@ def main():
     train_path = PROCESSED / "severity_train.jsonl"
     if not train_path.exists() or not train_path.stat().st_size:
         raise SystemExit(f"{train_path} is missing or empty. Run stages 02 to 04 first.")
-    train_texts, train_labels, _ = read_split(train_path)
+    train_texts, train_labels, _, _ = read_split(train_path)
     print(f"Training examples: {len(train_texts)}")
 
     # ---- 2. Turn text into numbers: TF-IDF ----
@@ -106,6 +112,7 @@ def main():
 
     result = {"model": "TF-IDF (1-2 grams) + logistic regression", "train_examples": len(train_texts),
               "features": x_train.shape[1], "tests": {}}
+    all_rows = []
     for name in ("severity_test.jsonl", "severity_test_balanced.jsonl"):
         path = PROCESSED / name
         if not path.exists() or not path.stat().st_size:
@@ -113,6 +120,7 @@ def main():
             print(f"{name}: missing or empty, skipped")
             continue
         r = evaluate(predict, path)
+        all_rows += r.pop("_rows")  # per-example predictions go to their own file, not into the result json
         result["tests"][name] = r
         print(f"{name}: n={r['all']['n']} accuracy {r['all']['accuracy']:.3f} macro-F1 {r['all']['macro_f1']:.3f}")
         for part in ("nvd", "cna"):
@@ -126,6 +134,13 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(f"Saved {out}")
+
+    # Per-example predictions. The paired tests in src/significance.py need them.
+    pred_out = Path(args.predictions_out)
+    with pred_out.open("w", encoding="utf-8") as f:
+        for row in all_rows:
+            f.write(json.dumps(row) + "\n")
+    print(f"Saved {pred_out} ({len(all_rows)} lines)")
 
 
 if __name__ == "__main__":
