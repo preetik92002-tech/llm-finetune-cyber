@@ -9,7 +9,7 @@ The card is uploaded as the repo's README.md. Training checkpoints and optimizer
 files are not uploaded.
 
 Usage:
-    python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id your-name/cyber-slm-qlora
+    python src/upload_to_hub.py --adapter outputs/qlora_05b --repo-id your-name/cyber-slm-qlora
 """
 
 import argparse
@@ -25,7 +25,7 @@ IGNORE = ["checkpoint-*", "optimizer*", "scheduler*", "rng_state*", "trainer_sta
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--adapter", default="outputs/qlora_main", help="adapter folder (relative to the repo root)")
+    p.add_argument("--adapter", default="outputs/qlora_05b", help="adapter folder (relative to the repo root)")
     p.add_argument("--repo-id", required=True, help="e.g. your-name/cyber-slm-qlora")
     p.add_argument("--card", default="MODEL_CARD.md")
     p.add_argument("--public", action="store_true", help="make the repo public (default: private)")

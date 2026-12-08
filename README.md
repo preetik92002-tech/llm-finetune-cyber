@@ -1,6 +1,6 @@
 # cyber-slm: fine-tuning a small language model on cybersecurity data
 
-I am learning LLM fine-tuning by building this project step by step. The goal is a small model, trained with QLoRA, for two tasks:
+This project is a step-by-step way to learn LLM fine-tuning. The goal is a small model, trained with QLoRA, for two tasks:
 
 - **CVE severity:** given a CVE description, predict its CVSS v3 base severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
 - **ATT&CK mapping:** given a description of attacker behaviour, name the MITRE ATT&CK technique.
@@ -58,11 +58,11 @@ Data only. There are no model results yet. Full tables are in [metrics.md](docs/
 
 ![CVE data funnel](docs/images/cve_funnel.png)
 
-**Severity before duplicate removal:** CRITICAL 19,911 (14.3%), HIGH 51,750 (37.3%), MEDIUM 64,383 (46.4%), LOW 2,828 (2.0%), NONE 2 (now dropped). LOW is rare, so I will report macro-F1 and test on a class-balanced set as well.
+**Severity before duplicate removal:** CRITICAL 19,911 (14.3%), HIGH 51,750 (37.3%), MEDIUM 64,383 (46.4%), LOW 2,828 (2.0%), NONE 2 (now dropped). LOW is rare, so macro-F1 is reported and a class-balanced test set is used as well.
 
 **CVE dataset:** after duplicate removal 122,752 records remain (7,546 exact and 8,574 near-duplicates removed). Final sets: train 7,343 (2,000 each of CRITICAL, HIGH, MEDIUM and 1,343 LOW), validation 1,000, natural test 1,000 and balanced test 600 (150 per class). The train-leak check removed 0 records. The natural validation and test files hold only 17 and 26 LOW examples.
 
-**Label source:** NVD 90,275, CNA 48,599 overall. It shifts between splits: CNA scores are 16.0% of final train (1,173 of 7,343) but 62.1% of the natural test file (621 of 1,000). This is the biggest data problem I have found so far.
+**Label source:** NVD 90,275, CNA 48,599 overall. It shifts between splits: CNA scores are 16.0% of final train (1,173 of 7,343) but 62.1% of the natural test file (621 of 1,000). This is the biggest data problem found so far.
 
 ![Label source per split](docs/images/label_source_per_split.png)
 
@@ -99,7 +99,7 @@ Training and evaluation run on Google Colab with `requirements-train.txt` (see [
 
 - **No model has been trained or evaluated.** There are no metrics. Stages 05 to 09 are code and plans.
 - **Labels are CVSS scores, not ground truth.** They are partly a judgement and can differ between the NVD and CNAs. About 65% of the cleaned records have an NVD score and about 35% a CNA score.
-- **The label source shifts between train and test.** Final train has 16.0% CNA scores (1,173 of 7,343), validation 50.4% and the natural test file 62.1% (621 of 1,000). Before sampling it is 15.0% CNA in train and 61.7% in test. The model learns mostly NVD-style labels and is tested mostly on CNA-style ones, so a lower test score could come from this shift and not from the model. I have not checked why the mix shifts. `evaluate.py` reports the metrics per label source to separate the two.
+- **The label source shifts between train and test.** Final train has 16.0% CNA scores (1,173 of 7,343), validation 50.4% and the natural test file 62.1% (621 of 1,000). Before sampling it is 15.0% CNA in train and 61.7% in test. The model learns mostly NVD-style labels and is tested mostly on CNA-style ones, so a lower test score could come from this shift and not from the model. The reason for the shift has not been checked. `evaluate.py` reports the metrics per label source to separate the two.
 - **The classes are uneven.** LOW is about 2% of the cleaned records, and the natural validation and test files hold only 17 and 26 LOW examples, so LOW scores there are noisy. The balanced test file (150 per class) is the check for rare classes.
 - **A description does not always hold what the score depends on,** so some severity errors cannot be avoided from text alone.
 - **CVEs without a v3 score are dropped,** which can bias the data.
@@ -113,13 +113,13 @@ Training and evaluation run on Google Colab with `requirements-train.txt` (see [
 
 ## The story in 10 lines
 
-1. I set up the project and wrote a collector for the NVD and MITRE ATT&CK data.
-2. My first collector saved too little, so the cleaner could not work. I saved full records instead.
+1. The project was set up, and a collector for the NVD and MITRE ATT&CK data was written.
+2. The first collector saved too little, so the cleaner could not work. The collector now saves full records.
 3. The NVD answered 404 while `curl` worked. A placeholder API key in `.env` was being sent as a real key. Now an empty or placeholder key means no key.
-4. Rate limits, a half-written file and a corrupt year file taught me to retry with backoff, write to `.part` first and check every file.
-5. I cleaned 148,056 CVEs down to 138,874 and saw that LOW is only 2.0% of them.
-6. I built the ATT&CK dataset (16,423 examples), split by group so no group is in two splits.
-7. I split CVEs by time and removed near-duplicates to avoid leakage.
-8. I wrote the training, evaluation and ablation code, then learned it must run on Colab, not on my laptop.
-9. I stopped publishing tables with placeholders and now write "Pending" until a number is measured.
-10. I built the CVE sets (7,343 / 1,000 / 1,000 plus a balanced test of 600) and saw that train labels are mostly NVD while test labels are mostly CNA. Next: the smoke test on Colab. Read the whole story in the [journal](docs/journal.md).
+4. Rate limits, a half-written file and a corrupt year file led to retries with backoff, `.part` files and a check of every file.
+5. 148,056 CVEs were cleaned down to 138,874. LOW is only 2.0% of them.
+6. The ATT&CK dataset (16,423 examples) is split by group, so no group is in two splits.
+7. CVEs are split by time and near-duplicates are removed to avoid leakage.
+8. The training, evaluation and ablation code is written. It must run on Colab, not on the laptop.
+9. Tables with placeholders are no longer published. A value stays "Pending" until it is measured.
+10. The CVE sets (7,343 / 1,000 / 1,000 plus a balanced test of 600) show that train labels are mostly NVD while test labels are mostly CNA. Next: the smoke test on Colab. Read the whole story in the [journal](docs/journal.md).

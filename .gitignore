@@ -2,6 +2,15 @@
 data/raw/*
 !data/raw/.gitkeep
 
+# Cleaned CVE file (about 77 MB). It is rebuilt by src/clean_cves.py and is not needed on Colab.
+data/processed/cves_clean.jsonl
+
+# Old stats file from before the stats files were split (see stats_cve.json and stats_attack.json)
+data/processed/stats.json
+
+# Backup of the dataset files, made by src/check_dataset_unchanged.py --save
+data/backup/
+
 # Model weights and checkpoints
 *.safetensors
 *.bin
@@ -13,6 +22,9 @@ models/
 checkpoints/
 outputs/
 
+# Zip made on Colab for downloading results
+results_download*.zip
+
 # Secrets
 .env
 .env.*
@@ -23,6 +35,3 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
-
-
-data/processed/cves_clean.jsonl

@@ -1,0 +1,129 @@
+# Run sheet
+
+A short copy-and-paste guide for the next runs. It has three parts: the laptop part, the Colab part, and what to do afterwards.
+
+Home: [README](../README.md) | Docs index: [README](README.md) | Errors: [errors-and-fixes.md](errors-and-fixes.md)
+
+> Update rule: when a command or a step changes, change this page in the same commit.
+
+## 1. Run on the laptop
+
+Run these in PowerShell, in the project folder. The goal is to rebuild the cleaning stats and to prove that the dataset files did not change.
+
+### 1.1 Files that git should not track
+
+`git ls-files data/processed` (checked on this project) lists the 7 dataset files, the 3 stats files and `.gitkeep`. It does not list `cves_clean.jsonl` or `stats.json`, so git does not track them, and `.gitignore` now lists both so that they stay untracked. No `git rm` is needed.
+
+If that ever changes (the check shows one of them), stop tracking it without deleting it from the disk:
+
+```
+git rm --cached data/processed/cves_clean.jsonl
+git rm --cached data/processed/stats.json
+```
+
+The old `data/processed/stats.json` is a leftover from before the stats files were split. You can delete it from the disk:
+
+```
+Remove-Item data\processed\stats.json
+```
+
+Move the smoke test log next to the other smoke results (a plain move; commit it yourself):
+
+```
+git mv notebooks/smoke_test_log.txt results/smoke/smoke_test_log.txt
+```
+
+Run `mkdir results\smoke` first if the folder does not exist yet.
+
+### 1.2 Save the dataset fingerprints before the rebuild
+
+```
+python src\check_dataset_unchanged.py --save
+```
+
+This saves the line counts and SHA-256 hashes of the 7 dataset files, and a copy of the files, in `data\backup\` (git ignores this folder). It refuses to run twice, so the first backup is never replaced by accident.
+
+### 1.3 Rebuild
+
+```
+python src\clean_cves.py
+python src\build_cve_dataset.py
+python src\build_attack_dataset.py
+```
+
+Success looks like:
+- `clean_cves.py` prints the funnel, and it writes `data/processed/stats_clean.json` itself. The funnel now has a step "severity is not NONE".
+- The two builders print their step counts without an error.
+
+### 1.4 Compare
+
+```
+python src\check_dataset_unchanged.py --compare
+```
+
+Success looks like: every line says `SAME` and the last line says `All files are the same as before.`
+
+If a line says `CHANGED`, do not train or evaluate yet. The splits are different from the earlier ones. Your earlier files are in `data\backup\processed\`. To go back to them:
+
+```
+Copy-Item data\backup\processed\*.jsonl data\processed\ -Force
+```
+
+Paste back: the whole output of the `--compare` command, and the funnel printed by `clean_cves.py`.
+
+### 1.5 Charts
+
+```
+python src\make_figures.py
+```
+
+It redraws the charts in `docs/images/` from the stats files. A chart whose input file is missing is skipped.
+
+## 2. Run on Colab
+
+Open `notebooks/colab_main_run.ipynb` in Colab and choose a T4 GPU runtime. Run the cells from top to bottom. Each cell has a note above it with what it does, what success looks like and what to paste back.
+
+| Cell | Job | Paste back |
+|---|---|---|
+| 1 | GPU check. Stop if it is not a Tesla T4. | Nothing |
+| 2 | Clone the repo, or `git pull` if the folder exists. Checks the data files. | The 3 commit lines |
+| 3 | Install `requirements-train.txt`. Click "Restart session" if Colab asks. | The versions line |
+| 4 | Load `HF_TOKEN` from Colab Secrets (optional). W&B stays off. | Nothing |
+| 5, 5b | Mount Drive, set the output folder and the shared evaluation settings. | Nothing |
+| 6 | 10-step test of `configs/qlora_05b.yaml`. | The printed lines: length check, task mix, plan, time estimate |
+| 7 | Full training. A checkpoint is saved to Drive every 100 steps. | The last 15 lines and the time estimate |
+| 8 | Resume after a disconnect. | The `Resuming from` line |
+| 9a, 9b, 9c | Evaluate zero-shot, few-shot (4 examples) and fine-tuned, on both severity test files and the ATT&CK test file. | The summary lines and any `WARNING` block |
+| 10 | Majority and TF-IDF baselines. | The printed lines |
+| 11 | Copy results and logs to Drive, make and download `results_download.zip`. | Nothing |
+| 12 | Print the final tables. | The whole output |
+
+### How to resume after a disconnect
+
+1. Open the notebook again.
+2. Run cells 2, 4, 5 and 5b. Do not run cell 7 again.
+3. Run cell 8 (resume). It continues from the newest checkpoint on Drive.
+
+Use the same config and the same data files as the first run. If the files in `data/processed/` changed in between, start a new run instead.
+
+### Common errors
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `STOP: this is not a Tesla T4` | Another GPU or none was given | Change the runtime to T4 GPU and start again |
+| `AssertionError: ... is missing or empty` in cell 2 | A data file is not on GitHub | Push the file from the laptop, then run cell 2 again |
+| `The severity files have no 'meta' field` | Old severity files on GitHub | Rebuild on the laptop (part 1), push, run cell 2 again |
+| `CUDA out of memory` in cell 6 or 7 | Batch is too big for the T4 | Set `per_device_train_batch_size: 2` and `gradient_accumulation_steps: 8` in `configs/qlora_05b.yaml` (the same 16 examples per step), push and pull |
+| `Model mismatch. The adapter was trained on ...` in cell 9c | `BASE_MODEL` is not the model of the adapter | Use the model named in the message |
+| `No checkpoint found` in cell 8 | The Drive folder is empty or `OUTPUT_DIR` changed | Check that `OUTPUT_DIR` in cell 5 is the same as in the first run |
+| More than half of the outputs are unparseable | The model does not answer in the expected format | Read the 3 raw outputs in the `WARNING` block and paste them back |
+| Loss is `nan` in the first steps | The fp16 loss scaler skips a few early steps | Normal if it goes away after a few steps. Paste back the loss lines if it stays |
+
+## 3. After Colab
+
+1. Download `results_download.zip` (cell 11 does it) or take it from the Drive folder.
+2. Unzip it into the project folder on the laptop. It adds `results/` and `logs/`.
+3. Paste the cell outputs back. The docs are updated only from real outputs.
+4. Run `python src\make_figures.py` to draw the training loss and evaluation charts.
+
+Files to commit after Colab: the files in `results/` (json, png, md) and `results/smoke/`. Do not commit the adapter, the checkpoints, `logs/`, `results_download.zip` or `data/backup/`.

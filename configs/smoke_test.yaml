@@ -4,6 +4,7 @@
 model_name: Qwen/Qwen2.5-0.5B-Instruct
 train_file: data/processed/severity_train.jsonl   # relative to the repo root
 output_dir: outputs/smoke_test                    # adapter is saved here (git-ignored)
+results_subdir: smoke                             # the loss log goes to results/smoke/, apart from real results
 
 max_samples: 50                  # use only the first 50 examples (after a seeded shuffle)
 max_steps: 20                    # stop after 20 optimizer steps

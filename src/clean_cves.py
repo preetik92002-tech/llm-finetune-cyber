@@ -107,6 +107,7 @@ def main():
     counts = Counter()  # how many records pass each stage
     severities = Counter()
     sources = Counter()
+    read_per_year = {}  # CVEs found in each raw yearly file
 
     with OUT_FILE.open("w", encoding="utf-8") as out:
         for year in YEARS:
@@ -118,6 +119,7 @@ def main():
             # Load only this year, then let it go before the next one.
             with path.open(encoding="utf-8") as f:
                 cves = json.load(f)
+            read_per_year[str(year)] = len(cves)  # saved in the stats file
 
             for cve in cves:
                 counts["0 read"] += 1
@@ -174,8 +176,12 @@ def main():
 
     # Save the same numbers to a file, so docs and figures (src/make_figures.py)
     # read them instead of copying them from the console.
+    # Every number below is counted by this script, not typed by hand. The funnel keys
+    # follow the filter order: each count is what is left AFTER that filter.
     stats = {
         "provenance": "written by src/clean_cves.py",
+        "min_description_chars": MIN_DESC_CHARS,
+        "read_per_year": read_per_year,
         "cleaning_funnel": {
             "read": counts["0 read"],
             "not_rejected": counts["1 not rejected"],

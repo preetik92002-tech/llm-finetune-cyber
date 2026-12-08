@@ -1,10 +1,10 @@
 # Stage 07: Evaluation
 
-**Status:** In progress. `src/evaluate.py` is written. I have not run it on a model yet.
+**Status:** In progress. `src/evaluate.py` is written. It has not been run on a model yet.
 
 ## Goal
 
-I measure the base model and the fine-tuned model on the test files, and compare them.
+This stage measures the base model and the fine-tuned model on the test files, and compares them.
 Fine-tuning only counts if it beats the [baseline](../glossary.md#baseline).
 
 ## Concepts
@@ -13,10 +13,10 @@ Fine-tuning only counts if it beats the [baseline](../glossary.md#baseline).
 - **Accuracy** is the share of right answers. With uneven classes it can hide problems (LOW is about 2% of the data, see [stage 03](../stage-03-data-cleaning/README.md)).
 - [Macro-F1](../glossary.md#macro-f1) averages the F1 score of each class, so a rare class counts as much as a common one.
 - A [confusion matrix](../glossary.md#confusion-matrix) shows which class is mistaken for which.
-- For ATT&CK I report exact-match accuracy on the technique id and parent-technique accuracy (`T1566` for `T1566.001`).
-- Outputs that I cannot read as a label count as wrong and are counted separately as "unparseable".
+- For ATT&CK, exact-match accuracy on the technique id and parent-technique accuracy are reported (`T1566` for `T1566.001`).
+- Outputs that cannot be read as a label count as wrong and are counted separately as "unparseable".
 - The [hallucination](../glossary.md#hallucination) check asks for the severity of CVE ids that do not exist (years 2090 to 2099). A good model says it does not know.
-- I will run the severity test twice: on the natural test file and on `severity_test_balanced.jsonl`.
+- The severity test runs on two files: the natural test file and `severity_test_balanced.jsonl`.
 - **Every severity metric is reported three times:** on all samples, only on samples whose label came from the NVD, and only on samples whose label came from a CNA. Train is mostly NVD labels and the natural test file is mostly CNA labels ([stage 04](../stage-04-dataset-building/README.md)), so one number would mix two kinds of label. Each group also has its own sample count, so a tiny group is easy to spot.
 
 ## Flowchart
@@ -48,9 +48,11 @@ flowchart LR
 - `severity_metrics()`: accuracy, accuracy on parseable outputs, macro-F1, per-class scores, the confusion matrix and the sample count `n`.
 - `severity_by_source()`: runs `severity_metrics()` for all samples, for `cvss_source = nvd` and for `cvss_source = cna`. The result JSON keeps the all-samples numbers under `severity` and the three groups under `severity_by_source`. An empty group gives `n = 0` and no scores. If the test file has no source information, the JSON says so in a `note`.
 - The source is read from a separate `meta` field of each test line (`{"id": ..., "cvss_source": ...}`). The chat `messages` are unchanged, and `train.py` ignores `meta`. The predictions file also stores `cvss_source` per example.
-- `attack_metrics()`: exact-match and parent-technique accuracy, and how many predicted ids do not exist in my data.
+- `attack_metrics()`: exact-match and parent-technique accuracy, and how many predicted ids do not exist in the project's data.
 - `hallucination_check()`: asks about made-up CVE ids and counts how often the model gives a severity anyway.
-- `majority_baseline()`: the metrics of a model that always answers the most frequent train label. The train set is class-balanced, so three labels tie, and the result records the tie.
+- `majority_baselines()`: two baselines that ignore the text. One always answers the most frequent label of the natural validation file. The other always answers MEDIUM. The train file is class-balanced, so three labels tie there, and "most frequent" would mean nothing. Both are measured on the test file being evaluated, with the NVD and CNA split.
+- `check_adapter_matches_model()`: in fine-tuned mode, stops with a clear message if the adapter was trained on another base model than `--model`.
+- By default the severity part runs on both test files (`severity_test.jsonl` and `severity_test_balanced.jsonl`) in one run. The results JSON keeps one entry per file under `severity_tests`, and `severity` and `severity_by_source` copy the first file.
 - `warn_if_mostly_unparseable()`: when more than half of a task's outputs cannot be parsed, it prints 3 raw outputs.
 - Saves `results/<name>.json`, a predictions file and the plots.
 
@@ -66,7 +68,7 @@ python src/evaluate.py --mode few-shot --model Qwen/Qwen2.5-1.5B-Instruct --few-
 python src/evaluate.py --mode fine-tuned --model Qwen/Qwen2.5-1.5B-Instruct --adapter outputs/qlora_main
 ```
 
-To use the balanced test file: add `--severity-test data/processed/severity_test_balanced.jsonl --name <new name>`. For a first check without severity data, add `--task attack`.
+Both severity test files are used by default. To use other files, add `--severity-test <file> <file>`. For a first check without severity data, add `--task attack`. The Colab notebook `notebooks/colab_main_run.ipynb` runs the three modes with the same seed, batch size, output length and 4-bit setting. The CPU baselines are `src/baseline_majority.py` and `src/baseline_tfidf.py`. `src/summarize_results.py` prints all tables from the result files. See the [run sheet](../run-sheet.md).
 
 ## Results and metrics
 
@@ -90,10 +92,10 @@ The chart `docs/images/evaluation_scores.png` is created by `python src/make_fig
 
 - [E09](../errors-and-fixes.md#e09): the evaluation script also needs the Colab packages.
 
-## What I learned
+## What was learned
 
 - Pick the metric before looking at results, and choose one that fits uneven classes.
-- Count what I cannot parse. Hiding it would flatter the model.
+- Count what cannot be parsed. Hiding it would flatter the model.
 - A baseline is the only way to know if fine-tuning helped.
 
 ## Navigation

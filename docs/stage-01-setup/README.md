@@ -4,15 +4,15 @@
 
 ## Goal
 
-I set up the folders, a Python environment and the packages, so every later stage runs with one command.
-I also learned to keep secrets out of the code.
+This stage sets up the folders, a Python environment and the packages, so every later stage runs with one command.
+It also sets the rule to keep secrets out of the code.
 
 ## Concepts
 
 - A [virtual environment](../glossary.md#virtual-environment) is a private box of Python packages for one project.
-- There are two requirements files because there are two places to run. `requirements-data.txt` is for my laptop (data stages 02 to 04). `requirements-train.txt` is for Google Colab (training and evaluation). It has no `torch`, because Colab already has it. Versions are not pinned yet.
+- There are two requirements files because there are two places to run. `requirements-data.txt` is for the laptop (data stages 02 to 04). `requirements-train.txt` is for Google Colab (training and evaluation). It has no `torch`, because Colab already has it. Versions are not pinned yet.
 - An [API key](../glossary.md#api-key) is optional. With an NVD key the download is much faster, because the [rate limit](../glossary.md#rate-limit) is higher. The key lives in a `.env` file ([environment variable](../glossary.md#environment-variable-env)). `.env` is in `.gitignore`.
-- Secrets never go into code, docs, screenshots or the terminal output. On Colab I use Colab Secrets. If a secret is ever exposed, I revoke it ([E13](../errors-and-fixes.md#e13)).
+- Secrets never go into code, docs, screenshots or the terminal output. On Colab, tokens come from Colab Secrets. If a secret is ever exposed, it must be revoked ([E13](../errors-and-fixes.md#e13)).
 
 ## Flowchart
 
@@ -76,11 +76,11 @@ Nothing is measured in this stage. See [metrics.md](../metrics.md) for the stage
 - [E12](../errors-and-fixes.md#e12): README saved as UTF-16, so it looked garbled.
 - [E13](../errors-and-fixes.md#e13): a secret was shown on screen.
 
-## What I learned
+## What was learned
 
-- Check which folder I am in before I run a command.
+- Check the current folder before running a command.
 - Save text files as UTF-8.
-- Secrets live in `.env` or Colab Secrets, and I never print them.
+- Secrets live in `.env` or Colab Secrets, and are never printed.
 
 ## Navigation
 

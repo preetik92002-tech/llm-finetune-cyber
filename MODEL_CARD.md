@@ -1,5 +1,5 @@
 ---
-base_model: Qwen/Qwen2.5-1.5B-Instruct
+base_model: Qwen/Qwen2.5-0.5B-Instruct
 library_name: peft
 license: apache-2.0
 language:
@@ -16,7 +16,7 @@ tags:
 
 > **Status: draft. No model has been trained or evaluated yet.** Every `TODO` below must be replaced with a real value before publishing. `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
 
-A LoRA adapter for `Qwen/Qwen2.5-1.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
+A LoRA adapter for `Qwen/Qwen2.5-0.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
 
 1. **CVE severity.** Given a CVE description, answer one of `CRITICAL`, `HIGH`, `MEDIUM`, `LOW` (the CVSS v3 base severity).
 2. **ATT&CK technique naming.** Given a description of attacker behaviour, answer the technique as `<id> <name>`, for example `T1566.001 Spearphishing Attachment`.
@@ -52,27 +52,28 @@ Dataset sizes:
 | Dataset | Train | Validation | Test |
 |---|---|---|---|
 | ATT&CK | 13,139 | 1,642 | 1,642 |
-| Severity | 7,343 (2,000 each CRITICAL, HIGH, MEDIUM; 1,343 LOW) | 1,000 | 1,000 natural, plus 600 balanced (150 per class) |
+| Severity (files) | 7,343 (2,000 each CRITICAL, HIGH, MEDIUM; 1,343 LOW) | 1,000 | 1,000 natural, plus 600 balanced (150 per class) |
+| Severity (used for training) | up to 1,000 per class, about 4,000 | not used for training | not used for training |
 
 The ATT&CK numbers come from `data/processed/stats.json`. Of the techniques in validation and test, 9 each do not appear in train. The severity numbers come from `data/processed/stats_cve.json`. CNA scores are 16.0% of the final train set but 62.1% of the natural test set (see Limitations).
 
 ## Training setup
 
-Planned settings, from `configs/qlora_main.yaml`. Confirm each against the real run before publishing.
+Planned settings, from `configs/qlora_05b.yaml` (a free Colab T4 with limited time). Confirm each against the real run before publishing.
 
 | Setting | Value |
 |---|---|
-| Base model | Qwen/Qwen2.5-1.5B-Instruct |
+| Base model | Qwen/Qwen2.5-0.5B-Instruct |
 | Method | QLoRA: 4-bit NF4 base weights, LoRA adapters on attention and MLP projection layers |
 | LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
 | Learning rate | 2e-4, cosine schedule, 30 warmup steps |
 | Epochs | 2 |
-| Max sequence length | 768 tokens |
+| Max sequence length | 512 tokens |
 | Effective batch size | 16 (4 per device x 4 accumulation) |
 | Loss | On the assistant answer only |
-| ATT&CK examples mixed in | up to 4000 (`max_attack_samples`) |
+| ATT&CK examples mixed in | up to 2000 (`max_attack_samples`) |
 | Seed | 42 |
-| Hardware | TODO |
+| Hardware | TODO (planned: Colab Tesla T4, fp16) |
 | Libraries and versions | TODO |
 
 ## Evaluation
@@ -103,7 +104,7 @@ Ablations (LoRA rank 8, 16, 64; 500, 2000, 5000 training examples): TODO: no run
 - The model was trained to always answer with a label. It may give a confident severity or technique for input it cannot know, including made-up ids. See the hallucination row above.
 - ATT&CK covers the Enterprise matrix only. Each example has a single technique as the answer, while real behaviour often matches several.
 - Technique ids and names in the answers can be wrong or outdated as ATT&CK changes between versions.
-- Small model (1.5B parameters) and a small, partly capped training set. Results on other data, languages or newer CVEs may differ.
+- Small model (0.5B parameters) and a small, partly capped training set. Results on other data, languages or newer CVEs may differ.
 - English only.
 
 ## How to use
@@ -112,7 +113,7 @@ Ablations (LoRA rank 8, 16, 64; 500, 2000, 5000 training examples): TODO: no run
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-base = "Qwen/Qwen2.5-1.5B-Instruct"
+base = "Qwen/Qwen2.5-0.5B-Instruct"
 tokenizer = AutoTokenizer.from_pretrained(base)
 model = AutoModelForCausalLM.from_pretrained(base, device_map="auto")
 model = PeftModel.from_pretrained(model, "TODO-your-hf-username/TODO-repo-name")

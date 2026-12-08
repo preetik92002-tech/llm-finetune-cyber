@@ -8,10 +8,11 @@ Home: [project README](../README.md)
 
 | Page | What it is |
 |---|---|
-| [journal.md](journal.md) | The learning story, one entry per work session: what I tried, what went wrong, the cause, the fix, what I learned |
+| [journal.md](journal.md) | The learning story, one entry per work session: what was tried, what went wrong, the cause, the fix, what was learned |
 | [errors-and-fixes.md](errors-and-fixes.md) | Table of every error: symptom, text, cause, fix, check, lesson |
 | [metrics.md](metrics.md) | All metrics by stage. Real values only, otherwise "Pending" |
 | [glossary.md](glossary.md) | Simple definitions of the terms used |
+| [run-sheet.md](run-sheet.md) | Copy-and-paste steps for the laptop and for Colab, what success looks like, what to paste back, how to resume |
 | [interview-qa.md](interview-qa.md) | Interview questions (empty for now) |
 
 ## Stages
@@ -29,7 +30,7 @@ Home: [project README](../README.md)
 | [09](stage-09-results-and-model-card/README.md) | Results and model card | In progress |
 | [10](stage-10-extensions/README.md) | Extensions | Todo |
 
-Each stage page has the same sections: goal, concepts, flowchart, what the code does, how to run, results and metrics, errors faced, what I learned, navigation.
+Each stage page has the same sections: goal, concepts, flowchart, what the code does, how to run, results and metrics, errors faced, what was learned, navigation.
 
 ## Charts
 

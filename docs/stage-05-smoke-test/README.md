@@ -1,18 +1,18 @@
 # Stage 05: Smoke test
 
-**Status:** In progress. The code and config are written. I have not run them yet.
+**Status:** In progress. The code and config are written. They have not been run yet.
 
 ## Goal
 
-I run a very small training job (50 examples, 20 steps) to check that the whole path works: data, model loading, training and saving an adapter.
-It tells me nothing about model quality. It only finds setup problems before the long run.
+This stage runs a very small training job (50 examples, 20 steps) to check that the whole path works: data, model loading, training and saving an adapter.
+It says nothing about model quality. It only finds setup problems before the long run.
 
 ## Concepts
 
 - A [smoke test](../glossary.md#smoke-test) checks that things run, not that they are good.
-- [Fine-tuning](../glossary.md#fine-tuning) with [QLoRA](../glossary.md#qlora): the base model is stored in 4 bits ([quantization](../glossary.md#quantization)) and I train only small [LoRA](../glossary.md#lora) adapters on top. That is how a 0.5B model trains on a free Colab GPU.
+- [Fine-tuning](../glossary.md#fine-tuning) with [QLoRA](../glossary.md#qlora): the base model is stored in 4 bits ([quantization](../glossary.md#quantization)) and only small [LoRA](../glossary.md#lora) adapters are trained on top. That is how a 0.5B model trains on a free Colab GPU.
 - Loss only on the answer: the training example has a prompt (system and user messages) and a completion (the assistant answer). The model is graded only on the completion.
-- This needs a CUDA GPU, so it runs on Google Colab, not on my laptop ([E09](../errors-and-fixes.md#e09)).
+- This needs a CUDA GPU, so it runs on Google Colab, not on the laptop ([E09](../errors-and-fixes.md#e09)).
 
 ## Flowchart
 
@@ -56,12 +56,12 @@ The loss chart `docs/images/training_loss.png` is created by `python src/make_fi
 
 ## Errors faced in this stage
 
-- [E09](../errors-and-fixes.md#e09): the training packages are not installed on my laptop, which has no GPU.
+- [E09](../errors-and-fixes.md#e09): the training packages are not installed on the laptop, which has no GPU.
 - [E17](../errors-and-fixes.md#e17): bf16 was chosen on a T4, which only supports fp16. `train.py` now picks the precision from the GPU's compute capability and prints it at the start.
 - [E18](../errors-and-fixes.md#e18): trainable parameters were still bfloat16 in an fp16 run. `train.py` now prints the dtypes, casts the trainable parameters to float32 and asserts none is 16-bit.
 - [E19](../errors-and-fixes.md#e19): the time estimate ignored `max_steps`. It now reads the run's real step total.
 
-## What I learned
+## What was learned
 
 - Plan where each stage runs before writing code.
 - A smoke test has to be small and fixed (seed, sample count), so a failure points to the setup and not to randomness.

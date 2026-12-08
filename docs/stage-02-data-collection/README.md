@@ -4,8 +4,8 @@
 
 ## Goal
 
-I download every CVE published from 2022 to 2025 from the NVD, and the MITRE ATT&CK data.
-I save them in `data/raw/` without changing them.
+This stage downloads every CVE published from 2022 to 2025 from the NVD, and the MITRE ATT&CK data.
+They are saved in `data/raw/` without changes.
 
 ## Concepts
 
@@ -14,7 +14,7 @@ I save them in `data/raw/` without changing them.
 - The NVD has a [rate limit](../glossary.md#rate-limit): 5 requests per 30 seconds without a key, 50 with one. The script waits between calls.
 - The NVD answers only date ranges of up to 120 days, so each year is cut into windows and read page by page (2000 CVEs per page).
 - When a request fails for a short time, the script waits and tries again, with [exponential backoff](../glossary.md#exponential-backoff).
-- An API key that is not a real key can break the request. The NVD answered HTTP 404 when my `.env` held a placeholder ([E03](../errors-and-fixes.md#e03)).
+- An API key that is not a real key can break the request. The NVD answered HTTP 404 when `.env` held a placeholder ([E03](../errors-and-fixes.md#e03)).
 - A half-written file must never have its final name. Each year goes to a `.part` file first.
 
 ## Flowchart
@@ -88,7 +88,7 @@ Run time: not recorded.
 ## Errors faced in this stage
 
 - [E01](../errors-and-fixes.md#e01): wrong folder.
-- [E02](../errors-and-fixes.md#e02): the first collector saved too little, so I saved full records.
+- [E02](../errors-and-fixes.md#e02): the first collector saved too little, so full records are saved now.
 - [E03](../errors-and-fixes.md#e03): HTTP 404 from the NVD while `curl` got 200. Cause: a placeholder `NVD_API_KEY` sent as a real key.
 - [E04](../errors-and-fixes.md#e04): HTTP 429 rate limit.
 - [E05](../errors-and-fixes.md#e05): a `.part` file left behind and two collectors at once.
@@ -96,10 +96,10 @@ Run time: not recorded.
 - [E13](../errors-and-fixes.md#e13): a secret shown on screen.
 - [E16](../errors-and-fixes.md#e16): the first download run was interrupted and left only an empty `.part` file.
 
-## What I learned
+## What was learned
 
 - Save raw data in full, because later stages decide what they need.
-- When a request fails in my script but works in `curl`, compare the two requests piece by piece.
+- When a request fails in the script but works in `curl`, compare the two requests piece by piece.
 - Write to a temporary name first, check the file, then rename it.
 - Public APIs have limits. Waiting and retrying belongs in the first version.
 

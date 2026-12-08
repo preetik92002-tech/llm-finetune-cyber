@@ -183,7 +183,11 @@ def build_dataset(cfg):
         # Mix the two tasks so every batch can contain both.
         random.Random(seed).shuffle(rows)
 
-    print(f"Total training examples: {len(rows)}")
+    total = len(rows)
+    n_attack = total - len(severity)
+    print(f"Mix of tasks: {len(severity)} severity ({100 * len(severity) / total:.1f}%) / "
+          f"{n_attack} ATT&CK ({100 * n_attack / total:.1f}%)")
+    print(f"Total training examples: {total}")
     return Dataset.from_list(rows)
 
 
@@ -230,6 +234,7 @@ def main():
         # be mistaken for the real run, and never upload it.
         cfg["max_steps"] = cli.max_steps
         cfg["output_dir"] = str(cfg["output_dir"]).rstrip("/\\") + f"_test{cli.max_steps}"
+        cfg["results_subdir"] = "smoke"  # test runs are kept apart from real results (results/smoke/)
         cfg["push_to_hub"] = False
         print(f"Test run of {cli.max_steps} steps. Output goes to {cfg['output_dir']}")
 
@@ -421,8 +426,10 @@ def main():
         "final_train_loss": train_result.metrics.get("train_loss"),
         "log_history": trainer.state.log_history,  # loss, learning rate and step for each logged step
     }, indent=2)
-    log_file = ROOT / "results" / f"train_{output_dir.name}.json"
-    log_file.parent.mkdir(exist_ok=True)
+    # Real runs write to results/. Smoke tests and --max_steps tests write to results/smoke/
+    # (set by "results_subdir" in the config or by --max_steps), so a test is never mistaken for a result.
+    log_file = ROOT / "results" / cfg.get("results_subdir", "") / f"train_{output_dir.name}.json"
+    log_file.parent.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True, exist_ok=True)
     log_file.write_text(log_text, encoding="utf-8")
     (output_dir / "train_log.json").write_text(log_text, encoding="utf-8")  # also next to the adapter (e.g. on Drive)

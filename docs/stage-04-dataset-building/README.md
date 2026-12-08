@@ -4,8 +4,8 @@
 
 ## Goal
 
-I build train, validation and test files in [chat format](../glossary.md#chat-format) for two tasks: CVE severity, and ATT&CK technique naming.
-I make the splits fair, so no text leaks from train into test.
+This stage builds train, validation and test files in [chat format](../glossary.md#chat-format) for two tasks: CVE severity, and ATT&CK technique naming.
+It makes the splits fair, so no text leaks from train into test.
 
 ## Concepts
 
@@ -13,14 +13,14 @@ I make the splits fair, so no text leaks from train into test.
 - **Why the splits matter.** [Data leakage](../glossary.md#data-leakage) means the model has seen the test answer in training. Scores then look better than they are.
   - **CVEs are split by time.** Train is 2022-01-01 to 2024-09-30, validation is 2024-10-01 to 2024-12-31 and test is 2025. The model is tested on newer CVEs than it learned from, like real use.
   - **ATT&CK is split by group or software.** One group never appears in two splits, so the model cannot just remember how one group's text is written.
-- **Exact duplicates** are the same text twice. I find them with a hash of the normalised text.
-- **Near-duplicates** matter for CVEs, because many descriptions are written from templates (the same sentence with a different product or version). If a near-copy of a test example is in train, the test score is too high. I find them with [MinHash](../glossary.md#minhash) and [LSH](../glossary.md#lsh) on word 3-[shingles](../glossary.md#shingle), with a [Jaccard similarity](../glossary.md#jaccard-similarity) threshold of 0.85. It removed 7,546 exact and 8,574 near-duplicates from the CVEs (see the results below).
+- **Exact duplicates** are the same text twice. They are found with a hash of the normalised text.
+- **Near-duplicates** matter for CVEs, because many descriptions are written from templates (the same sentence with a different product or version). If a near-copy of a test example is in train, the test score is too high. They are found with [MinHash](../glossary.md#minhash) and [LSH](../glossary.md#lsh) on word 3-[shingles](../glossary.md#shingle), with a [Jaccard similarity](../glossary.md#jaccard-similarity) threshold of 0.85. It removed 7,546 exact and 8,574 near-duplicates from the CVEs (see the results below).
 - **Class balance.** The classes are uneven (LOW is about 2%, see [stage 03](../stage-03-data-cleaning/README.md)). So:
   - train has a cap per class (2000), so the model sees every class often;
   - validation and the main test file keep the natural mix, capped at 1000;
   - `severity_test_balanced.jsonl` has up to 150 per class (all of a class if it has fewer), with the same duplicate and leakage rules. It shows how well the model does on rare classes.
-  - I will report [macro-F1](../glossary.md#macro-f1) as well as accuracy.
-- **Label source.** I count how many labels in each split come from the NVD and how many from a CNA ([label source](../glossary.md#label-source)). If the mix differs a lot between train and test, that is a limitation to state. It does differ: see the results below.
+  - [Macro-F1](../glossary.md#macro-f1) is reported as well as accuracy.
+- **Label source.** The labels of each split are counted by source, NVD or CNA ([label source](../glossary.md#label-source)). If the mix differs a lot between train and test, that is a limitation to state. It does differ: see the results below.
 - **ATT&CK data** comes from "uses" relationships: a [group](../glossary.md#intrusion-set), malware or tool uses a [technique](../glossary.md#technique--sub-technique), with a text that says how. Citations and link addresses are removed from the text.
 
 ## Flowchart
@@ -156,7 +156,7 @@ Label source (who gave the CVSS score), before and after sampling:
 | test (natural) | 61.7% | 62.1% |
 | test (balanced) | n/a | 63.7% |
 
-The model is trained mostly on NVD-style labels and tested mostly on CNA-style labels. I have not checked why the mix shifts. A drop in test score could come from this shift and not from the model. `evaluate.py` reports every severity metric for all samples, for NVD labels only and for CNA labels only, so I can tell the two apart.
+The model is trained mostly on NVD-style labels and tested mostly on CNA-style labels. The reason for the shift has not been checked. A drop in test score could come from this shift and not from the model. `evaluate.py` reports every severity metric for all samples, for NVD labels only and for CNA labels only, so the two can be told apart.
 
 **Other numbers from the stats file.** The 2 NONE records (both CNA scores) were dropped ([E14](../errors-and-fixes.md#e14)). The near-duplicate step removed 8,574 records after exact dedup removed 7,546 ([E15](../errors-and-fixes.md#e15)).
 
@@ -167,13 +167,13 @@ The model is trained mostly on NVD-style labels and tested mostly on CNA-style l
 - [E14](../errors-and-fixes.md#e14): the 2 NONE records.
 - [E15](../errors-and-fixes.md#e15): what the near-duplicate step removed, and why the leak check found nothing.
 
-## What I learned
+## What was learned
 
-- Where I cut the data decides whether the test score means anything.
+- Where the data is cut decides whether the test score means anything.
 - Template-like text makes near-duplicates a real risk for CVEs.
 - A stats file per script avoids silent overwrites.
-- A script that works on empty input still produces files. I check the sizes of the outputs.
-- The stats files showed me a problem I did not plan for: train labels are mostly NVD scores and test labels are mostly CNA scores.
+- A script that works on empty input still produces files. Check the sizes of the outputs.
+- The stats files showed a problem that was not planned for: train labels are mostly NVD scores and test labels are mostly CNA scores.
 - The natural val and test files have very few LOW examples (17 and 26), so a balanced test file is needed.
 
 ## Navigation

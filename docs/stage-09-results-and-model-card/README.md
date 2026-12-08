@@ -4,14 +4,14 @@
 
 ## Goal
 
-I gather the final measured numbers in one place and publish the adapter with an honest [model card](../glossary.md#model-card).
+This stage gathers the final measured numbers in one place and publishes the adapter with an honest [model card](../glossary.md#model-card).
 Only numbers that were measured go in.
 
 ## Concepts
 
 - A model card tells a reader what the model was trained on, how it was tested, what it is good and bad at, and how it should be used.
 - Intended use here is defensive and educational work with public data only. It is not a replacement for the official CVSS score or analyst judgement, and not for building attacks.
-- The card must state the limitations that I found: uneven classes, a mix of NVD and CNA labels, and a model that was trained to always answer with a label (see the [hallucination](../glossary.md#hallucination) check in stage 07).
+- The card must state the limitations that were found: uneven classes, a mix of NVD and CNA labels, and a model that was trained to always answer with a label (see the [hallucination](../glossary.md#hallucination) check in stage 07).
 
 ## Flowchart
 
@@ -25,7 +25,7 @@ flowchart LR
 ## What the code does
 
 - [MODEL_CARD.md](../../MODEL_CARD.md): the draft card. It lists data sources, processing, planned training settings, an evaluation table, limitations and intended use. Every unmeasured value is marked `TODO`.
-- [src/upload_to_hub.py](../../src/upload_to_hub.py): needs `HF_TOKEN`, checks that the adapter folder has `adapter_config.json` and weights, and refuses to upload while the card still contains `TODO` (override with `--allow-todo`). It uploads the adapter without checkpoints or optimizer files, and the card as the repo's `README.md`. The repo is private unless I pass `--public`.
+- [src/upload_to_hub.py](../../src/upload_to_hub.py): needs `HF_TOKEN`, checks that the adapter folder has `adapter_config.json` and weights, and refuses to upload while the card still contains `TODO` (override with `--allow-todo`). It uploads the adapter without checkpoints or optimizer files, and the card as the repo's `README.md`. The repo is private unless `--public` is passed.
 
 ## How to run
 
@@ -48,7 +48,7 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 
 None yet. E10 ([errors-and-fixes.md](../errors-and-fixes.md#e10)) is the reason this stage shows "Pending" instead of a placeholder table.
 
-## What I learned
+## What was learned
 
 - A model card is part of the result, not an extra.
 - An upload script that refuses unfinished work is cheaper than correcting a published card.

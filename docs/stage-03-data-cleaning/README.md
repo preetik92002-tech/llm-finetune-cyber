@@ -1,23 +1,23 @@
 # Stage 03: Data cleaning
 
-**Status:** Done (a re-run is Pending, to apply the NONE filter that I added afterwards)
+**Status:** Done (a re-run is Pending, to apply the NONE filter that was added afterwards)
 
 ## Goal
 
-I turn the big raw NVD files into one small clean file, with one line per usable CVE.
-I also look at the labels, because they decide what the model can learn.
+This stage turns the big raw NVD files into one small clean file, with one line per usable CVE.
+It also looks at the labels, because they decide what the model can learn.
 
 ## Concepts
 
-- A [CVE](../glossary.md#cve) record has many fields. I keep the id, date, English description, [CVSS](../glossary.md#cvss) v3 severity and score, the source of the score, and the [CWE](../glossary.md#cwe) ids.
+- A [CVE](../glossary.md#cve) record has many fields. It keeps the id, date, English description, [CVSS](../glossary.md#cvss) v3 severity and score, the source of the score, and the [CWE](../glossary.md#cwe) ids.
 - A CVE can have several CVSS scores. The NVD's own analysts give the main one. A [CNA](../glossary.md#cna) (often the vendor) may give another. The script prefers the NVD score, falls back to the CNA, and saves which one it used. This is the [label source](../glossary.md#label-source).
-- The label is the [base severity](../glossary.md#base-severity): `CRITICAL`, `HIGH`, `MEDIUM` or `LOW`. A score of 0.0 gives `NONE`, which I drop.
-- A **rejected** CVE was withdrawn and is not a real flaw, so I remove it.
+- The label is the [base severity](../glossary.md#base-severity): `CRITICAL`, `HIGH`, `MEDIUM` or `LOW`. A score of 0.0 gives `NONE`, which is dropped.
+- A **rejected** CVE was withdrawn and is not a real flaw, so it is removed.
 - The output is [JSONL](../glossary.md#jsonl). The input is read one year at a time, so it fits in 8 GB of memory.
 
-### What the data taught me
+### What the data shows
 
-- **The classes are very uneven.** LOW is about 2% of the records. A model that never says LOW would still get a high accuracy. That is why I will report [macro-F1](../glossary.md#macro-f1), which gives every class the same weight, and why I build a [class-balanced](../glossary.md#class-balancing) test set in stage 04.
+- **The classes are very uneven.** LOW is about 2% of the records. A model that never says LOW would still get a high accuracy. That is why [macro-F1](../glossary.md#macro-f1) is reported, which gives every class the same weight, and why stage 04 builds a [class-balanced](../glossary.md#class-balancing) test set.
 - **The labels come from two kinds of source.** About 65% of the scores come from the NVD and about 35% from CNAs. Different scorers may have different habits. If train and test have different mixes, the model could be judged on a different kind of label than it learned. This is a limitation, and the split is not even: after stage 04, final train has 16.0% CNA labels and the natural test file has 62.1% CNA labels (details in [stage 04](../stage-04-dataset-building/README.md)).
 
 ![Severity class balance](../images/severity_per_split.png)
@@ -101,16 +101,16 @@ Source: `data/processed/stats_clean.json`, see [metrics.md](../metrics.md). The 
 ## Errors faced in this stage
 
 - [E02](../errors-and-fixes.md#e02): the first raw files lacked the fields the cleaner needs.
-- [E08](../errors-and-fixes.md#e08): I ran the cleaner before the download had finished.
+- [E08](../errors-and-fixes.md#e08): The cleaner ran before the download had finished.
 - [E14](../errors-and-fixes.md#e14): a `NONE` class with only 2 records (both from a CNA).
 - [E16](../errors-and-fixes.md#e16): the interrupted first download run left nothing for the cleaner to read.
 
-## What I learned
+## What was learned
 
 - Read the funnel: the biggest loss was 6,064 rejected CVEs, then 3,101 CVEs with no v3 severity.
 - Always look at the class balance before choosing a metric.
-- The label source is part of the data. I must state its mix as a limitation.
-- A script that quietly accepts empty input hides mistakes. I check each stage's output before the next.
+- The label source is part of the data. Its mix must be stated as a limitation.
+- A script that quietly accepts empty input hides mistakes. Each stage's output is checked before the next stage runs.
 
 ## Navigation
 

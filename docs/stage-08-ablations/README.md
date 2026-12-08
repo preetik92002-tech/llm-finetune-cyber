@@ -4,7 +4,7 @@
 
 ## Goal
 
-I change one thing at a time (LoRA rank, or number of training examples) and measure again, to learn what matters.
+This stage changes one thing at a time (LoRA rank, or number of training examples) and measures again, to learn what matters.
 The result is a table and a plot of performance against data size.
 
 ## Concepts
@@ -59,10 +59,10 @@ When a run finishes, `results/ablations.md` holds the full table and `results/ab
 
 - [E10](../errors-and-fixes.md#e10): the script wrote a results table although every run had failed.
 
-## What I learned
+## What was learned
 
 - Never publish a table that has no measured numbers.
-- Change one thing at a time. Otherwise I cannot say what caused a difference.
+- Change one thing at a time. Otherwise the cause of a difference is unknown.
 
 ## Navigation
 

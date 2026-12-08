@@ -4,12 +4,12 @@
 
 ## Goal
 
-After the main pipeline works, I pick follow-up ideas and test them one by one.
+After the main pipeline works, follow-up ideas are picked and tested one by one.
 Nothing here is planned in detail yet.
 
 ## Concepts
 
-Ideas I may try, none started:
+Ideas that may be tried, none started:
 
 - Predict the [CWE](../glossary.md#cwe) id of a CVE (the data already holds CWE ids).
 - Use other ATT&CK matrices (only Enterprise is used now).
@@ -41,7 +41,7 @@ Pending. Nothing has run.
 
 None yet.
 
-## What I learned
+## What was learned
 
 Pending.
 

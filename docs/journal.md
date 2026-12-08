@@ -270,3 +270,24 @@ Commit: `f004ff8` (14:45).
 **What I checked.** The code compiles. The time estimate and the baseline functions were tried with fake timings and small samples. A test run of the TF-IDF script on the current test files worked, but those files have no `meta` field yet, so the NVD and CNA parts were empty. I did not save that result. I will run `python src\baseline_tfidf.py` after rebuilding the severity files.
 
 **What I learned.** A baseline that costs seconds on a laptop belongs in the project before any GPU run.
+
+---
+
+## Session 15: Preparing the main Colab run (no new results)
+
+**Goal.** Get everything ready to run the 0.5B training and the evaluation in as few Colab sessions as possible, and keep the data files safe.
+
+**What I prepared.** No result was produced in this session. These are code and documents only.
+- `notebooks/colab_main_run.ipynb` (outputs cleared): GPU check, clone or `git pull`, install, secrets, Drive, a 10-step test, full training, resume, three evaluations (zero-shot, few-shot with 4 examples, fine-tuned), baselines, saving results, summary tables.
+- `docs/run-sheet.md`: the commands for the laptop and for Colab, what to paste back, how to resume.
+- `src/check_dataset_unchanged.py`: line counts and SHA-256 of the 7 dataset files, with `--save` and `--compare`. It never overwrites the files.
+- `clean_cves.py` now writes `stats_clean.json` itself, including the NONE step and the CVEs read per year. The hand-made file stays until the script is run again.
+- `evaluate.py` runs on both severity test files in one run, has two baselines that use the natural validation file and "always MEDIUM", and stops if the adapter and the base model do not match.
+- `src/baseline_majority.py` and `src/summarize_results.py`. Test runs of `train.py --max_steps` and the smoke test write their loss logs to `results/smoke/`.
+- `.gitignore` now lists `cves_clean.jsonl`, `stats.json` and `data/backup/`. The command `git ls-files data/processed` shows that git never tracked `cves_clean.jsonl` or `stats.json`.
+
+**What I checked on the laptop.** The scripts compile. Small tests with made-up inputs worked for the dataset check (same and changed files), the summary tables, the adapter check, the baselines and `clean_cves.py` stats. A run of `evaluate.py` with stand-in model functions produced the new results structure. No model was loaded.
+
+**What is still open.** Rebuilding the cleaned file and the datasets on the laptop (and comparing the hashes), the 10-step test, the training, all model evaluations, the Hub upload and the model card values. All of these are Pending.
+
+**What I learned.** A fingerprint check before a rebuild is cheap, and it protects every later comparison.
