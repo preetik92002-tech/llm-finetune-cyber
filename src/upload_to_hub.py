@@ -5,8 +5,11 @@ Checks first, so a half-finished upload does not happen:
   - the adapter folder holds adapter_config.json and adapter weights
   - MODEL_CARD.md has no "TODO" left (override with --allow-todo)
 
-The card is uploaded as the repo's README.md. Training checkpoints and optimizer
-files are not uploaded.
+Only two files of the adapter folder are uploaded: adapter_config.json and
+adapter_model.safetensors. The card is uploaded as the repo's README.md. Nothing else goes:
+not the checkpoint-* subfolders, not the optimizer state, not the tokenizer files and not the
+training log. (The adapter folder of the main run is 244.0 MB on Drive, much more than the
+adapter weights, so an allow-list is safer than a list of files to skip.)
 
 Usage:
     python src/upload_to_hub.py --adapter outputs/qlora_05b --repo-id your-name/cyber-slm-qlora
@@ -19,8 +22,8 @@ from pathlib import Path
 from huggingface_hub import HfApi
 
 ROOT = Path(__file__).resolve().parent.parent
-# Files that belong in the Hub repo. Everything else (checkpoints, optimizer state) is skipped.
-IGNORE = ["checkpoint-*", "optimizer*", "scheduler*", "rng_state*", "trainer_state.json", "training_args.bin", "README.md"]
+# The only files of the adapter folder that go to the Hub. Everything else stays on Drive.
+UPLOAD_FILES = ["adapter_config.json", "adapter_model.safetensors"]
 
 
 def main():
@@ -40,8 +43,11 @@ def main():
     adapter = ROOT / args.adapter
     if not (adapter / "adapter_config.json").exists():
         raise SystemExit(f"No adapter found in {adapter} (adapter_config.json is missing). Train first.")
-    if not any((adapter / f).exists() for f in ("adapter_model.safetensors", "adapter_model.bin")):
-        raise SystemExit(f"No adapter weights in {adapter}.")
+    missing = [f for f in UPLOAD_FILES if not (adapter / f).exists()]
+    if missing:
+        raise SystemExit(f"Missing in {adapter}: {', '.join(missing)}. Both files are needed for the upload.")
+    sizes = {f: (adapter / f).stat().st_size for f in UPLOAD_FILES}
+    print("Files to upload:", ", ".join(f"{f} ({s / 1e6:.1f} MB)" for f, s in sizes.items()))
 
     card = ROOT / args.card
     if not card.exists():
@@ -53,7 +59,8 @@ def main():
     # ---- Upload ----
     api = HfApi(token=token)
     api.create_repo(args.repo_id, private=not args.public, exist_ok=True)  # private unless --public
-    api.upload_folder(folder_path=str(adapter), repo_id=args.repo_id, ignore_patterns=IGNORE)
+    for name in UPLOAD_FILES:
+        api.upload_file(path_or_fileobj=str(adapter / name), path_in_repo=name, repo_id=args.repo_id)
     api.upload_file(path_or_fileobj=str(card), path_in_repo="README.md", repo_id=args.repo_id)
     print(f"Uploaded to https://huggingface.co/{args.repo_id} ({'public' if args.public else 'private'})")
 
