@@ -18,6 +18,8 @@ Home: [project README](../README.md)
 | [error-analysis-template.md](error-analysis-template.md) | How to sort 30 sampled mistakes into fixed categories |
 | [results-ledger.md](results-ledger.md) | Every reported number with its source file and status Done or Planned (generated, do not edit by hand) |
 | [run-sheet.md](run-sheet.md) | Copy-and-paste steps for the laptop and for Colab, what success looks like, what to paste back, how to resume |
+| [overview.md](overview.md) | The full flow on one page: data, splits, training, adapter, evaluation, analysis |
+| [completion-checklist.md](completion-checklist.md) | What is left before the project is complete, each item with an acceptance check |
 | [study-questions.md](study-questions.md) | Concept-check questions about fine-tuning, with short answers from this project |
 
 ## Stages
@@ -35,7 +37,7 @@ Home: [project README](../README.md)
 | [09](stage-09-results-and-model-card/README.md) | Results and model card | In progress (card filled from the main run) |
 | [10](stage-10-extensions/README.md) | Extensions | Planned (nothing run) |
 
-Each stage page has the same sections: goal, concepts, flowchart, what the code does, how to run, results and metrics, errors faced, what was learned, navigation.
+Each stage page has the same sections: goal, concepts, flowchart, what the code does, how to run, results and metrics, why this works (the idea, a worked example with numbers from this repo, common mistakes), errors faced, what was learned, navigation. The evaluation and results pages also have "What the results mean".
 
 ## Charts
 

@@ -6,7 +6,7 @@
 
 [Problem](#problem-statement) | [Pipeline](#pipeline) | [Status](#status) | [Results](#results) | [Limitations](#limitations) | [Reproduce](#reproduction) | [Structure](#repository-structure) | [License and attributions](#license-and-data-attributions)
 
-Docs: [index](docs/README.md) | [journal](docs/journal.md) | [errors and fixes](docs/errors-and-fixes.md) | [metrics](docs/metrics.md) | [evaluation protocol](docs/evaluation-protocol.md) | [experiment log](docs/experiment-log.md) | [advanced roadmap](docs/roadmap-advanced.md) | [run sheet](docs/run-sheet.md) | [results ledger](docs/results-ledger.md) | [glossary](docs/glossary.md) | [model card](MODEL_CARD.md)
+Docs: [index](docs/README.md) | [one-page overview](docs/overview.md) | [study questions](docs/study-questions.md) | [completion checklist](docs/completion-checklist.md) | [journal](docs/journal.md) | [errors and fixes](docs/errors-and-fixes.md) | [metrics](docs/metrics.md) | [evaluation protocol](docs/evaluation-protocol.md) | [experiment log](docs/experiment-log.md) | [advanced roadmap](docs/roadmap-advanced.md) | [run sheet](docs/run-sheet.md) | [results ledger](docs/results-ledger.md) | [glossary](docs/glossary.md) | [model card](MODEL_CARD.md)
 
 ## Problem statement
 
