@@ -121,7 +121,7 @@ One run, one seed (42), `configs/qlora_05b.yaml`, Colab Tesla T4, fp16. Smoke te
 |---|---|---|
 | Training examples (severity + ATT&CK) | 4,000 + 2,000 = 6,000 | `results/train_qlora_05b_summary.json` |
 | Examples longer than 512 tokens (cut at the end) | 50 of 6,000 (0.8%) | same |
-| Optimizer steps | 744. The plan said 750 (375 per epoch). Cause unconfirmed. The log shows epoch 1.0 at step 372. | same, and `results/train_qlora_05b.json` |
+| Optimizer steps | 744. The plan said 750. **Likely cause, not confirmed:** 50 severity examples are longer than 512 tokens, and in all 50 the prompt alone is already 512 tokens or more, so the whole answer is cut and every label token is masked. TRL's step "Dropping fully masked examples" (it appears in the log, but the log does not print how many it removed) would then remove them: 6,000 - 50 = 5,950 examples, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs. The ablation run (1 epoch) also had 372 steps. The count of 50 comes from a read-only recount on the laptop with the cached tokenizer and the chat template written by hand, using the same seed and selection as `train.py` (it reproduces the logged 50 long examples, median 93 and longest 2,677 tokens). | same, and `results/train_qlora_05b.json` |
 | Training time | 1746 s. The 10-step test estimated about 31 min for the full run. | same, from the text log |
 | Mean training loss | 0.5353 | same, from the text log |
 | Training speed | 6.816 examples per second, 0.426 steps per second | same |
@@ -157,7 +157,7 @@ Settings for every row: greedy decoding, 32 new tokens, batch size 8, seed 42, 4
 | Few-shot base (4 examples) | 0.333 | 0.277 | 0.399 | 0.329 | 0.296 | 0.203 | 2 |
 | Fine-tuned | 0.483 | 0.485 | 0.546 | 0.520 | 0.448 | 0.454 | 1 |
 
-The fine-tuned model is below TF-IDF on both files. One run, one seed, no significance test yet.
+The fine-tuned model is below TF-IDF on both files. One run, one seed. The paired test is in the Tier 1 section below.
 
 Macro-F1 gap between NVD and CNA labels (NVD minus CNA, computed): fine-tuned 0.051 (natural) and 0.066 (balanced); TF-IDF 0.096 (natural) and 0.148 (balanced).
 
@@ -190,18 +190,61 @@ Distribution of the fine-tuned answers on the natural test file: HIGH 369, CRITI
 | Few-shot base | 50 of 50 | 0 |
 | Fine-tuned | 50 of 50 | 0 |
 
-### Checks that are Pending
+### Tier 1 checks
 
-| Check | Status |
-|---|---|
-| Bootstrap intervals and paired tests (needs answers with CVE ids) | Pending |
-| Error analysis of 30 sampled mistakes | Pending |
-| Merge check, adapter size, trainable parameters | Pending |
-| 4-bit against fp16 | Pending |
-| Forgetting check on ARC-Easy | Pending |
-| Calibration | Pending |
+**Paired test against TF-IDF**
 
-The predictions of the main evaluation have no CVE ids, so these checks need a new evaluation run ([run sheet](run-sheet.md)).
+| Test file, labels | n | Macro-F1 fine-tuned | Macro-F1 TF-IDF | Difference [95% interval] | Clear? | Accuracy difference [95% interval] | McNemar p (fine-tuned right / TF-IDF right) |
+|---|---|---|---|---|---|---|---|
+| Natural, all | 1,000 | 0.400 | 0.448 | -0.047 [-0.076, -0.018] | yes, lower | -0.087 [-0.118, -0.058] | 3.7e-08 (81 / 168) |
+| Natural, NVD | 379 | 0.427 | 0.493 | -0.066 [-0.111, -0.020] | yes, lower | -0.156 [-0.211, -0.103] | 9.7e-08 (32 / 91) |
+| Natural, CNA | 621 | 0.376 | 0.397 | -0.021 [-0.063, 0.016] | no clear difference | -0.045 [-0.082, -0.013] | 0.016 (49 / 77) |
+| Balanced, all | 600 | 0.485 | 0.549 | -0.064 [-0.100, -0.027] | yes, lower | -0.068 [-0.103, -0.032] | 0.00053 (47 / 88) |
+| Balanced, NVD | 218 | 0.520 | 0.638 | -0.118 [-0.190, -0.042] | yes, lower | -0.128 [-0.193, -0.060] | 0.0005 (17 / 45) |
+| Balanced, CNA | 382 | 0.454 | 0.490 | -0.036 [-0.080, 0.007] | no clear difference | -0.034 [-0.079, 0.010] | 0.16 (30 / 43) |
+
+Source: `results/significance_finetuned_vs_tfidf.json` (paired bootstrap, 1,000 resamples, seed 42; McNemar exact test). "Clear?" refers to the macro-F1 interval.
+
+**Two tests, two questions.** The interval and McNemar's test do not measure the same thing.
+- The **bootstrap interval is about macro-F1**, the average of the four per-class F1 scores. It asks: "if the test examples were a different sample, how much could the macro-F1 difference move?" If the whole interval is below 0, the fine-tuned model is clearly lower.
+- **McNemar's test is about accuracy**, right or wrong per example. It looks only at the examples where exactly one model is right and asks: "does one model win these clearly more often than a coin toss would?" For the natural file, the fine-tuned model is right where TF-IDF is wrong on 81 examples, and TF-IDF is right where the fine-tuned model is wrong on 168.
+- So the two can disagree. On the natural CNA group the macro-F1 interval includes 0 (no clear difference on macro-F1), but McNemar's p is 0.016 and the accuracy interval is below 0 (TF-IDF is right more often). On the balanced CNA group neither test shows a clear difference (interval includes 0, p = 0.16).
+
+**In one sentence:** in this run with one seed the fine-tuned model is lower than TF-IDF on macro-F1 in all six groups; the gap is clear for all labels and for NVD labels on both test files, and not clear for CNA labels.
+
+**Calibration**
+
+| Test file | Readable answers | ECE (10 bins) | Mean confidence | Accuracy | Top bin (0.9 to 1.0) |
+|---|---|---|---|---|---|
+| Natural | 997 of 1,000 | 0.141 | 0.590 | 0.449 | 103 answers, accuracy 0.874, mean confidence 0.948 |
+| Balanced | 599 of 600 | 0.119 | 0.603 | 0.484 | 47 answers, accuracy 0.766, mean confidence 0.954 |
+
+Source: `results/calibration_finetuned_05b.json`. Confidence = probability of the first token of the answered label, rescaled over the four labels (on average 0.992 and 0.994 of the probability went to those four first tokens).
+
+The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher than its accuracy (0.449 and 0.484). On both files every bin with more than 3 answers has accuracy below its confidence. One tiny bin is above the diagonal on each file (0.2 to 0.3: 2 answers on the natural file, 3 on the balanced file). Several bins hold fewer than 100 answers (for example 47 in the top bin of the balanced file), so a single bin is noisy. No cause is claimed.
+
+**Other checks**
+
+| Check | Result | Source |
+|---|---|---|
+| Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
+| Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
+| Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
+| Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). The manual sorting into categories is Pending. | `results/error_analysis_finetuned_05b_severity_test.csv` |
+| Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
+
+**Severity, balanced test file: confusion matrix of the fine-tuned model**
+
+| Gold \ answer | CRITICAL | HIGH | MEDIUM | LOW | unparseable |
+|---|---|---|---|---|---|
+| CRITICAL (150) | **95** | 44 | 2 | 9 | 0 |
+| HIGH (150) | 43 | **56** | 30 | 20 | 1 |
+| MEDIUM (150) | 7 | 39 | **61** | 43 | 0 |
+| LOW (150) | 8 | 35 | 29 | **78** | 0 |
+
+Of the 309 wrong answers that have a label, 228 are one level away and 81 two or more levels away (64 two, 17 three). 43 of the 150 LOW examples are answered as HIGH or CRITICAL (observation; possible reason not tested).
 
 ![Model comparison](images/evaluation_scores.png)
 
@@ -209,15 +252,19 @@ The predictions of the main evaluation have no CVE ids, so these checks need a n
 
 ## Stage 08: Ablations
 
-Planned in `configs/ablations.yaml` (5 runs, one change at a time).
+Each ablation is **1 epoch**; the main run is 2 epochs, so the two are never in one table without a label. Planned in `configs/ablations/plan.yaml`.
 
-| Run | LoRA rank | Severity examples | Severity macro-F1 | ATT&CK exact match |
-|---|---|---|---|---|
-| r8_n2000 | 8 | 2000 | Pending | Pending |
-| r16_n2000 | 16 | 2000 | Pending | Pending |
-| r64_n2000 | 64 | 2000 | Pending | Pending |
-| r16_n500 | 16 | 500 | Pending | Pending |
-| r16_n5000 | 16 | 5000 | Pending | Pending |
+| Run | Epochs | LoRA rank | Severity examples | Severity macro-F1, natural (all / NVD / CNA) | Balanced (all) | ATT&CK exact / parent | Steps, time, mean loss | Source |
+|---|---|---|---|---|---|---|---|---|
+| abl_r8_n4000 | 1 | 8 | 4,000 | Pending | Pending | Pending | Pending | none yet |
+| abl_r16_n4000 | 1 | 16 | 4,000 | 0.383 / 0.394 / 0.356 | 0.466 | 0.176 / 0.370 | 372, 857 s, 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` |
+| abl_r32_n4000 | 1 | 32 | 4,000 | Pending | Pending | Pending | Pending | none yet |
+| abl_r16_n2000 | 1 | 16 | 2,000 | Pending | Pending | Pending | Pending | none yet |
+| abl_r16_n1000 | 1 | 16 | 1,000 | Pending | Pending | Pending | Pending | none yet |
+| abl_cna16 | 1 | 16 | 1,600 (16% CNA) | Pending | Pending | Pending | Pending | none yet |
+| abl_cna50 | 1 | 16 | 1,600 (50% CNA) | Pending | Pending | Pending | Pending | none yet |
+
+For reference only (not an ablation, 2 epochs): `qlora_05b` severity macro-F1 0.400 natural and 0.485 balanced, ATT&CK exact 0.421, 744 steps in 1746 s.
 
 ## Stage 09: Results and model card
 

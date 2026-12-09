@@ -13,7 +13,7 @@ tags:
 
 # cyber-slm (LoRA adapter)
 
-> **Status: draft.** The numbers of the main run (one training run, one seed) are filled in from `results/*.json`. On CVE severity the adapter is **below a simple TF-IDF baseline** (see Evaluation). Checks that have not run (confidence intervals, calibration, forgetting check, ablations), the license and the Hub repository name are still `TODO` (Pending). `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
+> **Status: draft.** The numbers of the main run (one training run, one seed) are filled in from `results/*.json`. On CVE severity the adapter is **below a simple TF-IDF baseline** (see Evaluation). The Tier 1 checks are filled in. The manual error analysis, the ablations (1 of 7 done), the license and the Hub repository name are still `TODO` (Pending). `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
 
 A LoRA adapter for `Qwen/Qwen2.5-0.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
 
@@ -79,13 +79,13 @@ Settings of the main run, from `configs/qlora_05b.yaml`. Source of the results: 
 | Seed | 42 (one run) |
 | Hardware | Google Colab, Tesla T4, fp16, Python 3.13 |
 | Libraries | torch 2.14.1+cu130, transformers 5.24.1, trl 1.19.0, peft 0.22.0, bitsandbytes 0.50.2, datasets 5.0.1, accelerate 1.16.0, scikit-learn 1.6.1 |
-| Optimizer steps | 744 (the plan said 750; the cause is unconfirmed) |
+| Optimizer steps | 744 (the plan said 750; likely cause: 50 examples longer than 512 tokens lose their whole answer and are dropped; not confirmed) |
 | Training time | 1746 s |
 | Mean training loss | 0.5353 |
 
 ## Evaluation
 
-Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, the same for every model). Test files: the natural 2025 severity file (1,000), the balanced severity file (600) and the ATT&CK test file (1,642, split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none count as wrong and are reported as unparseable. One training run, one seed. **No confidence intervals and no significance test yet.** Sources: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_tfidf.json`.
+Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, the same for every model). Test files: the natural 2025 severity file (1,000), the balanced severity file (600) and the ATT&CK test file (1,642, split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none count as wrong and are reported as unparseable. One training run, one seed. Paired tests against TF-IDF are below the table. Sources: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_tfidf.json`.
 
 | Metric | Zero-shot base | Few-shot base (4 examples) | This adapter | TF-IDF + logistic regression |
 |---|---|---|---|---|
@@ -107,13 +107,25 @@ Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (gre
 Observations (not conclusions):
 
 - The adapter is clearly above the base model, with or without examples, on severity, and it is the only model that names ATT&CK techniques.
-- **On severity the adapter is below the TF-IDF baseline on both test files.** One run and one seed, so the size of the gap is not known.
+- **On severity the adapter is below the TF-IDF baseline on both test files.** One run and one seed. The paired bootstrap interval of the macro-F1 difference excludes 0 for all labels and NVD labels, and includes 0 for CNA labels.
 - The gap between NVD-labelled and CNA-labelled test examples is smaller for the adapter than for TF-IDF (macro-F1 on the natural file: 0.427 and 0.376, against 0.493 and 0.397). One run, one seed.
 - On the natural test file the adapter answered LOW 181 times for 26 true LOW examples (17 right). A possible reason is the class-balanced training set; not tested.
 - 45 of the 1,642 ATT&CK ids it predicted do not appear in the project's data. Whether they are invented or real techniques that the data does not hold was not checked.
 - Fine-tuning did not change the behaviour on made-up CVE ids: all three models gave a severity for 50 of 50.
 
-Not yet run (`TODO`): confidence intervals and a paired test against TF-IDF, error analysis of 30 sampled mistakes, calibration, merged-adapter check, 4-bit against fp16, forgetting check on 300 ARC-Easy questions, and the ablations (LoRA rank 8, 16, 32; 1,000, 2,000, 4,000 severity examples; 16% against 50% CNA labels in training). Plans: `docs/roadmap-advanced.md`.
+Checks after the main evaluation (sources in `docs/results-ledger.md`):
+
+| Check | Result |
+|---|---|
+| Paired test against TF-IDF, macro-F1 difference [95% bootstrap interval] | natural all -0.047 [-0.076, -0.018]; natural NVD -0.066 [-0.111, -0.020]; natural CNA -0.021 [-0.063, 0.016]; balanced all -0.064 [-0.100, -0.027]; balanced NVD -0.118 [-0.190, -0.042]; balanced CNA -0.036 [-0.080, 0.007] |
+| McNemar exact test on accuracy, natural all | p = 3.7e-08 (adapter right where TF-IDF is wrong: 81; the other way: 168) |
+| Calibration (ECE, 10 bins) | 0.141 natural, 0.119 balanced. Overconfident: mean confidence 0.590 against accuracy 0.449 (natural) |
+| Forgetting check, 300 ARC-Easy questions | base 0.640, adapter 0.637, McNemar p = 1.0 (no clear change) |
+| Merged into the fp16 base, 200 examples | 196 of 200 identical; accuracy 0.455 (adapter) and 0.435 (merged) |
+| 4-bit against fp16 inference, 300 examples | accuracy 0.453 against 0.440, peak GPU memory 1,874 MB against 2,404 MB |
+| Trainable parameters | 8,798,208 (1.75% of base + adapter) |
+
+Still `TODO`: the manual sorting of 30 sampled mistakes, and the ablations (1 of 7 runs done: rank 16 with 4,000 severity examples and 1 epoch, severity macro-F1 0.383 natural). Plans: `docs/roadmap-advanced.md`.
 
 ## Bias and label noise
 
@@ -126,7 +138,8 @@ Not yet run (`TODO`): confidence intervals and a paired test against TF-IDF, err
 
 ## Limitations
 
-- On severity the adapter scored below a simple TF-IDF baseline in the main run (one seed, no significance test). Do not choose it over TF-IDF for severity on the strength of these results.
+- On severity the adapter scored below a simple TF-IDF baseline in the main run (one seed). The paired interval of the macro-F1 difference is below 0 for all labels and NVD labels on both test files. Do not choose it over TF-IDF for severity.
+- The adapter is overconfident (ECE 0.141 on the natural test file). Do not read its confidence as the chance of being right.
 - Labels are CVSS scores, which are partly a judgement and can differ between NVD and CNAs. The model learns those labels, not the truth about a flaw.
 - A CVE description does not always contain what the score is based on, so some severity errors cannot be avoided from text alone.
 - The label source shifts between splits: CNA scores are 16.0% of the final train set but 62.1% of the natural test set. A lower test score may come from this shift and not from the model. Per-source metrics (NVD only, CNA only) are reported next to the overall ones.

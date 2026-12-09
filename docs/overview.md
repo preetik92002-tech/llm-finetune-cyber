@@ -57,4 +57,4 @@ flowchart TD
 
 ## The main result in one sentence
 
-In one run with one seed, fine-tuning lifted the 0.5B model far above its base model (severity macro-F1 0.057 to 0.400, ATT&CK exact match 0.000 to 0.421), but on severity it stayed below a TF-IDF baseline (0.448), and no significance test has been run yet.
+In one run with one seed, fine-tuning lifted the 0.5B model far above its base model (severity macro-F1 0.057 to 0.400, ATT&CK exact match 0.000 to 0.421), but on severity it stayed below a TF-IDF baseline (0.448); the paired bootstrap interval of the difference (-0.076 to -0.018) is below 0.

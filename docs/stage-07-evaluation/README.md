@@ -70,13 +70,64 @@ python src/evaluate.py --mode fine-tuned --model Qwen/Qwen2.5-1.5B-Instruct --ad
 
 Both severity test files are used by default. To use other files, add `--severity-test <file> <file>`. For a first check without severity data, add `--task attack`. The Colab notebook `notebooks/colab_main_run.ipynb` runs the three modes with the same seed, batch size, output length and 4-bit setting. The CPU baselines are `src/baseline_majority.py` and `src/baseline_tfidf.py`. `src/summarize_results.py` prints all tables from the result files. See the [run sheet](../run-sheet.md).
 
-### Checks after the main evaluation
+### Tier 1 checks (done, except the manual error sorting)
 
-Planned and not run yet: confidence intervals and a paired test against TF-IDF (`src/significance.py`), 30 sampled mistakes (`src/make_error_sample.py`), calibration (`evaluate.py --save-label-probs` and `src/calibration.py`), merging the adapter, 4-bit against fp16, and a forgetting check on ARC-Easy. Plans, commands and what each result would show: [roadmap-advanced.md](../roadmap-advanced.md). Exact rules for every number: [evaluation-protocol.md](../evaluation-protocol.md).
+The checks ran on Colab after the main evaluation (`notebooks/colab_experiments.ipynb`). The fine-tuned model was evaluated again on both severity files to save the CVE id and the label probabilities of every answer (`results/finetuned_05b_probs.json`). That re-run gives exactly the same scores as the main evaluation.
+
+**Paired test against TF-IDF**
+
+| Test file, labels | n | Macro-F1 fine-tuned | Macro-F1 TF-IDF | Difference [95% interval] | Clear? | Accuracy difference [95% interval] | McNemar p (fine-tuned right / TF-IDF right) |
+|---|---|---|---|---|---|---|---|
+| Natural, all | 1,000 | 0.400 | 0.448 | -0.047 [-0.076, -0.018] | yes, lower | -0.087 [-0.118, -0.058] | 3.7e-08 (81 / 168) |
+| Natural, NVD | 379 | 0.427 | 0.493 | -0.066 [-0.111, -0.020] | yes, lower | -0.156 [-0.211, -0.103] | 9.7e-08 (32 / 91) |
+| Natural, CNA | 621 | 0.376 | 0.397 | -0.021 [-0.063, 0.016] | no clear difference | -0.045 [-0.082, -0.013] | 0.016 (49 / 77) |
+| Balanced, all | 600 | 0.485 | 0.549 | -0.064 [-0.100, -0.027] | yes, lower | -0.068 [-0.103, -0.032] | 0.00053 (47 / 88) |
+| Balanced, NVD | 218 | 0.520 | 0.638 | -0.118 [-0.190, -0.042] | yes, lower | -0.128 [-0.193, -0.060] | 0.0005 (17 / 45) |
+| Balanced, CNA | 382 | 0.454 | 0.490 | -0.036 [-0.080, 0.007] | no clear difference | -0.034 [-0.079, 0.010] | 0.16 (30 / 43) |
+
+Source: `results/significance_finetuned_vs_tfidf.json` (paired bootstrap, 1,000 resamples, seed 42; McNemar exact test). "Clear?" refers to the macro-F1 interval.
+
+**Two tests, two questions.** The interval and McNemar's test do not measure the same thing.
+- The **bootstrap interval is about macro-F1**, the average of the four per-class F1 scores. It asks: "if the test examples were a different sample, how much could the macro-F1 difference move?" If the whole interval is below 0, the fine-tuned model is clearly lower.
+- **McNemar's test is about accuracy**, right or wrong per example. It looks only at the examples where exactly one model is right and asks: "does one model win these clearly more often than a coin toss would?" For the natural file, the fine-tuned model is right where TF-IDF is wrong on 81 examples, and TF-IDF is right where the fine-tuned model is wrong on 168.
+- So the two can disagree. On the natural CNA group the macro-F1 interval includes 0 (no clear difference on macro-F1), but McNemar's p is 0.016 and the accuracy interval is below 0 (TF-IDF is right more often). On the balanced CNA group neither test shows a clear difference (interval includes 0, p = 0.16).
+
+**In one sentence:** in this run with one seed the fine-tuned model is lower than TF-IDF on macro-F1 in all six groups; the gap is clear for all labels and for NVD labels on both test files, and not clear for CNA labels.
+
+**Calibration**
+
+| Test file | Readable answers | ECE (10 bins) | Mean confidence | Accuracy | Top bin (0.9 to 1.0) |
+|---|---|---|---|---|---|
+| Natural | 997 of 1,000 | 0.141 | 0.590 | 0.449 | 103 answers, accuracy 0.874, mean confidence 0.948 |
+| Balanced | 599 of 600 | 0.119 | 0.603 | 0.484 | 47 answers, accuracy 0.766, mean confidence 0.954 |
+
+Source: `results/calibration_finetuned_05b.json`. Confidence = probability of the first token of the answered label, rescaled over the four labels (on average 0.992 and 0.994 of the probability went to those four first tokens).
+
+The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher than its accuracy (0.449 and 0.484). On both files every bin with more than 3 answers has accuracy below its confidence. One tiny bin is above the diagonal on each file (0.2 to 0.3: 2 answers on the natural file, 3 on the balanced file). Several bins hold fewer than 100 answers (for example 47 in the top bin of the balanced file), so a single bin is noisy. No cause is claimed.
+
+![Reliability, natural test](../../results/finetuned_05b_severity_test_reliability.png)
+
+![Reliability, balanced test](../../results/finetuned_05b_severity_test_balanced_reliability.png)
+
+**Other checks**
+
+| Check | Result | Source |
+|---|---|---|
+| Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
+| Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
+| Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
+| Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). The manual sorting into categories is Pending. | `results/error_analysis_finetuned_05b_severity_test.csv` |
+| Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
+
+**Observation during the calibration run.** While computing the label probabilities, the log of cell 1.2 shows a CUDA out-of-memory warning: an allocation of 4,844,421,120 bytes (4.8 GB) failed with 1,832,714,240 bytes (1.8 GB) free. The run still finished, and every readable answer (997 natural, 599 balanced) has probabilities ([E26](../errors-and-fixes.md#e26)).
+
+Rules for every number: [evaluation-protocol.md](../evaluation-protocol.md). Plans of the remaining checks: [roadmap-advanced.md](../roadmap-advanced.md).
 
 ## Results and metrics
 
-One run per row, seed 42, one training run. No confidence intervals and no significance test yet. Source files: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_majority.json`, `baseline_tfidf.json`. The full tables, including the NVD and CNA accuracy and per-class F1, are in [metrics.md](../metrics.md#stage-07-evaluation).
+One run per row, seed 42, one training run. Paired intervals and tests against TF-IDF are in the section above. Source files: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_majority.json`, `baseline_tfidf.json`. The full tables, including the NVD and CNA accuracy and per-class F1, are in [metrics.md](../metrics.md#stage-07-evaluation).
 
 | Metric | Always MEDIUM | TF-IDF | Zero-shot | Few-shot | Fine-tuned |
 |---|---|---|---|---|---|
@@ -97,7 +148,7 @@ One run per row, seed 42, one training run. No confidence intervals and no signi
 
 **Reading the table.**
 - The fine-tuned model is clearly better than the base model on severity, and it is the only one that names ATT&CK techniques.
-- It is **below the TF-IDF baseline** on severity in this single run (0.400 against 0.448, and 0.485 against 0.549). Whether the gap is larger than noise is not known: the paired test needs answers with CVE ids and has not been run.
+- It is **below the TF-IDF baseline** on severity in this single run (0.400 against 0.448, and 0.485 against 0.549). The paired test shows the gap is clear on macro-F1 for all labels and for NVD labels on both files, and not clear for CNA labels (see above).
 - The zero-shot model answered CRITICAL for 995 of 1,000 natural test examples, so its scores say little. The few-shot model answered MEDIUM 685 times.
 - The fine-tuned model answered LOW 181 times on the natural file, for 26 true LOW examples. A possible reason is the class-balanced training set; not tested.
 - The ATT&CK baselines show how much the prompt format matters: zero-shot cannot produce a technique id at all (all 1,642 outputs unparseable), and few-shot produces ids that are almost all outside the data (1,617 of 1,642).
@@ -109,7 +160,7 @@ One run per row, seed 42, one training run. No confidence intervals and no signi
 
 ## What the results mean
 
-Everything in this section is read from `results/*.json` and `results/*_predictions.jsonl`. A guess is marked "possible reason, not tested". One training run, one seed, no significance test yet.
+Everything in this section is read from `results/*.json` and `results/*_predictions.jsonl`. A guess is marked "possible reason, not tested". One training run, one seed. Paired tests against TF-IDF are in the Tier 1 section above.
 
 **Severity, natural test file (fine-tuned model).** The confusion matrix (rows are the gold label, columns the answer):
 
@@ -125,7 +176,20 @@ Everything in this section is read from `results/*.json` and `results/*_predicti
 - LOW has high recall and low precision: 17 of the 26 LOW examples are found (recall 0.654), but only 17 of the 181 LOW answers are right (precision 0.094). On the balanced file the model answered LOW 150 times for 150 LOW examples (78 right). Possible reason: the main run trained on 1,000 LOW examples out of 4,000 severity examples (25%), while LOW is 2.6% of the natural test file; not tested.
 - The 4 unparseable answers of the fine-tuned model (3 natural, 1 balanced) all describe Linux kernel output instead of giving a label. Possible reason: those descriptions look like log text; not tested.
 
-**Severity, balanced test file.** F1 per class: CRITICAL 0.627, HIGH 0.346, MEDIUM 0.449, LOW 0.520. HIGH is the weakest class there: 56 of 150 HIGH examples are right, and 43 are answered as CRITICAL.
+**Severity, balanced test file (fine-tuned model).** The confusion matrix (from `results/finetuned_05b_probs.json`, the same answers as the main evaluation):
+
+| Gold \ answer | CRITICAL | HIGH | MEDIUM | LOW | unparseable |
+|---|---|---|---|---|---|
+| CRITICAL (150) | **95** | 44 | 2 | 9 | 0 |
+| HIGH (150) | 43 | **56** | 30 | 20 | 1 |
+| MEDIUM (150) | 7 | 39 | **61** | 43 | 0 |
+| LOW (150) | 8 | 35 | 29 | **78** | 0 |
+
+- F1 per class: CRITICAL 0.627, HIGH 0.346, MEDIUM 0.449, LOW 0.520. HIGH is the weakest class: 56 of 150 right, 43 answered as CRITICAL and 30 as MEDIUM.
+- Of the 309 wrong answers that have a label, 228 are one level away from the gold label and 81 are two or more levels away (64 two levels, 17 three levels), counted from `results/finetuned_05b_probs_predictions.jsonl`. On the natural file the same count is 458 one level, 86 two levels and 5 three levels, of 549.
+- **Observation:** 43 of the 150 LOW examples are answered as HIGH (35) or CRITICAL (8). Possible reason not tested. These are part of the error-analysis plan ([template](../error-analysis-template.md)).
+- **Observation about MEDIUM on the natural file:** MEDIUM is 510 of the 1,000 examples (51%), but the model answered MEDIUM only 253 times. 163 MEDIUM examples were answered as HIGH and 115 as LOW. Possible reason: the main run trained on a class-balanced set (25% per class), while the natural test file is 51% MEDIUM; not tested. A training run with the natural class mix could test it; it is proposed and not part of the plan.
+- **Calibration:** the model is overconfident on both files (ECE 0.141 natural, 0.119 balanced; see above).
 
 **The base models.** The zero-shot model answered CRITICAL for 995 of the 1,000 natural test examples, so its scores reflect one fixed answer rather than reading. The few-shot model mostly answered MEDIUM (685 of 1,000) and LOW (233).
 

@@ -56,14 +56,14 @@ flowchart TD
 | 04 Dataset building | Done | CVE 7,343 / 1,000 / 1,000 (+600 balanced test). ATT&CK 13,139 / 1,642 / 1,642 | [stage 04](docs/stage-04-dataset-building/README.md) |
 | 05 Smoke test | Done (a code check, not a result) | Ran 20 steps on a Tesla T4 | [stage 05](docs/stage-05-smoke-test/README.md) |
 | 06 QLoRA training | Done (one run, one seed) | 744 steps in 1746 s, mean training loss 0.5353 | [stage 06](docs/stage-06-qlora-training/README.md) |
-| 07 Evaluation | Done for the main evaluation. Checks Pending | Severity macro-F1 0.400 (natural test), ATT&CK exact match 0.421 | [stage 07](docs/stage-07-evaluation/README.md) |
-| 08 Ablations | Pending (7 runs planned) | Pending | [stage 08](docs/stage-08-ablations/README.md) |
-| 09 Results and model card | In progress (card filled from the main run, checks Pending) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
-| 10 Extensions | Planned (roadmap written, nothing run) | Pending | [stage 10](docs/stage-10-extensions/README.md) |
+| 07 Evaluation | Done (Tier 1 checks done, manual error sorting Pending) | Severity macro-F1 0.400 (natural), below TF-IDF by 0.047 [-0.076, -0.018]; ATT&CK exact 0.421 | [stage 07](docs/stage-07-evaluation/README.md) |
+| 08 Ablations | In progress (1 of 7 runs, 1 epoch each) | `abl_r16_n4000`: severity macro-F1 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
+| 09 Results and model card | In progress (card filled from the main run and Tier 1) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
+| 10 Extensions | In progress (Tier 1 done, Tier 2 1 of 7) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
 
 ## Results
 
-One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in 1746 s on a Tesla T4, mean training loss 0.5353). No confidence intervals and no significance test have been computed yet, so small differences below may be noise. Test sets: the natural file (1,000 CVEs published in 2025, real class mix) and the balanced file (600, 150 per class). Macro-F1 is shown for all labels and split by who scored the CVE (NVD or CNA). Method, parsing rules and the fairness rule: [evaluation protocol](docs/evaluation-protocol.md). Every number has a source file in the [results ledger](docs/results-ledger.md).
+One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in 1746 s on a Tesla T4, mean training loss 0.5353). Paired tests and bootstrap intervals against TF-IDF are in [Checks and experiments](#checks-and-experiments). They measure test-set noise, not the noise of training with another seed. Test sets: the natural file (1,000 CVEs published in 2025, real class mix) and the balanced file (600, 150 per class). Macro-F1 is shown for all labels and split by who scored the CVE (NVD or CNA). Method, parsing rules and the fairness rule: [evaluation protocol](docs/evaluation-protocol.md). Every number has a source file in the [results ledger](docs/results-ledger.md).
 
 ![Model comparison](docs/images/evaluation_scores.png)
 
@@ -89,7 +89,7 @@ One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in
 
 **What the severity tables show.**
 - The fine-tuned model is clearly above the zero-shot and few-shot base model on both test files.
-- **The fine-tuned model is below the TF-IDF baseline on both test files** (macro-F1 0.400 against 0.448 on the natural file, 0.485 against 0.549 on the balanced file). This is one run with one seed. No significance test has been run yet, so the size of the gap is not known.
+- **The fine-tuned model is below the TF-IDF baseline on both test files** (macro-F1 0.400 against 0.448 on the natural file, 0.485 against 0.549 on the balanced file). This is one run with one seed. The paired test shows the gap is clear on macro-F1 for all labels (natural: -0.047, 95% interval -0.076 to -0.018; balanced: -0.064, -0.100 to -0.027) and for NVD labels, and not clear for CNA labels.
 - On the natural test file the fine-tuned model has a smaller gap between NVD and CNA labels than TF-IDF (macro-F1 0.427 and 0.376, a gap of 0.051, against 0.493 and 0.397, a gap of 0.096). The balanced file shows the same direction (0.066 against 0.148). This is from one run and one seed.
 - Per class (fine-tuned, F1): natural test CRITICAL 0.474, HIGH 0.450, MEDIUM 0.514, LOW 0.164 (only 26 LOW examples); balanced test CRITICAL 0.627, HIGH 0.346, MEDIUM 0.449, LOW 0.520.
 - **Observation about LOW:** on the natural test file the fine-tuned model answered LOW 181 times, while only 26 of the 1,000 examples are LOW (17 of the 181 answers were right). On the balanced file it answered LOW 150 times for 150 true LOW examples (78 right). A possible reason is the class-balanced training set (LOW is 25% of the severity training examples); this was not tested.
@@ -116,7 +116,7 @@ All three models gave a severity for 50 of 50 CVE ids that do not exist (years 2
 | Item | Value | Source |
 |---|---|---|
 | Examples | 4,000 severity + 2,000 ATT&CK = 6,000 (50 are longer than 512 tokens) | `results/train_qlora_05b_summary.json` |
-| Optimizer steps | 744 (the plan said 750; **cause unconfirmed**) | same |
+| Optimizer steps | 744 (the plan said 750). **Likely cause, not confirmed:** the 50 examples longer than 512 tokens lose their whole answer, so TRL drops them (5,950 left, 372 steps per epoch). See [stage 06](docs/stage-06-qlora-training/README.md#results-and-metrics). | same |
 | Training time | 1746 s (the 10-step test estimated about 31 min) | same, from the text log |
 | Mean training loss | 0.5353 | same, from the text log |
 
@@ -126,20 +126,66 @@ All three models gave a severity for 50 of 50 CVE ids that do not exist (years 2
 
 ### Checks and experiments
 
-Nothing below has run. Plans: [advanced roadmap](docs/roadmap-advanced.md).
+Tier 1 ran on Colab after the main evaluation. Tier 2 has 1 of 7 runs. Plans: [advanced roadmap](docs/roadmap-advanced.md). Details: [stage 07](docs/stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting).
 
-| Experiment | Status | Result |
+**Paired test, fine-tuned model against TF-IDF (macro-F1 difference, 95% bootstrap interval)**
+
+| Test file, labels | n | Macro-F1 fine-tuned | Macro-F1 TF-IDF | Difference [95% interval] | Clear? | Accuracy difference [95% interval] | McNemar p (fine-tuned right / TF-IDF right) |
+|---|---|---|---|---|---|---|---|
+| Natural, all | 1,000 | 0.400 | 0.448 | -0.047 [-0.076, -0.018] | yes, lower | -0.087 [-0.118, -0.058] | 3.7e-08 (81 / 168) |
+| Natural, NVD | 379 | 0.427 | 0.493 | -0.066 [-0.111, -0.020] | yes, lower | -0.156 [-0.211, -0.103] | 9.7e-08 (32 / 91) |
+| Natural, CNA | 621 | 0.376 | 0.397 | -0.021 [-0.063, 0.016] | no clear difference | -0.045 [-0.082, -0.013] | 0.016 (49 / 77) |
+| Balanced, all | 600 | 0.485 | 0.549 | -0.064 [-0.100, -0.027] | yes, lower | -0.068 [-0.103, -0.032] | 0.00053 (47 / 88) |
+| Balanced, NVD | 218 | 0.520 | 0.638 | -0.118 [-0.190, -0.042] | yes, lower | -0.128 [-0.193, -0.060] | 0.0005 (17 / 45) |
+| Balanced, CNA | 382 | 0.454 | 0.490 | -0.036 [-0.080, 0.007] | no clear difference | -0.034 [-0.079, 0.010] | 0.16 (30 / 43) |
+
+Source: `results/significance_finetuned_vs_tfidf.json` (paired bootstrap, 1,000 resamples, seed 42; McNemar exact test). "Clear?" refers to the macro-F1 interval.
+
+**Two tests, two questions.** The interval and McNemar's test do not measure the same thing.
+- The **bootstrap interval is about macro-F1**, the average of the four per-class F1 scores. It asks: "if the test examples were a different sample, how much could the macro-F1 difference move?" If the whole interval is below 0, the fine-tuned model is clearly lower.
+- **McNemar's test is about accuracy**, right or wrong per example. It looks only at the examples where exactly one model is right and asks: "does one model win these clearly more often than a coin toss would?" For the natural file, the fine-tuned model is right where TF-IDF is wrong on 81 examples, and TF-IDF is right where the fine-tuned model is wrong on 168.
+- So the two can disagree. On the natural CNA group the macro-F1 interval includes 0 (no clear difference on macro-F1), but McNemar's p is 0.016 and the accuracy interval is below 0 (TF-IDF is right more often). On the balanced CNA group neither test shows a clear difference (interval includes 0, p = 0.16).
+
+**In one sentence:** in this run with one seed the fine-tuned model is lower than TF-IDF on macro-F1 in all six groups; the gap is clear for all labels and for NVD labels on both test files, and not clear for CNA labels.
+
+**Calibration (fine-tuned model)**
+
+| Test file | Readable answers | ECE (10 bins) | Mean confidence | Accuracy | Top bin (0.9 to 1.0) |
+|---|---|---|---|---|---|
+| Natural | 997 of 1,000 | 0.141 | 0.590 | 0.449 | 103 answers, accuracy 0.874, mean confidence 0.948 |
+| Balanced | 599 of 600 | 0.119 | 0.603 | 0.484 | 47 answers, accuracy 0.766, mean confidence 0.954 |
+
+Source: `results/calibration_finetuned_05b.json`. Confidence = probability of the first token of the answered label, rescaled over the four labels (on average 0.992 and 0.994 of the probability went to those four first tokens).
+
+The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher than its accuracy (0.449 and 0.484). On both files every bin with more than 3 answers has accuracy below its confidence. One tiny bin is above the diagonal on each file (0.2 to 0.3: 2 answers on the natural file, 3 on the balanced file). Several bins hold fewer than 100 answers (for example 47 in the top bin of the balanced file), so a single bin is noisy. No cause is claimed.
+
+**Other checks**
+
+| Check | Result | Source |
 |---|---|---|
-| Confidence intervals and paired test against TF-IDF | Planned (needs the answers with CVE ids) | Pending |
-| Per-class F1 and error analysis (30 sampled mistakes) | Per-class F1 above. Error analysis planned | Pending |
-| Merge the adapter, adapter size, trainable parameters | Planned | Pending |
-| 4-bit against fp16 inference (accuracy, memory, speed) | Planned | Pending |
-| Forgetting check on ARC-Easy (300 questions) | Planned | Pending |
-| Calibration (expected calibration error) | Planned | Pending |
-| LoRA rank 8, 16, 32 | Planned | Pending |
-| Training data size 1,000, 2,000, 4,000 severity examples | Planned | Pending |
-| Label source: 16% against 50% CNA in training | Planned | Pending |
-| Preference tuning (DPO) | Not planned (skip, see roadmap) | none |
+| Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
+| Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
+| Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
+| Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). The manual sorting into categories is Pending. | `results/error_analysis_finetuned_05b_severity_test.csv` |
+| Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
+
+**Ablations (Tier 2, each 1 epoch).** Only the reference run `abl_r16_n4000` is done: severity macro-F1 0.383 (natural) and 0.466 (balanced), ATT&CK exact 0.176, 372 steps in 857 s. It uses 1 epoch while the main run uses 2, so it is not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)).
+
+| Experiment | Status |
+|---|---|
+| Paired test against TF-IDF | Done |
+| Per-class F1 and confusion matrices | Done |
+| Error analysis of 30 sampled mistakes | Sample written; manual sorting Pending |
+| Merge check, adapter size, trainable parameters | Done |
+| 4-bit against fp16 inference | Done |
+| Forgetting check on ARC-Easy (300 questions) | Done |
+| Calibration | Done |
+| LoRA rank 8, 16, 32 (1 epoch) | 1 of 3 done (rank 16) |
+| Training data size 1,000, 2,000, 4,000 (1 epoch) | 1 of 3 done (4,000) |
+| Label source: 16% against 50% CNA in training (1 epoch) | Planned |
+| Preference tuning (DPO) | Not planned (skip, see roadmap) |
 
 ### Data, from `data/processed/stats_*.json`
 
@@ -158,10 +204,11 @@ Nothing below has run. Plans: [advanced roadmap](docs/roadmap-advanced.md).
 
 ## Limitations
 
-- **The fine-tuned model is below the TF-IDF baseline on severity.** In this single run with one seed the fine-tuned model has macro-F1 0.400 against 0.448 for TF-IDF on the natural test file, and 0.485 against 0.549 on the balanced file. No significance test has been run yet, so the size of the gap is not known. The model is clearly better than the base model without fine-tuning, and it is the only model that names ATT&CK techniques.
-- **One training run, one seed, no confidence intervals yet.** Differences of a few points may be noise. The test files are small (1,000 and 600 severity examples). Intervals and a paired test are planned.
+- **The fine-tuned model is below the TF-IDF baseline on severity.** In this single run with one seed the fine-tuned model has macro-F1 0.400 against 0.448 for TF-IDF on the natural test file, and 0.485 against 0.549 on the balanced file. The paired bootstrap interval of the difference is below 0 for all labels and NVD labels on both files, and includes 0 for CNA labels. The model is clearly better than the base model without fine-tuning, and it is the only model that names ATT&CK techniques.
+- **One training run, one seed.** The bootstrap intervals show how much a score could move with other test examples, not how much it would move with another training seed. The test files are small (1,000 and 600 severity examples).
+- **The model is overconfident.** Mean confidence 0.590 against accuracy 0.449 on the natural file (ECE 0.141), 0.603 against 0.484 on the balanced file (ECE 0.119). Its confidence should not be used as a probability of being right.
 - **The label source shifts between train and test.** CNA scores are 16.0% of the final train set and 62.1% of the natural test set. A lower score on the test set could come from this shift and not from the model. The reason for the shift has not been studied. Every severity metric is therefore reported for all, NVD-only and CNA-only samples, and one planned ablation changes the CNA share in training. All models, and TF-IDF, score higher on NVD-labelled than on CNA-labelled examples.
-- **Over-predicting LOW on the natural test file.** The fine-tuned model answered LOW 181 times for 26 true LOW examples (see Results). A possible reason is the class-balanced training set; not tested.
+- **Over-predicting LOW, under-predicting MEDIUM on the natural test file.** The fine-tuned model answered LOW 181 times for 26 true LOW examples, and MEDIUM 253 times for 510 true MEDIUM examples. A possible reason is the class-balanced training set (25% per class) against a natural test file that is 51% MEDIUM; not tested.
 - **The model answers for CVE ids that do not exist.** All three models gave a severity for 50 of 50 made-up ids. Do not use it where a made-up or unknown input is possible.
 - **Small model.** 0.5 billion parameters, trained on 4,000 severity and 2,000 ATT&CK examples. Results do not carry over to larger models or other data.
 - **Public data only.** NVD and MITRE ATT&CK. The model has not seen private or internal security data and must not be given any.
@@ -169,8 +216,8 @@ Nothing below has run. Plans: [advanced roadmap](docs/roadmap-advanced.md).
 - **Labels are CVSS scores, not ground truth.** They are partly a judgement and come from two kinds of scorers.
 - **Uneven classes and small test files.** LOW is about 2% of the cleaned CVEs, and the natural test file holds only 26 LOW examples, so scores on LOW are noisy. The balanced test file helps but has only 600 examples.
 - **ATT&CK covers the Enterprise matrix only,** and each example has one technique as the answer. 45 of 1,642 predicted technique ids are not in the project's data.
-- **Training record.** The run time and mean loss of the main run come from the text log, because the result file was overwritten ([E23](docs/errors-and-fixes.md#e23)). The run had 744 steps while the plan said 750; the cause is unconfirmed.
-- **The answers of the main evaluation have no CVE ids.** The paired tests, the error sample and calibration need a new evaluation run that saves them ([run sheet](docs/run-sheet.md)).
+- **Training record.** The run time and mean loss of the main run come from the text log, because the result file was overwritten ([E23](docs/errors-and-fixes.md#e23)). The run had 744 steps while the plan said 750; likely cause (dropped fully masked examples), not confirmed.
+- **The answers of the main evaluation have no CVE ids.** A re-run saved them for the paired tests, the error sample and calibration, and it reproduced the main scores exactly ([E25](docs/errors-and-fixes.md#e25)).
 - **English only.**
 - **Not for real security decisions.** The model can be confidently wrong. See the [model card](MODEL_CARD.md).
 

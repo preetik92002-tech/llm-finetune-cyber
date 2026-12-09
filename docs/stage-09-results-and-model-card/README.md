@@ -1,6 +1,6 @@
 # Stage 09: Results and model card
 
-**Status:** In progress. The model card holds the numbers of the main run. Checks, the license and the Hub repository name are still Pending. Nothing has been uploaded.
+**Status:** In progress. The model card holds the numbers of the main run and of the Tier 1 checks. The ablations, the error-analysis sorting, the license and the Hub repository name are still Pending. Nothing has been uploaded.
 
 ## Goal
 
@@ -42,19 +42,25 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 |---|---|
 | Severity macro-F1, natural / balanced test (one run, one seed) | 0.400 / 0.485 (TF-IDF baseline: 0.448 / 0.549) |
 | ATT&CK exact match / parent technique | 0.421 / 0.572 |
-| Confidence intervals, paired test, calibration, forgetting check, ablations | Pending |
+| Paired test against TF-IDF (macro-F1 difference, natural all) | -0.047 [95% interval -0.076 to -0.018] |
+| Calibration (ECE, natural / balanced) | 0.141 / 0.119 (overconfident) |
+| ARC-Easy forgetting check (base / fine-tuned) | 0.640 / 0.637, McNemar p = 1.0 |
+| Ablations | 1 of 7 runs done (`abl_r16_n4000`, 1 epoch) |
 | Model card complete (no TODO left) | Pending (the license, the Hub repository name and the checks above) |
 | Adapter published | Pending |
 
 ## What the results mean
 
-Read from `results/*.json` and the predictions files. One training run, one seed, no significance test yet.
+Read from `results/*.json` and the predictions files. One training run, one seed. Paired tests against TF-IDF are done.
 
 | Question | What the files show |
 |---|---|
 | Did fine-tuning help? | Yes, against the base model: severity macro-F1 0.057 (zero-shot) and 0.250 (few-shot) to 0.400 on the natural file; ATT&CK exact match 0.000 to 0.421. |
-| Is it the best severity model here? | No. TF-IDF is higher on both test files (0.448 against 0.400, and 0.549 against 0.485). Whether the gap is larger than noise is not known. |
-| What kind of severity mistakes? | Mostly one level off: 458 of 549 wrong labelled answers on the natural file. LOW is over-predicted on the natural file (181 answers, 26 true). |
+| Is it the best severity model here? | No. TF-IDF is higher on macro-F1 in all six groups. The 95% interval of the difference is below 0 for all labels and NVD labels on both files (natural all: -0.047, from -0.076 to -0.018), and includes 0 for CNA labels. |
+| Is its confidence trustworthy? | No. It is overconfident: mean confidence 0.590 against accuracy 0.449 on the natural file (ECE 0.141), 0.603 against 0.484 on the balanced file (ECE 0.119). |
+| Did it forget general knowledge? | No clear change: 300 ARC-Easy questions, 0.640 (base) and 0.637 (fine-tuned), McNemar p = 1.0. |
+| Does merging the adapter change the answers? | Slightly: 196 of 200 identical; accuracy 0.455 (adapter) and 0.435 (merged). |
+| What kind of severity mistakes? | Mostly one level off: 458 of 549 wrong labelled answers on the natural file, 228 of 309 on the balanced file. LOW is over-predicted on the natural file (181 answers, 26 true) and MEDIUM under-predicted (253 answers, 510 true). Possible reason (balanced training set against 51% MEDIUM in the natural test): not tested. |
 | Does the label source matter? | The three models and TF-IDF all score higher on NVD than on CNA labels. The gap is smaller for the fine-tuned model (0.051) than for TF-IDF (0.096). |
 | Does it know what it does not know? | No. All three models gave a severity for 50 of 50 made-up CVE ids. |
 | ATT&CK for unseen groups? | 0.421 exact, 0.572 parent technique, on groups and software that were not in training. 45 answers use ids that are not in the project's data. |

@@ -255,7 +255,7 @@ def evaluation_scores():
     axes[2].set_ylim(0, 0.8)
     axes[2].set_title("ATT&CK technique naming (n=1,642)", fontsize=10)
     axes[2].legend(fontsize=8)
-    axes[1].set_xlabel("One training run, one seed. No significance test has been run yet.", fontsize=8)
+    axes[1].set_xlabel("One training run, one seed. Paired test against TF-IDF: see stage 07.", fontsize=8)
     save(fig, "evaluation_scores.png")
 
 
