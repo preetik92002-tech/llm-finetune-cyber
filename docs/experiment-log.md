@@ -25,7 +25,7 @@ Hardware for all rows: Google Colab, Tesla T4, Python 3.13, fp16 (package versio
 
 | Run | Config | Seed | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|
-| qlora_05b (training) | `configs/qlora_05b.yaml` | 42 | 1746 s, 744 steps (the plan said 750, cause unconfirmed) | Mean training loss 0.5353. Both values come from the text log, because the result json was overwritten ([E23](errors-and-fixes.md#e23)). | `results/train_qlora_05b_summary.json` (loss history: `results/train_qlora_05b.json`) | Done |
+| qlora_05b (training) | `configs/qlora_05b.yaml` | 42 | 1746 s, 744 steps (the plan said 750; likely cause: 50 fully masked examples dropped, not confirmed) | Mean training loss 0.5353. Both values come from the text log, because the result json was overwritten ([E23](errors-and-fixes.md#e23)). | `results/train_qlora_05b_summary.json` (loss history: `results/train_qlora_05b.json`) | Done |
 | zeroshot_05b | `src/evaluate.py --mode zero-shot` | 42 | none | Natural test macro-F1 0.057, balanced 0.104. ATT&CK exact 0.000 (1,642 unparseable). | `results/zeroshot_05b.json` | Done |
 | fewshot_05b | `src/evaluate.py --mode few-shot --few-shot-k 4` | 42 | none | Natural test macro-F1 0.250, balanced 0.277. ATT&CK exact 0.000. | `results/fewshot_05b.json` | Done |
 | finetuned_05b | `src/evaluate.py --mode fine-tuned` | 42 | none | Natural test macro-F1 0.400, balanced 0.485. ATT&CK exact 0.421, parent 0.572. Below TF-IDF on severity (0.448 and 0.549). | `results/finetuned_05b.json` | Done |
@@ -36,20 +36,21 @@ Evaluation settings of the three evaluation rows: greedy decoding, 32 new tokens
 
 | Run | Command | Seed | Date | Hardware | Time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
-| finetuned_05b_probs | `src/evaluate.py --save-label-probs --task severity` | 42 | Pending | Pending | Pending | Pending | `results/finetuned_05b_probs.json` | Planned |
-| significance | `src/significance.py` | 42 | Pending | CPU | Pending | Pending | `results/significance_finetuned_vs_tfidf.json` | Planned |
-| error sample | `src/make_error_sample.py` | 42 | Pending | CPU | Pending | Pending | `results/error_analysis_finetuned_05b_severity_test.csv` | Planned |
-| merge check | `src/merge_and_check.py` | 42 | Pending | Pending | Pending | Pending | `results/merge_check.json` | Planned |
-| precision compare | `src/compare_precision.py` | 42 | Pending | Pending | Pending | Pending | `results/precision_compare.json` | Planned |
-| forgetting (ARC-Easy) | `src/eval_forgetting.py` | 42 | Pending | Pending | Pending | Pending | `results/forgetting_arc_easy.json` | Planned |
-| calibration | `src/calibration.py` | none | Pending | CPU | Pending | Pending | `results/calibration_finetuned_05b.json` | Planned |
+| finetuned_05b_probs | `src/evaluate.py --save-label-probs --task severity` | 42 | not recorded | Colab, Tesla T4 | not recorded | Same scores as the main evaluation; ids and label probabilities for all 1,600 severity answers. A CUDA out-of-memory warning was logged, the run finished ([E26](errors-and-fixes.md#e26)). | `results/finetuned_05b_probs.json` | Done |
+| zeroshot_05b_ids, fewshot_05b_ids | `src/evaluate.py --task severity` (cell 1.2b) | 42 | not recorded | Colab, Tesla T4 | not recorded | Same scores as the main evaluation, with ids | `results/zeroshot_05b_ids.json`, `results/fewshot_05b_ids.json` | Done |
+| significance | `src/significance.py` | 42 | not recorded | Colab CPU | not recorded | Macro-F1 difference against TF-IDF, natural all -0.047 [-0.076, -0.018]; below 0 in all six groups, interval excludes 0 except for the two CNA groups | `results/significance_finetuned_vs_tfidf.json` | Done |
+| error sample | `src/make_error_sample.py` | 42 | not recorded | Colab CPU | not recorded | 30 sampled mistakes written (24 one level off, 6 two levels off). Manual sorting Pending | `results/error_analysis_finetuned_05b_severity_test.csv` | Sample done, sorting Pending |
+| merge check | `src/merge_and_check.py` | 42 | not recorded | Colab, Tesla T4 | not recorded | 196 of 200 identical; accuracy 0.455 adapter, 0.435 merged; 1.75% trainable; folder 244.0 MB | `results/merge_check.json` | Done |
+| precision compare | `src/compare_precision.py` | 42 | not recorded | Colab, Tesla T4 | 23.2 s (4-bit) and 21.4 s (fp16) for 300 answers | 4-bit 0.396 macro-F1, 1,874 MB; fp16 0.393, 2,404 MB; 250 of 300 identical | `results/precision_compare.json` | Done |
+| forgetting (ARC-Easy) | `src/eval_forgetting.py` | 42 | not recorded | Colab, Tesla T4 | not recorded | Base 0.640, fine-tuned 0.637, McNemar p = 1.0 | `results/forgetting_arc_easy.json` | Done |
+| calibration | `src/calibration.py` | none | not recorded | Colab CPU | not recorded | ECE 0.141 natural, 0.119 balanced (overconfident) | `results/calibration_finetuned_05b.json` | Done |
 
 ## Tier 2: ablations (1 epoch each, own config and result file)
 
 | Run | Config | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
 | abl_r8_n4000 | `configs/ablations/abl_r8_n4000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r8_n4000.json` | Planned |
-| abl_r16_n4000 | `configs/ablations/abl_r16_n4000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r16_n4000.json` | Planned |
+| abl_r16_n4000 | `configs/ablations/abl_r16_n4000.yaml` | 42 | not recorded | Colab, Tesla T4 | 857 s (856.9), 372 steps, 1 epoch | Severity macro-F1 0.383 natural, 0.466 balanced; ATT&CK exact 0.176; mean training loss 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` | Done |
 | abl_r32_n4000 | `configs/ablations/abl_r32_n4000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r32_n4000.json` | Planned |
 | abl_r16_n2000 | `configs/ablations/abl_r16_n2000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r16_n2000.json` | Planned |
 | abl_r16_n1000 | `configs/ablations/abl_r16_n1000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r16_n1000.json` | Planned |

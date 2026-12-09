@@ -1,6 +1,6 @@
 # Stage 08: Ablations
 
-**Status:** Pending. Seven runs are planned and configured. No run has happened.
+**Status:** In progress. 1 of the 7 planned runs is done: `abl_r16_n4000`, the reference run of the rank and size groups.
 
 ## Goal
 
@@ -67,14 +67,27 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 | Run | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
 |---|---|---|
 | abl_r8_n4000 | Pending | Pending |
-| abl_r16_n4000 | Pending | Pending |
+| abl_r16_n4000 | 0.383 / 0.394 / 0.356 | 0.176 (parent 0.370) |
 | abl_r32_n4000 | Pending | Pending |
 | abl_r16_n2000 | Pending | Pending |
 | abl_r16_n1000 | Pending | Pending |
 | abl_cna16 | Pending | Pending |
 | abl_cna50 | Pending | Pending |
 
-When a run finishes, `results/ablations.md` has the full table and `results/ablations.png` the charts.
+Every row is **1 epoch**. Source of the done row: `results/abl_r16_n4000.json` and `results/ablations/train_abl_r16_n4000.json`.
+
+**The reference run `abl_r16_n4000` (1 epoch).** 372 optimizer steps in 857 s (856.9), mean training loss 0.7638. Severity macro-F1: natural 0.383 (NVD 0.394, CNA 0.356), balanced 0.466 (NVD 0.503, CNA 0.417). Unparseable: 4 natural, 1 balanced. ATT&CK: exact 0.176, parent 0.370, 88 predicted ids not in the data. The made-up CVE id check was not run for ablations.
+
+**Do not mix with the main run.** The main run (`qlora_05b`) used the same data and rank but **2 epochs**: severity macro-F1 0.400 natural and 0.485 balanced, ATT&CK exact 0.421. The two differ in the number of epochs, so a difference between them is about training length, not about an ablation setting. Ablations are compared only with each other. A labelled side-by-side:
+
+| Run | Epochs | Severity macro-F1, natural / balanced | ATT&CK exact | Training time |
+|---|---|---|---|---|
+| `abl_r16_n4000` (ablation reference) | 1 | 0.383 / 0.466 | 0.176 | 857 s |
+| `qlora_05b` (main run, not an ablation) | 2 | 0.400 / 0.485 | 0.421 | 1746 s |
+
+One seed each, no paired test between them.
+
+When more runs finish, `results/ablations.md` has the full table and `results/ablations.png` the charts.
 
 ## Why this works
 
