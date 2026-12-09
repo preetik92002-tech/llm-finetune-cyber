@@ -86,9 +86,17 @@ def build_facts():
             lambda t=test_file: num(dig(load(major), "baselines", "always_medium", "tests", t, "all", "macro_f1")))
 
     # ---- Training ----
-    train = "results/train_qlora_05b.json"
-    add("Training", "Main run: final training loss", train, lambda: num(dig(load(train), "final_train_loss"), 4))
-    add("Training", "Main run: training time in seconds", train, lambda: num(dig(load(train), "train_runtime_seconds"), 1))
+    # The values come from the summary file, which was written from the text log of the first run,
+    # because results/train_qlora_05b.json was overwritten by a resume of a finished run.
+    train = "results/train_qlora_05b_summary.json"
+    add("Training", "Main run: mean training loss (value from the text log)", train, lambda: num(dig(load(train), "mean_train_loss"), 4))
+    add("Training", "Main run: training time in seconds (value from the text log)", train, lambda: num(dig(load(train), "train_runtime_seconds")))
+    add("Training", "Main run: optimizer steps (the plan said 750; cause of the difference unconfirmed)", train, lambda: num(dig(load(train), "optimizer_steps")))
+    add("Training", "Main run: examples (severity + ATT&CK)", train,
+        lambda: None if dig(load(train), "examples") is None else f"{dig(load(train), 'examples', 'severity'):,} + {dig(load(train), 'examples', 'attack'):,}")
+    add("Training", "Main run: examples longer than 512 tokens", train,
+        lambda: None if dig(load(train), "examples_longer_than_max_length_512") is None else
+        f"{dig(load(train), 'examples_longer_than_max_length_512', 'count')} of {dig(load(train), 'examples_longer_than_max_length_512', 'of'):,}")
 
     # ---- Model evaluation ----
     for run, run_label in (("zeroshot_05b", "zero-shot base"), ("fewshot_05b", "few-shot base"), ("finetuned_05b", "fine-tuned")):
@@ -99,9 +107,27 @@ def build_facts():
                     continue
                 add("Model evaluation", f"{run_label}: severity macro-F1, {label}, {part_label}", path,
                     lambda p=path, t=test_file, g=part: num(dig(load(p), "severity_tests", t, "by_source", g, "macro_f1")))
+        add("Model evaluation", f"{run_label}: severity accuracy, natural test, all labels", path,
+            lambda p=path: num(dig(load(p), "severity_tests", "severity_test", "by_source", "all", "accuracy")))
         add("Model evaluation", f"{run_label}: ATT&CK exact-match accuracy", path, lambda p=path: num(dig(load(p), "attack", "exact_match_accuracy")))
-        add("Model evaluation", f"{run_label}: share of made-up CVE ids answered with a severity", path,
-            lambda p=path: num(dig(load(p), "hallucination", "hallucination_rate")))
+        add("Model evaluation", f"{run_label}: ATT&CK parent-technique accuracy", path, lambda p=path: num(dig(load(p), "attack", "parent_accuracy")))
+        add("Model evaluation", f"{run_label}: ATT&CK unparseable outputs (of 1,642)", path, lambda p=path: num(dig(load(p), "attack", "unparseable")))
+        add("Model evaluation", f"{run_label}: ATT&CK predicted ids not in our data", path, lambda p=path: num(dig(load(p), "attack", "ids_not_in_our_data")))
+        add("Model evaluation", f"{run_label}: made-up CVE ids answered with a severity", path,
+            lambda p=path: None if dig(load(p), "hallucination", "gave_a_severity") is None else
+            f"{dig(load(p), 'hallucination', 'gave_a_severity')} of {dig(load(p), 'hallucination', 'n')}")
+
+    # ---- NVD minus CNA gap (computed here from two numbers of the same file) ----
+    def gap(data, nvd_keys, cna_keys):
+        a, b = dig(data, *nvd_keys), dig(data, *cna_keys)
+        return None if a is None or b is None else num(a - b)
+
+    for test_file, label in (("severity_test", "natural test"), ("severity_test_balanced", "balanced test")):
+        path = "results/finetuned_05b.json"
+        add("Model evaluation", f"Fine-tuned: macro-F1 on NVD labels minus CNA labels, {label} (computed)", path,
+            lambda t=test_file, p=path: gap(load(p), ("severity_tests", t, "by_source", "nvd", "macro_f1"), ("severity_tests", t, "by_source", "cna", "macro_f1")))
+        add("Baselines", f"TF-IDF: macro-F1 on NVD labels minus CNA labels, {label} (computed)", tfidf,
+            lambda t=test_file: gap(load(tfidf), ("tests", t + ".jsonl", "nvd", "macro_f1"), ("tests", t + ".jsonl", "cna", "macro_f1")))
 
     # ---- Tier 1 ----
     sig = "results/significance_finetuned_vs_tfidf.json"
