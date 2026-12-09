@@ -4,6 +4,7 @@ The script has a fixed list of facts. For each fact it opens the source file, re
 and prints one table: group, fact, value, source file, status.
   - status "Done"    the source file exists and holds the value
   - status "Planned" the file does not exist yet (the value is "Pending")
+  - status "Draft"   the value exists but is a draft that the author must still review
 Nothing is typed by hand and nothing is estimated. A value that is computed from two numbers
 (for example a share) says so in the fact name.
 
@@ -16,7 +17,9 @@ result file, then check the changes in the markdown file.
 """
 
 import argparse
+import csv
 import json
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +54,16 @@ def num(value, digits=3):
 
 def share(part, whole):
     return None if not whole or part is None else f"{100 * part / whole:.1f}%"
+
+
+def draft_counts(path):
+    """Category counts of a hand-labelled CSV, largest first, or None if the file is missing."""
+    try:
+        with open(ROOT / path, encoding="utf-8") as f:
+            counts = Counter(row["category"].strip() or "(empty)" for row in csv.DictReader(f))
+    except (OSError, KeyError):
+        return None
+    return ", ".join(f"{name} {n}" for name, n in counts.most_common())
 
 
 def build_facts():
@@ -167,6 +180,9 @@ def build_facts():
         add("Tier 1", f"Mean confidence / accuracy of the readable answers, {label}", cal,
             lambda t=test_file: None if dig(load(cal), "tests", t, "ece") is None else
             f"{dig(load(cal), 'tests', t, 'mean_confidence'):.3f} / {dig(load(cal), 'tests', t, 'accuracy_on_used'):.3f}")
+    draft = "results/error_analysis_finetuned_05b_severity_test_draft.csv"
+    add("Tier 1", "Error analysis, 30 sampled mistakes: DRAFT category counts, not reviewed by the author", draft,
+        lambda: draft_counts(draft))
 
     # ---- Tier 2 ----
     abl_train = "results/ablations/train_abl_r16_n4000.json"
@@ -190,7 +206,7 @@ def build_rows():
         value = getter()
         exists = (ROOT / source).exists()
         rows.append((group, fact, value if value is not None else PENDING, source if exists else f"{source} (file not found)",
-                     "Done" if value is not None else "Planned"))
+                     "Planned" if value is None else "Draft" if "DRAFT" in fact else "Done"))
     return rows
 
 

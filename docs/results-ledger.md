@@ -7,7 +7,7 @@ Every reported number of the project, with the file it comes from. This file is 
 - **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 
-91 of 97 facts are Done.
+91 of 98 facts are Done.
 
 | Group | Fact | Value | Source file | Status |
 |---|---|---|---|---|
@@ -99,6 +99,7 @@ Every reported number of the project, with the file it comes from. This file is 
 | Tier 1 | Mean confidence / accuracy of the readable answers, natural test | 0.590 / 0.449 | `results/calibration_finetuned_05b.json` | Done |
 | Tier 1 | Expected calibration error (10 bins), balanced test | 0.119 | `results/calibration_finetuned_05b.json` | Done |
 | Tier 1 | Mean confidence / accuracy of the readable answers, balanced test | 0.603 / 0.484 | `results/calibration_finetuned_05b.json` | Done |
+| Tier 1 | Error analysis, 30 sampled mistakes: DRAFT category counts, not reviewed by the author | adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3 | `results/error_analysis_finetuned_05b_severity_test_draft.csv` | Draft |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): training time in seconds / mean training loss | 857 / 0.7638 | `results/ablations/train_abl_r16_n4000.json` | Done |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): ATT&CK exact / parent | 0.176 / 0.370 | `results/abl_r16_n4000.json` | Done |
 | Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
