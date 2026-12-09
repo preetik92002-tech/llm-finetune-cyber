@@ -18,7 +18,7 @@ Home: [project README](../README.md)
 | [error-analysis-template.md](error-analysis-template.md) | How to sort 30 sampled mistakes into fixed categories |
 | [results-ledger.md](results-ledger.md) | Every reported number with its source file and status Done or Planned (generated, do not edit by hand) |
 | [run-sheet.md](run-sheet.md) | Copy-and-paste steps for the laptop and for Colab, what success looks like, what to paste back, how to resume |
-| [interview-qa.md](interview-qa.md) | Interview questions (empty for now) |
+| [study-questions.md](study-questions.md) | Concept-check questions about fine-tuning, with short answers from this project |
 
 ## Stages
 
