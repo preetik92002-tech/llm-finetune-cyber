@@ -17,6 +17,8 @@ Options for a long run on free Colab (see configs/qlora_05b.yaml):
     --output_dir PATH   override output_dir, for example a Google Drive folder:
                         /content/drive/MyDrive/cyber-slm/qlora_05b
     --resume            continue from the newest checkpoint in output_dir (if any).
+                        If the run in output_dir is already complete, nothing is changed and the
+                        script says so (it never overwrites the result file of a finished run).
                         Use the same config and the same data as the first run.
 """
 
@@ -217,6 +219,32 @@ def dtype_summary(model, title):
     return trainable
 
 
+def finished_run_message(output_dir, resume):
+    """Return a message if --resume points to a run that is already complete, else None.
+
+    Why: on Colab, the resume cell was run after the training had already finished. The trainer
+    had nothing left to do, but the script still rewrote results/train_<name>.json with a run
+    time of 0.0047 s and a loss of 0, which replaced the real values. A finished run is now left
+    exactly as it is: no new log file, no new adapter, no new checkpoint.
+
+    A run counts as finished if its newest checkpoint has reached the number of steps that was
+    planned when the checkpoint was written (both numbers are in the checkpoint's trainer_state.json).
+    This needs no GPU and no data, so it is checked first.
+    """
+    if not resume or not Path(output_dir).is_dir():
+        return None
+    last = get_last_checkpoint(str(output_dir))
+    if not last or not (Path(last) / "trainer_state.json").exists():
+        return None
+    state = json.loads((Path(last) / "trainer_state.json").read_text(encoding="utf-8"))
+    planned, done = state.get("max_steps"), state.get("global_step", 0)
+    if planned and done >= planned:
+        return (f"The run in {output_dir} is already complete ({done} of {planned} steps, newest checkpoint: {Path(last).name}). "
+                "Nothing was changed: the result file, the adapter and the checkpoints are as they were. "
+                "To train again, use another --output_dir and leave out --resume.")
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True, help="path to a YAML config")
@@ -237,6 +265,13 @@ def main():
         cfg["results_subdir"] = "smoke"  # test runs are kept apart from real results (results/smoke/)
         cfg["push_to_hub"] = False
         print(f"Test run of {cli.max_steps} steps. Output goes to {cfg['output_dir']}")
+
+    # A finished run is never touched by --resume (see finished_run_message). Checked first, before
+    # anything is loaded, so it also works without a GPU.
+    already_done = finished_run_message(ROOT / cfg["output_dir"], cli.resume)
+    if already_done:
+        print(already_done)
+        return
 
     if not torch.cuda.is_available():
         raise SystemExit("No CUDA GPU found. 4-bit QLoRA needs one. Use Google Colab (GPU runtime).")
@@ -422,6 +457,7 @@ def main():
     # results/train_<name>.json back to the repo.
     log_text = json.dumps({
         "config": cfg,
+        "resumed_from_checkpoint": resume_from,  # None for a run from the start. After a resume the run time below covers only the part after this checkpoint.
         "train_runtime_seconds": train_result.metrics.get("train_runtime"),
         "final_train_loss": train_result.metrics.get("train_loss"),
         "log_history": trainer.state.log_history,  # loss, learning rate and step for each logged step
