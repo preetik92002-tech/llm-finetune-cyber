@@ -1,6 +1,6 @@
 # Documentation index
 
-> **Update rule: after every future change to code or data, update the affected docs section and add an entry to [journal.md](journal.md).** After every run, also fill the row in [experiment-log.md](experiment-log.md) and run `python src/collect_results.py --write docs/resume-facts.md`. Numbers must come from files in this repo (`data/processed/stats_*.json`, `results/*.json`, `configs/`). If something has not run yet, write "Pending". Never put secrets, tokens, e-mail addresses or local paths with a user name in the docs.
+> **Update rule: after every future change to code or data, update the affected docs section and add an entry to [journal.md](journal.md).** After every run, also fill the row in [experiment-log.md](experiment-log.md) and run `python src/collect_results.py --write docs/results-ledger.md`. Numbers must come from files in this repo (`data/processed/stats_*.json`, `results/*.json`, `configs/`). If something has not run yet, write "Pending". Never put secrets, tokens, e-mail addresses or local paths with a user name in the docs.
 
 Home: [project README](../README.md)
 
@@ -16,7 +16,7 @@ Home: [project README](../README.md)
 | [experiment-log.md](experiment-log.md) | One row per run: config, seed, date, hardware, time, metrics, result file |
 | [roadmap-advanced.md](roadmap-advanced.md) | Planned experiments beyond one run (Tier 1, Tier 2, Tier 3): hypothesis, command, metric, acceptance check, allowed claim |
 | [error-analysis-template.md](error-analysis-template.md) | How to sort 30 sampled mistakes into fixed categories |
-| [resume-facts.md](resume-facts.md) | Every quotable number with its source file and status (generated, do not edit by hand) |
+| [results-ledger.md](results-ledger.md) | Every reported number with its source file and status Done or Planned (generated, do not edit by hand) |
 | [run-sheet.md](run-sheet.md) | Copy-and-paste steps for the laptop and for Colab, what success looks like, what to paste back, how to resume |
 | [interview-qa.md](interview-qa.md) | Interview questions (empty for now) |
 

@@ -320,7 +320,7 @@ Commit: `f004ff8` (14:45).
 - Scripts: `significance.py` (bootstrap intervals and a paired test), `make_error_sample.py`, `calibration.py`, `merge_and_check.py`, `compare_precision.py`, `eval_forgetting.py`, `make_label_source_sets.py`, `collect_results.py`, and a new `run_ablations.py` with seven configs in `configs/ablations/`. `evaluate.py` now saves the CVE id of each example and, with `--save-label-probs`, the label probabilities.
 - `notebooks/colab_experiments.ipynb` (outputs cleared) and a new section in `docs/run-sheet.md`. `colab_main_run.ipynb` is unchanged.
 - A rewritten README with a status table, results tables with Pending cells, limitations, reproduction steps, a repository tree and license notes. The model card now has out-of-scope use and a bias and label-noise section.
-- `docs/experiment-log.md` and `docs/resume-facts.md` (written by `collect_results.py`). When I generated it, 23 of 62 facts were Done: the data counts and the baselines. Every model fact was Planned.
+- `docs/experiment-log.md` and `docs/results-ledger.md` (written by `collect_results.py`). When I generated it, 23 of 62 facts were Done: the data counts and the baselines. Every model fact was Planned.
 
 **What I checked.** The scripts compile. I tried the parts that need no GPU with made-up inputs: the paired test (the exact test gave the value I computed by hand), the calibration error, the error sample, the label-source sets, the ablation table and the facts table. The scripts that load a model (`merge_and_check.py`, `compare_precision.py`, `eval_forgetting.py`, the label probabilities in `evaluate.py`) have not run, so they may still need fixes on Colab.
 
@@ -358,6 +358,6 @@ Commit: `f004ff8` (14:45).
 
 **A second problem.** The predictions files of the main evaluation have no CVE ids ([E25](errors-and-fixes.md#e25)), because the code that made them did not save them yet. The paired test, the error sample and calibration need them. The evaluation has to be run again for the fine-tuned model (cell 1.2 of the experiments notebook), and optionally for the base models. The run sheet explains the trade-off.
 
-**What I changed in the repository.** `requirements-train.txt` is pinned to the Colab versions I recorded. `make_figures.py` now draws a training loss chart and two evaluation charts. `collect_results.py` reads the summary file, and now has 62 of 81 facts Done (see `docs/resume-facts.md`). The README, the metrics ledger, the experiment log, the stage 06 and 07 pages and the model card hold the real numbers.
+**What I changed in the repository.** `requirements-train.txt` is pinned to the Colab versions I recorded. `make_figures.py` now draws a training loss chart and two evaluation charts. `collect_results.py` reads the summary file, and now has 62 of 81 facts Done (see `docs/results-ledger.md`). The README, the metrics ledger, the experiment log, the stage 06 and 07 pages and the model card hold the real numbers.
 
 **What I learned.** A simple baseline can beat a fine-tuned model, so the baseline has to be in the project from the start. A resume option needs a guard. And I should save the id of every example with its answer in the first run.

@@ -25,7 +25,7 @@ flowchart LR
 ## What the code does
 
 - [MODEL_CARD.md](../../MODEL_CARD.md): the draft card. It lists data sources, processing, planned training settings, an evaluation table, limitations and intended use. Every unmeasured value is marked `TODO`.
-- [src/collect_results.py](../../src/collect_results.py) and [docs/resume-facts.md](../resume-facts.md): a table of every quotable number, its source file and its status (Done or Planned). It is generated, and a number with status Planned must not be quoted.
+- [src/collect_results.py](../../src/collect_results.py) and [docs/results-ledger.md](../results-ledger.md): a table of every reported number, its source file and its status (Done or Planned). It is generated, and a number with status Planned is not a result.
 - [src/upload_to_hub.py](../../src/upload_to_hub.py): needs `HF_TOKEN`, checks that the adapter folder has `adapter_config.json` and weights, and refuses to upload while the card still contains `TODO` (override with `--allow-todo`). It uploads the adapter without checkpoints or optimizer files, and the card as the repo's `README.md`. The repo is private unless `--public` is passed.
 
 ## How to run

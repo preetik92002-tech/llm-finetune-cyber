@@ -72,7 +72,7 @@ Both severity test files are used by default. To use other files, add `--severit
 
 ### Checks after the main evaluation
 
-Planned and not run yet: confidence intervals and a paired test against TF-IDF (`src/significance.py`), 30 sampled mistakes (`src/make_error_sample.py`), calibration (`evaluate.py --save-label-probs` and `src/calibration.py`), merging the adapter, 4-bit against fp16, and a forgetting check on ARC-Easy. Plans, commands and what may be claimed: [roadmap-advanced.md](../roadmap-advanced.md). Exact rules for every number: [evaluation-protocol.md](../evaluation-protocol.md).
+Planned and not run yet: confidence intervals and a paired test against TF-IDF (`src/significance.py`), 30 sampled mistakes (`src/make_error_sample.py`), calibration (`evaluate.py --save-label-probs` and `src/calibration.py`), merging the adapter, 4-bit against fp16, and a forgetting check on ARC-Easy. Plans, commands and what each result would show: [roadmap-advanced.md](../roadmap-advanced.md). Exact rules for every number: [evaluation-protocol.md](../evaluation-protocol.md).
 
 ## Results and metrics
 

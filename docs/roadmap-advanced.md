@@ -1,6 +1,6 @@
 # Advanced roadmap: experiments beyond one fine-tuning run
 
-This page plans the experiments that come after the main run. **Nothing on this page has been run.** Every experiment is "Planned" until a real result file exists. Results go to `results/`, never into this page. A resume claim may only be written after the experiment has run (see [resume-facts.md](resume-facts.md)).
+This page plans the experiments that come after the main run. **Nothing on this page has been run.** Every experiment is "Planned" until a real result file exists. Results go to `results/`, never into this page. A result may only be reported after the experiment has run and its number is Done in the [results ledger](results-ledger.md).
 
 Home: [README](../README.md) | Docs index: [README](README.md) | Protocol: [evaluation-protocol.md](evaluation-protocol.md) | Run sheet: [run-sheet.md](run-sheet.md)
 
@@ -13,7 +13,8 @@ Home: [README](../README.md) | Docs index: [README](README.md) | Protocol: [eval
 - **Metric:** what is measured.
 - **Cost on a free Colab T4:** "unknown until measured" unless it can be calculated. Plan about one or two experiments per 2-hour session.
 - **Acceptance check:** what must be true for the result to count.
-- **Claim after a real run:** the sentence that would then be allowed. Before the run it is forbidden.
+- **What it teaches:** the fine-tuning or evaluation idea that the experiment makes concrete.
+- **What the result would show:** the sentence that the result file would then support. Before the run it may not be written as a result.
 
 ## Order of work
 
@@ -36,7 +37,8 @@ Shared settings: seed 42, greedy decoding, `max_new_tokens` 32, batch size 8, 4-
 | Metric | Accuracy and macro-F1 of both with bootstrap 95% intervals (1,000 resamples, seed 42), the difference with its interval, McNemar exact p value. For all, NVD-only and CNA-only samples, on both severity test files. |
 | Cost | CPU only, unknown until measured. |
 | Acceptance | Both predictions files have CVE ids and cover the same examples. The numbers of the point estimates equal `results/finetuned_05b.json` and `results/baseline_tfidf.json`. |
-| Claim after a real run | "On the 2025 severity test set the fine-tuned model has macro-F1 X (95% interval a to b) against Y for a TF-IDF baseline." Say "TF-IDF is better" only if the interval of the difference excludes 0. Otherwise say "no clear difference". |
+| What it teaches | How much a score can move when the test set is a different sample (bootstrap), and how to compare two models on the same examples (paired test, McNemar). |
+| What the result would show | "On the 2025 severity test set the fine-tuned model has macro-F1 X (95% interval a to b) against Y for a TF-IDF baseline." Say "TF-IDF is better" only if the interval of the difference excludes 0. Otherwise say "no clear difference". |
 
 ### T1.2 Per-class F1, confusion matrices and an error analysis
 
@@ -47,7 +49,8 @@ Shared settings: seed 42, greedy decoding, `max_new_tokens` 32, batch size 8, 4-
 | Metric | Per-class F1 on both test files, confusion matrices, count of the 30 mistakes per category. |
 | Cost | Minutes of GPU for the answers (already made in the main evaluation), plus about an hour of manual sorting. Unknown until measured. |
 | Acceptance | 30 mistakes sorted with the fixed categories, and the categories counted. |
-| Claim after a real run | "A manual review of 30 sampled errors found N in category X" (state the sample size). Do not generalise from 30 examples. |
+| What it teaches | How to read a confusion matrix, and how to sort mistakes into kinds before guessing at a cause. |
+| What the result would show | "A manual review of 30 sampled errors found N in category X" (state the sample size). Do not generalise from 30 examples. |
 
 ### T1.3 Merge the adapter and compare outputs
 
@@ -58,7 +61,8 @@ Shared settings: seed 42, greedy decoding, `max_new_tokens` 32, batch size 8, 4-
 | Metric | Identical outputs and identical labels out of 200, accuracy of both, adapter size on disk, trainable parameters as a percent of the fp16 base. |
 | Cost | Unknown until measured (two generation passes over 200 examples plus one model load). |
 | Acceptance | Proposed: at least 98% identical labels. If lower, the differing examples are listed in the JSON and the claim is "merging changes N of 200 labels". The author may change the threshold before the run. |
-| Claim after a real run | "The adapter is X MB (Y% of the parameters are trainable); merging it gives the same label in Z of 200 test examples." |
+| What it teaches | How a LoRA adapter relates to the base weights: it is a small add-on that can be folded into them, and how many parameters it really trains. |
+| What the result would show | "The adapter is X MB (Y% of the parameters are trainable); merging it gives the same label in Z of 200 test examples." |
 
 Note: the adapter was trained on a 4-bit base and is merged into an fp16 base. This is a normal step but not identical to the training setup.
 
@@ -71,7 +75,8 @@ Note: the adapter was trained on a 4-bit base and is merged into an fp16 base. T
 | Metric | Accuracy and macro-F1, peak GPU memory (MB), generated tokens per second, on the same 300 examples. |
 | Cost | Unknown until measured (two model loads and two passes). |
 | Acceptance | Same examples and settings in both runs. Speed numbers are used only inside this one run, because they depend on the GPU state. |
-| Claim after a real run | "On a Tesla T4, 4-bit inference used X MB against Y MB for fp16, with macro-F1 A against B on 300 test examples." |
+| What it teaches | What 4-bit quantization costs and saves at inference time: memory, speed and accuracy, measured on the same examples. |
+| What the result would show | "On a Tesla T4, 4-bit inference used X MB against Y MB for fp16, with macro-F1 A against B on 300 test examples." |
 
 ### T1.5 Forgetting check on ARC-Easy
 
@@ -83,7 +88,8 @@ Note: the adapter was trained on a 4-bit base and is merged into an fp16 base. T
 | Metric | Accuracy of base and fine-tuned on the same 300 questions, the change, McNemar exact p value. |
 | Cost | Unknown until measured. |
 | Acceptance | Same questions, same settings for both models. Unparseable answers are counted. |
-| Claim after a real run | "On 300 ARC-Easy questions accuracy went from X (base) to Y (fine-tuned)" with the p value. If the p value is large: "no clear change was detected", not "no forgetting". |
+| What it teaches | What catastrophic forgetting is, and how to check a fine-tuned model on a task it was not trained on. |
+| What the result would show | "On 300 ARC-Easy questions accuracy went from X (base) to Y (fine-tuned)" with the p value. If the p value is large: "no clear change was detected", not "no forgetting". |
 
 What is needed: internet access on Colab to download the dataset. No token. Nothing is stored in the repo.
 
@@ -96,7 +102,8 @@ What is needed: internet access on Colab to download the dataset. No token. Noth
 | Metric | Expected calibration error (10 bins), mean confidence against accuracy, a reliability chart per test file. |
 | Cost | One evaluation pass with a second forward pass per example: unknown until measured. |
 | Acceptance | The accuracy used in the calibration equals the accuracy of the main evaluation on the parseable answers. |
-| Claim after a real run | "Expected calibration error on the natural test file is X (confidence from the first label token)." Add the limits from the [protocol](evaluation-protocol.md#8-calibration). |
+| What it teaches | The difference between being right and being sure: confidence, calibration error and a reliability chart. |
+| What the result would show | "Expected calibration error on the natural test file is X (confidence from the first label token)." Add the limits from the [protocol](evaluation-protocol.md#8-calibration). |
 
 ## Tier 2: more training runs (only if time allows)
 
@@ -124,7 +131,8 @@ All runs also use 2,000 ATT&CK training examples, as the main run does.
 | Runs | `abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000` (alpha is twice the rank in each) |
 | Metric | Macro-F1 on the natural and the balanced test file (all, NVD, CNA), ATT&CK exact match. Differences between runs with `src/significance.py --a ... --b ...` on the predictions files. |
 | Acceptance | The three runs differ only in rank. All finished with the same number of steps. |
-| Claim after a real run | "Across ranks 8, 16 and 32 the macro-F1 ranged from X to Y" and whether the differences are clear. |
+| What it teaches | How adapter capacity (the rank) changes what the model can learn when everything else is fixed. |
+| What the result would show | "Across ranks 8, 16 and 32 the macro-F1 ranged from X to Y" and whether the differences are clear. |
 
 ### T2.2 Training-data size (1,000, 2,000, 4,000)
 
@@ -134,7 +142,8 @@ All runs also use 2,000 ATT&CK training examples, as the main run does.
 | Runs | `abl_r16_n1000`, `abl_r16_n2000`, `abl_r16_n4000` (the last is shared with T2.1) |
 | Metric | As in T2.1, plotted against the number of severity examples (`results/ablations.png`). |
 | Acceptance | Each size has an equal number of examples per class (250, 500, 1,000 per class). |
-| Claim after a real run | "Macro-F1 changed from X with 1,000 examples to Y with 4,000." Do not call it a scaling law from three points. |
+| What it teaches | How the amount of training data changes the result, and why a few points are not a curve. |
+| What the result would show | "Macro-F1 changed from X with 1,000 examples to Y with 4,000." Do not call it a scaling law from three points. |
 
 ### T2.3 Label source (16% against 50% CNA in training)
 
@@ -145,7 +154,8 @@ All runs also use 2,000 ATT&CK training examples, as the main run does.
 | Runs | `abl_cna16`, `abl_cna50` |
 | Metric | Macro-F1 for NVD-only and CNA-only test samples (natural test file), for each run. |
 | Acceptance | Both sets have the same size and class balance (`data/processed/ablation/stats_label_source_sets.json`). |
-| Claim after a real run | "With 50% CNA labels in training, macro-F1 on CNA-labelled test examples was X against Y with 16%." This is a small-data experiment (1,600 examples). It does not explain why the label source shifts. |
+| What it teaches | How the source of the labels can change what a model learns, and how to test that with a controlled change. |
+| What the result would show | "With 50% CNA labels in training, macro-F1 on CNA-labelled test examples was X against Y with 16%." This is a small-data experiment (1,600 examples). It does not explain why the label source shifts. |
 
 ## Tier 3: preference tuning (DPO) - recommendation: skip
 
@@ -158,12 +168,12 @@ No script is written for this. The reasons:
 
 If a real preference signal appears later (for example analysts who rank explanations), it can be reconsidered then.
 
-## What may be claimed, and when
+## When a result may be reported
 
-| Status | May appear in README or on a resume? |
+| Status | May appear in the README and the results tables? |
 |---|---|
 | Planned (no result file) | No |
-| Done with a result file listed in [resume-facts.md](resume-facts.md) | Yes, exactly as the file says, with its limits |
+| Done with a result file listed in [results-ledger.md](results-ledger.md) | Yes, exactly as the file says, with its limits |
 | Smoke test or `--max_steps` test (`results/smoke/`) | No, never |
 
 Limits that always apply: one training seed per configuration, a small model (0.5B parameters), public data only, a test set made of 2025 CVEs, labels that are partly a judgement and that come from two kinds of scorers (NVD and CNA).

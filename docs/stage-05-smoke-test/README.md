@@ -45,7 +45,7 @@ The Colab notebook clones the repo from GitHub, so `data/processed/severity_trai
 
 ## Results and metrics
 
-Values from the log. They describe a 50-example test of the code and must never be quoted as results.
+Values from the log. They describe a 50-example test of the code and must never be reported as results.
 
 | Item | Value |
 |---|---|

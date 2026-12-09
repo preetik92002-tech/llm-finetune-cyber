@@ -1,4 +1,4 @@
-"""Collect every number that may be quoted (for example on a resume) with its source file.
+"""Collect every reported number of the project, each with the file it comes from (the results ledger).
 
 The script has a fixed list of facts. For each fact it opens the source file, reads the value
 and prints one table: group, fact, value, source file, status.
@@ -9,9 +9,9 @@ Nothing is typed by hand and nothing is estimated. A value that is computed from
 
 Usage:
     python src/collect_results.py                              print the table
-    python src/collect_results.py --write docs/resume-facts.md  also write the markdown file
+    python src/collect_results.py --write docs/results-ledger.md  also write the markdown file
 
-Rule: a claim may only be used if its status is Done. Re-run this script after every new
+Rule: a number may be reported only if its status is Done. Re-run this script after every new
 result file, then check the changes in the markdown file.
 """
 
@@ -177,11 +177,11 @@ def build_rows():
 def to_markdown(rows):
     done = sum(r[4] == "Done" for r in rows)
     lines = [
-        "# Resume facts", "",
-        "Every number that may be quoted, with the file it comes from. This file is generated:",
-        "`python src/collect_results.py --write docs/resume-facts.md`. Do not edit it by hand.", "",
+        "# Results ledger", "",
+        "Every reported number of the project, with the file it comes from. This file is generated:",
+        "`python src/collect_results.py --write docs/results-ledger.md`. Do not edit it by hand.", "",
         "- **Done**: the source file exists and holds the value.",
-        "- **Planned**: the file does not exist yet. The value is Pending and must not be quoted.",
+        "- **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.",
         "- A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.", "",
         f"{done} of {len(rows)} facts are Done.", "",
         "| Group | Fact | Value | Source file | Status |", "|---|---|---|---|---|",

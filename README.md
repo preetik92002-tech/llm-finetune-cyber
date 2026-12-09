@@ -6,7 +6,7 @@
 
 [Problem](#problem-statement) | [Pipeline](#pipeline) | [Status](#status) | [Results](#results) | [Limitations](#limitations) | [Reproduce](#reproduction) | [Structure](#repository-structure) | [License and attributions](#license-and-data-attributions)
 
-Docs: [index](docs/README.md) | [journal](docs/journal.md) | [errors and fixes](docs/errors-and-fixes.md) | [metrics](docs/metrics.md) | [evaluation protocol](docs/evaluation-protocol.md) | [experiment log](docs/experiment-log.md) | [advanced roadmap](docs/roadmap-advanced.md) | [run sheet](docs/run-sheet.md) | [traceable facts](docs/resume-facts.md) | [glossary](docs/glossary.md) | [model card](MODEL_CARD.md)
+Docs: [index](docs/README.md) | [journal](docs/journal.md) | [errors and fixes](docs/errors-and-fixes.md) | [metrics](docs/metrics.md) | [evaluation protocol](docs/evaluation-protocol.md) | [experiment log](docs/experiment-log.md) | [advanced roadmap](docs/roadmap-advanced.md) | [run sheet](docs/run-sheet.md) | [results ledger](docs/results-ledger.md) | [glossary](docs/glossary.md) | [model card](MODEL_CARD.md)
 
 ## Problem statement
 
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Results
 
-One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in 1746 s on a Tesla T4, mean training loss 0.5353). No confidence intervals and no significance test have been computed yet, so small differences below may be noise. Test sets: the natural file (1,000 CVEs published in 2025, real class mix) and the balanced file (600, 150 per class). Macro-F1 is shown for all labels and split by who scored the CVE (NVD or CNA). Method, parsing rules and the fairness rule: [evaluation protocol](docs/evaluation-protocol.md). Every number has a source file in [docs/resume-facts.md](docs/resume-facts.md).
+One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in 1746 s on a Tesla T4, mean training loss 0.5353). No confidence intervals and no significance test have been computed yet, so small differences below may be noise. Test sets: the natural file (1,000 CVEs published in 2025, real class mix) and the balanced file (600, 150 per class). Macro-F1 is shown for all labels and split by who scored the CVE (NVD or CNA). Method, parsing rules and the fairness rule: [evaluation protocol](docs/evaluation-protocol.md). Every number has a source file in the [results ledger](docs/results-ledger.md).
 
 ![Model comparison](docs/images/evaluation_scores.png)
 
@@ -238,7 +238,7 @@ src/eval_forgetting.py     ARC-Easy forgetting check
 src/make_label_source_sets.py  training sets with different CNA shares
 src/run_ablations.py       run the planned ablations and build the table
 src/summarize_results.py   result tables
-src/collect_results.py     facts with source files -> docs/resume-facts.md
+src/collect_results.py     every number with its source file -> docs/results-ledger.md
 src/make_figures.py        charts for the docs
 src/upload_to_hub.py       optional upload of the adapter and the card
 ```

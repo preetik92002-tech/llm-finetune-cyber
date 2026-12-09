@@ -1,10 +1,10 @@
-# Resume facts
+# Results ledger
 
-Every number that may be quoted, with the file it comes from. This file is generated:
-`python src/collect_results.py --write docs/resume-facts.md`. Do not edit it by hand.
+Every reported number of the project, with the file it comes from. This file is generated:
+`python src/collect_results.py --write docs/results-ledger.md`. Do not edit it by hand.
 
 - **Done**: the source file exists and holds the value.
-- **Planned**: the file does not exist yet. The value is Pending and must not be quoted.
+- **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 
 62 of 81 facts are Done.

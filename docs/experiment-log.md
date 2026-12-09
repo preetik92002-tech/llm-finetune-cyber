@@ -2,7 +2,7 @@
 
 One row per run. A row is filled only from real files. "Planned" means the run has not happened. "Pending" means the value is not known yet. Smoke tests are listed apart and are never results.
 
-Home: [README](../README.md) | Docs index: [README](README.md) | Plan: [roadmap-advanced.md](roadmap-advanced.md) | Protocol: [evaluation-protocol.md](evaluation-protocol.md) | Numbers with sources: [resume-facts.md](resume-facts.md)
+Home: [README](../README.md) | Docs index: [README](README.md) | Plan: [roadmap-advanced.md](roadmap-advanced.md) | Protocol: [evaluation-protocol.md](evaluation-protocol.md) | Numbers with sources: [results-ledger.md](results-ledger.md)
 
 > Update rule: after every run, fill its row (date, hardware, time, metrics, result file) and add a journal entry. Never overwrite a row of an older run: add a new row.
 
@@ -16,8 +16,8 @@ Home: [README](../README.md) | Docs index: [README](README.md) | Plan: [roadmap-
 
 | Run | Command | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
-| baseline_majority | `python src/baseline_majority.py` | none | 2026-12-08 | laptop CPU | none | See the file. Values are in [resume-facts.md](resume-facts.md). | `results/baseline_majority.json` | Done |
-| baseline_tfidf | `python src/baseline_tfidf.py` | 42 | not recorded | laptop CPU | not recorded | See the file. Values are in [resume-facts.md](resume-facts.md). | `results/baseline_tfidf.json`, `results/baseline_tfidf_predictions.jsonl` | Done |
+| baseline_majority | `python src/baseline_majority.py` | none | 2026-12-08 | laptop CPU | none | See the file. Values are in [results-ledger.md](results-ledger.md). | `results/baseline_majority.json` | Done |
+| baseline_tfidf | `python src/baseline_tfidf.py` | 42 | not recorded | laptop CPU | not recorded | See the file. Values are in [results-ledger.md](results-ledger.md). | `results/baseline_tfidf.json`, `results/baseline_tfidf_predictions.jsonl` | Done |
 
 ## Main run and its evaluations
 

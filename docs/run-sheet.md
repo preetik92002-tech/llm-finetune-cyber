@@ -140,7 +140,7 @@ Files to commit after Colab: the files in `results/` (json, png, md) and `result
 
 ## 4. Experiments (Tier 1 and Tier 2)
 
-Do this only after the main run and the main evaluation are finished. The plan, hypotheses and what may be claimed are in [roadmap-advanced.md](roadmap-advanced.md). The commands run from `notebooks/colab_experiments.ipynb`. The main notebook `colab_main_run.ipynb` is not changed.
+Do this only after the main run and the main evaluation are finished. The plan, the hypotheses and what each result would show are in [roadmap-advanced.md](roadmap-advanced.md). The commands run from `notebooks/colab_experiments.ipynb`. The main notebook `colab_main_run.ipynb` is not changed.
 
 **Important: the predictions of the main evaluation have no CVE ids.** The paired test, the error sample and the calibration need them. A new evaluation run is needed. You have two choices.
 
@@ -175,14 +175,14 @@ It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example,
 | 1.9 | Calibration | Printed lines |
 | 1.10 | Save the Tier 1 results (zip download) | Nothing |
 | 2.1 to 2.4 | Label-source sets, plan, ablation runs (`RUN_NAMES`), table and charts | The last 20 lines of 2.3 and the table of 2.4 |
-| 2.5 | Facts table, save the Tier 2 results (zip download) | The facts table |
+| 2.5 | Results ledger, save the Tier 2 results (zip download) | The ledger table |
 
 Time: every experiment is "unknown until measured". Plan one or two per 2-hour session. If the session disconnects, run cells 0.2 and 0.4 again. A finished experiment is not repeated (ablations skip runs that have a result file; add `--resume` to continue a training run).
 
 **After Colab, on the laptop:**
 
 1. Unzip `results_experiments_tier1.zip` or `results_experiments_tier2.zip` into the project folder.
-2. Run `python src\collect_results.py --write docs/resume-facts.md` and read the changes.
+2. Run `python src\collect_results.py --write docs/results-ledger.md` and read the changes.
 3. Fill the matching rows of [experiment-log.md](experiment-log.md) and add a journal entry. Do this only from the real result files.
 4. Commit `results/` and the docs. Do not commit `logs/`, the zips, `outputs/` or `data/processed/ablation/`.
 

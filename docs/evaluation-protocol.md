@@ -104,7 +104,7 @@ Not allowed: changing a setting after seeing test results, picking the best of s
 | Confusion matrices | `results/<run name>_<test file>_confusion.png` |
 | Baselines | `results/baseline_majority.json`, `results/baseline_tfidf.json`, `results/baseline_tfidf_predictions.jsonl` |
 | Test of significance | `results/significance_<name>.json` |
-| All facts with their source | `docs/resume-facts.md` (written by `src/collect_results.py`) |
+| Every reported number with its source | `docs/results-ledger.md` (written by `src/collect_results.py`) |
 
 Smoke tests and `--max_steps` tests write to `results/smoke/` and are never results.
 

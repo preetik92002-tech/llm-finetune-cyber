@@ -13,7 +13,7 @@ They are planned in [docs/roadmap-advanced.md](../roadmap-advanced.md). This pag
 - **Tier 2: ablations.** LoRA rank, training-data size, and the share of CNA labels in training ([stage 08](../stage-08-ablations/README.md)).
 - **Tier 3: preference tuning (DPO).** Recommended to skip: the task has one correct label per example, so there is no real preference signal. The reasons are in the roadmap.
 - **Ideas not planned in detail:** predict the [CWE](../glossary.md#cwe) id of a CVE (the data holds CWE ids), use other ATT&CK matrices (only Enterprise is used now), try a larger base model.
-- A claim about an experiment is allowed only after it has run and a result file exists ([resume facts](../resume-facts.md)).
+- A result of an experiment is reported only after it has run and a result file exists ([results ledger](../results-ledger.md)).
 
 ## Flowchart
 
@@ -54,7 +54,7 @@ None yet.
 
 ## What was learned
 
-Pending. One lesson from planning: write the hypothesis and the acceptance check before the run, and decide what may be claimed afterwards.
+Pending. One lesson from planning: write the hypothesis and the acceptance check before the run, and decide what the result would show before seeing it.
 
 ## Navigation
 
