@@ -1,6 +1,6 @@
 # Stage 10: Extensions
 
-**Status:** Planned. The experiments are written down and the scripts exist. Nothing has run.
+**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: 1 of 7 runs done. Tier 3 is not planned.
 
 ## Goal
 
@@ -46,7 +46,7 @@ Open `notebooks/colab_experiments.ipynb` on Colab after the main run is finished
 
 ## Results and metrics
 
-Pending. Nothing has run. The planned results table is in the [README](../../README.md#checks-and-experiments) and the log is [experiment-log.md](../experiment-log.md).
+Tier 1 results are in [stage 07](../stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting) and the first ablation in [stage 08](../stage-08-ablations/README.md#results-and-metrics). All numbers with their sources: [results ledger](../results-ledger.md). Run log: [experiment-log.md](../experiment-log.md).
 
 ## Why this works
 

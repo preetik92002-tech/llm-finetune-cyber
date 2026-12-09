@@ -6,6 +6,20 @@ Home: [README](../README.md) | Docs index: [README](README.md) | Protocol: [eval
 
 > Update rule: when an experiment runs, change its status here, add a row to [experiment-log.md](experiment-log.md) and an entry to [journal.md](journal.md).
 
+## Status
+
+| Experiment | Status | Result |
+|---|---|---|
+| T1.1 Intervals and paired test against TF-IDF | Done | Lower on macro-F1 in all six groups; interval excludes 0 except for CNA labels ([stage 07](stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting)) |
+| T1.2 Per-class F1, confusion matrices, error analysis | Per-class F1 and matrices done; 30-mistake sample written; manual sorting Pending | The sorting should include the 43 balanced LOW examples answered as HIGH or CRITICAL |
+| T1.3 Merge the adapter | Done | 196 of 200 identical (98.0%, the proposed threshold) |
+| T1.4 4-bit against fp16 | Done | Macro-F1 0.396 against 0.393; 1,874 MB against 2,404 MB |
+| T1.5 Forgetting check (ARC-Easy) | Done | 0.640 against 0.637, p = 1.0 |
+| T1.6 Calibration | Done | ECE 0.141 natural, 0.119 balanced; overconfident |
+| T2.1 Rank | 1 of 3 runs (rank 16) | |
+| T2.2 Data size | 1 of 3 runs (4,000) | |
+| T2.3 Label source | Planned | |
+
 ## How to read each entry
 
 - **Hypothesis:** what is expected, written before the run.
