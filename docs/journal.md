@@ -406,3 +406,13 @@ Commit: `f004ff8` (14:45).
 **The adapter folder.** The merge check reports 244.0 MB for the folder, but the adapter weights alone should be about 35 MB. The script adds up every file in the folder, subfolders included. I have not seen what the folder holds. I changed `upload_to_hub.py` to send only `adapter_config.json` and `adapter_model.safetensors`.
 
 **What I learned.** A paired test changes the story from "lower" to "clearly lower for most groups, not for CNA labels". And two tests can disagree because they measure different things (macro-F1 and accuracy).
+
+## Session 21: Draft error labels, a read-only check, and the next Tier 2 runs
+
+**What I did.**
+- **Error analysis.** I gave each of the 30 sampled mistakes a draft category and a short note, in a new file `results/error_analysis_finetuned_05b_severity_test_draft.csv`. My own CSV stays as it was. The draft counts are adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. These are draft labels and I still have to review every row. Something I noticed while labelling: the 4 "other" rows all have VulDB wording in the text, like "classified as critical" or "declared as problematic", and the model's answer seems to follow that word. This is a draft observation; I have not tested it.
+- **A read-only check.** `src/diagnose_run.py` counts the training examples before and after TRL drops the fully masked ones, and lists the files in the adapter folder with their sizes. It trains nothing. It is cell 1.11 of `notebooks/colab_experiments.ipynb`. Until I paste its output, the 744 steps keep the label "likely cause, not confirmed".
+- **Next Tier 2 runs.** One notebook cell per run, in this order: `abl_r8_n4000`, `abl_r32_n4000`, `abl_cna16`, `abl_cna50`, `abl_r16_n2000`, `abl_r16_n1000`. The time estimates come from the one measured run (856.9 s training, about 22 min for the whole cell), scaled by the planned steps. The other runs may differ.
+- **Optional run, not in the plan.** A training set with the natural test file's class mix, to test whether balanced training explains the low number of MEDIUM answers. MEDIUM can only reach 50.0% (2,000 of 4,000), because the training file has 2,000 MEDIUM examples. I prepared it but did not add it to the plan.
+
+**What I learned.** Labelling mistakes by hand shows patterns that the numbers do not show, like the VulDB wording. A draft label is still a guess until I check it.
