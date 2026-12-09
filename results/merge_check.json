@@ -1,0 +1,37 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "/content/drive/MyDrive/cyber-slm/qlora_05b",
+  "test_file": "severity_test.jsonl",
+  "n": 200,
+  "seed": 42,
+  "trainable_parameters": 8798208,
+  "all_parameters_fp16_base": 502830976,
+  "trainable_percent": 1.7497346861940344,
+  "adapter_folder_bytes": 244030963,
+  "identical_outputs": 196,
+  "identical_labels": 196,
+  "accuracy_adapter": 0.455,
+  "accuracy_merged": 0.435,
+  "examples_that_differ": [
+    {
+      "id": "CVE-2025-32264",
+      "adapter": "MEDIUM",
+      "merged": "HIGH"
+    },
+    {
+      "id": "CVE-2025-9704",
+      "adapter": "CRITICAL",
+      "merged": "HIGH"
+    },
+    {
+      "id": "CVE-2025-25291",
+      "adapter": "CRITICAL",
+      "merged": "HIGH"
+    },
+    {
+      "id": "CVE-2023-53170",
+      "adapter": "MEDIUM",
+      "merged": "LOW"
+    }
+  ]
+}

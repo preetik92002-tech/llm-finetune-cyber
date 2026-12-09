@@ -1,0 +1,27 @@
+{
+  "dataset": "allenai/ai2_arc ARC-Easy test",
+  "n": 300,
+  "seed": 42,
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter": "/content/drive/MyDrive/cyber-slm/qlora_05b",
+  "settings": {
+    "batch_size": 8,
+    "max_new_tokens": 8,
+    "four_bit": true,
+    "decoding": "greedy"
+  },
+  "base": {
+    "accuracy": 0.64,
+    "unparseable": 0
+  },
+  "finetuned": {
+    "accuracy": 0.6366666666666667,
+    "unparseable": 0
+  },
+  "mcnemar_exact": {
+    "finetuned_right_base_wrong": 15,
+    "finetuned_wrong_base_right": 16,
+    "p_value": 1.0
+  },
+  "accuracy_change_finetuned_minus_base": -0.0033333333333332993
+}
