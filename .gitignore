@@ -28,6 +28,9 @@ outputs/
 # Text logs and the zip made on Colab for downloading results
 logs/
 results_download*.zip
+results_experiments_tier*.zip
+# A stray copy of an old doc written on Colab; not part of the project
+docs/resume-facts.md
 
 # Secrets
 .env
