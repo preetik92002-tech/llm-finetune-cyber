@@ -361,3 +361,22 @@ Commit: `f004ff8` (14:45).
 **What I changed in the repository.** `requirements-train.txt` is pinned to the Colab versions I recorded. `make_figures.py` now draws a training loss chart and two evaluation charts. `collect_results.py` reads the summary file, and now has 62 of 81 facts Done (see `docs/results-ledger.md`). The README, the metrics ledger, the experiment log, the stage 06 and 07 pages and the model card hold the real numbers.
 
 **What I learned.** A simple baseline can beat a fine-tuned model, so the baseline has to be in the project from the start. A resume option needs a guard. And I should save the id of every example with its answer in the first run.
+
+---
+
+## Session 19: A learning-focused documentation pass
+
+**Goal.** Keep the plan, the stages and the experiments as they are, but make the docs explain *why* each step of fine-tuning works, and remove wording that was about using the numbers outside the project.
+
+**What I changed.**
+- The table of every number with its source file is now `docs/results-ledger.md` (written by `src/collect_results.py`). The roadmap rows now say what each experiment teaches and what its result would show. The empty Q&A page became `docs/study-questions.md`, with 21 concept questions answered from this project. Training resume (`--resume`, the resume cell, E23) is unchanged.
+- Every stage page has a "Why this works" section: the idea, a worked example with numbers from this repo, and common mistakes. The evaluation and results pages also have "What the results mean", read only from `results/*.json` and the predictions files.
+- The glossary has 28 new terms. `docs/overview.md` shows the whole flow in one diagram. `docs/completion-checklist.md` lists what is left, each item with an acceptance check.
+
+**What I found while writing the examples.**
+- The LoRA count adds up exactly. Rank 16 on 7 layers of each of 24 layers, with the model's sizes, gives 366,592 parameters per layer and 8,798,208 in total, the number in the training log. That is 1.78% of the 494,032,768 base parameters (computed from the log, counting two 4-bit weights per byte).
+- The three `nan` gradient steps (1, 3 and 16) are each followed by a step with the same learning rate. That fits skipped optimizer steps under fp16 loss scaling, and it also explains why the learning rate peaked at step 34 and not at step 30. I have not confirmed it in the code.
+- On the natural test file, 458 of the 549 wrong severity answers that had a label are one level away from the gold label. The largest kinds are MEDIUM answered as HIGH (163) and MEDIUM answered as LOW (115).
+- On ATT&CK, 248 of the 950 wrong answers name the right parent technique. The few-shot base model answered the same id, `T1249.001`, 1,266 times. That id is not in the data.
+
+**What I learned.** Doing the arithmetic myself (the LoRA parameter count, the macro-F1 of "always MEDIUM", the learning rate per warmup step) and finding that it matches the logs is the clearest check that I understand what the code does.
