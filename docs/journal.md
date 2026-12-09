@@ -380,3 +380,29 @@ Commit: `f004ff8` (14:45).
 - On ATT&CK, 248 of the 950 wrong answers name the right parent technique. The few-shot base model answered the same id, `T1249.001`, 1,266 times. That id is not in the data.
 
 **What I learned.** Doing the arithmetic myself (the LoRA parameter count, the macro-F1 of "always MEDIUM", the learning rate per warmup step) and finding that it matches the logs is the clearest check that I understand what the code does.
+
+---
+
+## Session 20: Tier 1 results and the first ablation
+
+**Goal.** Run the checks of the finished model (Tier 1) and the reference ablation on Colab, then write down only what the result files show.
+
+**What happened.**
+- I re-ran the fine-tuned model on both severity files with CVE ids and label probabilities, and the two base models with ids. All three reproduce the main scores exactly, so the paired checks compare the same answers as the main evaluation.
+- The log shows a CUDA out-of-memory warning during the probability pass (4.8 GB asked, 1.8 GB free), but the run finished and every readable answer has probabilities ([E26](errors-and-fixes.md#e26)).
+- Colab ran an older commit and wrote `docs/resume-facts.md` there ([E28](errors-and-fixes.md#e28)). I did not copy it back.
+
+**What the checks say.**
+- **Paired test against TF-IDF.** The fine-tuned model is lower on macro-F1 in all six groups. The 95% bootstrap interval is below 0 for all labels and NVD labels on both files (natural all: -0.047, from -0.076 to -0.018), and includes 0 for CNA labels. McNemar's test is about accuracy, not macro-F1, so it can disagree: on the natural CNA group it gives p = 0.016 while the macro-F1 interval includes 0.
+- **Calibration.** The model is overconfident: ECE 0.141 on the natural file and 0.119 on the balanced file. Every bin with more than 3 answers has accuracy below its confidence. The top bin of the balanced file has 47 answers with accuracy 0.766, so single bins are noisy.
+- **Confusion matrices.** On the balanced file, 228 of the 309 wrong answers that have a label are one level off (I counted this from the predictions file; it matches the count read from the chart). 43 of the 150 LOW examples are answered as HIGH or CRITICAL. On the natural file MEDIUM is 51% of the examples, but the model answered MEDIUM only 253 times for 510. A possible reason is the class-balanced training set; I did not test it.
+- **Merge check.** 196 of 200 answers are identical after merging. Accuracy 0.455 with the adapter and 0.435 merged. The 1.75% trainable share in this file and the 1.78% in my earlier calculation use different denominators (base + adapter, against base alone) ([E27](errors-and-fixes.md#e27)).
+- **4-bit against fp16.** Macro-F1 0.396 and 0.393 on 300 examples, peak GPU memory 1,874 MB and 2,404 MB.
+- **Forgetting.** ARC-Easy 0.640 (base) and 0.637 (fine-tuned), McNemar p = 1.0. No clear change.
+- **Ablation reference run** `abl_r16_n4000`: 1 epoch, 372 steps in 857 s, severity macro-F1 0.383 natural and 0.466 balanced, ATT&CK exact 0.176. The main run has 2 epochs, so I keep it out of the ablation table except as a labelled reference.
+
+**The 744 steps.** I recounted the 6,000 training examples on the laptop with the cached tokenizer and the chat template written by hand, using the same seed and selection as `train.py`. The recount reproduces the logged length check (50 examples longer than 512 tokens, median 93, longest 2,677). In all 50 the prompt alone is already 512 tokens or more, so the whole answer is cut. If TRL's "Dropping fully masked examples" step removes them, 5,950 examples are left, which is 1,488 batches of 4, which is 372 steps per epoch and 744 for 2 epochs, exactly the logged number. The ablation also had 372 steps. The log does not print how many examples were dropped, so I wrote "likely cause, not confirmed".
+
+**The adapter folder.** The merge check reports 244.0 MB for the folder, but the adapter weights alone should be about 35 MB. The script adds up every file in the folder, subfolders included. I have not seen what the folder holds. I changed `upload_to_hub.py` to send only `adapter_config.json` and `adapter_model.safetensors`.
+
+**What I learned.** A paired test changes the story from "lower" to "clearly lower for most groups, not for CNA labels". And two tests can disagree because they measure different things (macro-F1 and accuracy).
