@@ -124,3 +124,87 @@ Who gave a CVE its CVSS score: the NVD's own analysts (`nvd`) or the CNA, often 
 
 ## Macro-F1
 An average of the F1 score of each class. F1 mixes precision (how many predicted items were right) and recall (how many true items were found). Every class counts the same, so a rare class is not hidden.
+
+## Adapter
+The small set of trained weights that LoRA adds to a frozen model. In this project it has 8,798,208 parameters. It is saved on its own and loaded on top of the base model, or merged into it.
+
+## Alpha (LoRA)
+A number that scales the adapter's output. The change that LoRA adds is multiplied by alpha divided by the rank. Here alpha is 32 and the rank 16, so the scale is 2. It is not a learning rate.
+
+## Base model
+The pre-trained model before fine-tuning. Here `Qwen/Qwen2.5-0.5B-Instruct`. Its weights stay frozen during LoRA training.
+
+## Bootstrap
+A way to estimate how much a score could change with a different test sample: draw the same number of examples again with replacement, compute the score, repeat many times (here 1,000) and look at the spread. The 2.5th and 97.5th percentiles give a 95% interval.
+
+## Chat template
+The fixed text format in which an instruct model was trained on conversations. It wraps each message in role markers. Training and evaluation must use the same template. See [stage 05](stage-05-smoke-test/README.md#why-this-works).
+
+## Completion and prompt
+A training example split into two parts: the prompt (system and user messages) and the completion (the assistant answer). See [label masking](#label-masking).
+
+## Cosine schedule
+A learning-rate schedule that lowers the rate along half a cosine wave, from the peak down to almost 0 at the end of training. In the main run it went from 0.0002 at step 34 to 0.000000015 at step 744.
+
+## Expected calibration error (ECE)
+How far a model's confidence is from its real accuracy, on average. Answers are put into bins by confidence (here 10), and the gap between mean confidence and accuracy in each bin is averaged, weighted by the size of the bin. 0 means perfectly calibrated.
+
+## Calibration
+How well a model's confidence matches how often it is right. See [expected calibration error](#expected-calibration-error-ece).
+
+## Effective batch size
+The number of examples behind one optimizer step: the batch size per forward pass times the gradient accumulation steps. Here 4 x 4 = 16.
+
+## Gradient accumulation
+Adding up the gradients of several small batches before one optimizer step, so a small GPU can train with a larger effective batch.
+
+## Gradient norm (`grad_norm`)
+The size of all gradients together, logged at every step. `nan` means the gradients overflowed and, with fp16 loss scaling, that step was skipped. See [stage 06](stage-06-qlora-training/README.md#why-this-works).
+
+## Greedy decoding
+At each step the model writes its most likely next token. No sampling, so the same input always gives the same answer. Used for every evaluation here.
+
+## Label masking
+Computing the loss only on the answer tokens, not on the prompt tokens. In TRL this is `completion_only_loss=True`. The model learns to produce the label, not to repeat the input.
+
+## Label-source shift
+A difference between train and test in who gave the labels. Here CNA scores are 16.0% of the final train file but 62.1% of the natural test file. See [label source](#label-source).
+
+## Learning rate and warmup
+The learning rate sets how big each update is. Warmup starts it at 0 and raises it over the first steps (here 30) so the first noisy gradients do not move the adapter too far.
+
+## Loss scaling (fp16)
+With fp16 mixed precision the loss is multiplied by a large number before the backward pass, so small gradients do not round to 0. The gradients are divided by it again before the update. If they overflow, the step is skipped and the scale is lowered.
+
+## McNemar test
+A paired test for two models on the same examples. It uses only the examples where exactly one model is right, and asks whether one model wins those clearly more often than a coin toss would.
+
+## Mixed precision
+Doing most of the math in 16-bit numbers (fp16 on a T4) for speed and memory, while keeping the weights that are trained, and the updates, in 32-bit float.
+
+## NF4
+NormalFloat4. A 4-bit number format whose 16 levels are spaced for weights that follow a bell-shaped spread. QLoRA stores the frozen base weights in NF4 and turns them back into 16 bits when they are used.
+
+## Optimizer step
+One update of the trainable weights. The main run had 744 (the plan said 750; the cause is unconfirmed).
+
+## Paired test
+A test that compares two models on the same examples, example by example, instead of comparing two overall scores. It removes the noise that both share. See [bootstrap](#bootstrap) and [McNemar test](#mcnemar-test).
+
+## Parsing (of answers)
+Turning the model's text into a label with a fixed rule. Here: the first whole word CRITICAL, HIGH, MEDIUM or LOW, or the first technique id like `T1566.001`. No match means unparseable, which counts as wrong.
+
+## Precision and recall
+Precision: of the answers "X", how many are right. Recall: of the true X examples, how many were found. F1 combines both. For LOW on the natural test file the fine-tuned model has recall 0.654 and precision 0.094.
+
+## Rank (LoRA)
+The size of the two thin matrices of a LoRA adapter. A layer with input size `d_in` and output size `d_out` gets `rank x (d_in + d_out)` trainable numbers. Here the rank is 16.
+
+## Tokenization
+Cutting text into tokens, the units a model reads and writes. The length limit (`max_length: 512`) counts tokens after the chat template is applied.
+
+## Truncation
+Cutting an example that is longer than the length limit. Here the end is cut, which removes the answer. 50 of the 6,000 training examples of the main run are longer than 512 tokens.
+
+## Zero-shot and few-shot
+Zero-shot: the model gets only the question. Few-shot: it also gets a few worked examples in the prompt (here 4). Neither changes the model's weights.
