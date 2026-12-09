@@ -76,7 +76,7 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 Every row is **1 epoch**. Source of the done row: `results/abl_r16_n4000.json` and `results/ablations/train_abl_r16_n4000.json`.
 
-**The reference run `abl_r16_n4000` (1 epoch).** 372 optimizer steps in 857 s (856.9), mean training loss 0.7638. Severity macro-F1: natural 0.383 (NVD 0.394, CNA 0.356), balanced 0.466 (NVD 0.503, CNA 0.417). Unparseable: 4 natural, 1 balanced. ATT&CK: exact 0.176, parent 0.370, 88 predicted ids not in the data. The made-up CVE id check was not run for ablations.
+**The reference run `abl_r16_n4000` (1 epoch).** 372 optimizer steps in 856.9 s (14 min 16.9 s), mean training loss 0.7638. Severity macro-F1: natural 0.383 (NVD 0.394, CNA 0.356), balanced 0.466 (NVD 0.503, CNA 0.417). Unparseable: 4 natural, 1 balanced. ATT&CK: exact 0.176, parent 0.370, 88 predicted ids not in the data. The made-up CVE id check was not run for ablations.
 
 **Do not mix with the main run.** The main run (`qlora_05b`) used the same data and rank but **2 epochs**: severity macro-F1 0.400 natural and 0.485 balanced, ATT&CK exact 0.421. The two differ in the number of epochs, so a difference between them is about training length, not about an ablation setting. Ablations are compared only with each other. A labelled side-by-side:
 
@@ -88,6 +88,29 @@ Every row is **1 epoch**. Source of the done row: `results/abl_r16_n4000.json` a
 One seed each, no paired test between them.
 
 When more runs finish, `results/ablations.md` has the full table and `results/ablations.png` the charts.
+
+### Next runs (prepared, not run)
+
+The remaining six runs have one cell each in `notebooks/colab_experiments.ipynb` (cells 2.3.1 to 2.3.6), in this order. Each cell runs:
+
+```
+python -u src/run_ablations.py --output-root "$ABLATION_ROOT" --only <run name>
+```
+
+Only one time was measured: `abl_r16_n4000` trained in 856.9 s (14 min 16.9 s, about 2.30 s per step), and its whole cell took about 22 min. The estimates scale the training part by the planned steps and add the rest of the cell (about 7.7 min). They are estimates, and the other runs may differ.
+
+| Order | Run | Planned steps | Expected whole cell |
+|---|---|---|---|
+| 1 | `abl_r8_n4000` | 375 | about 22 min |
+| 2 | `abl_r32_n4000` | 375 | about 22 min |
+| 3 | `abl_cna16` | 225 | about 16 min |
+| 4 | `abl_cna50` | 225 | about 16 min |
+| 5 | `abl_r16_n2000` | 250 | about 17 min |
+| 6 | `abl_r16_n1000` | 187 | about 15 min |
+
+The CNA runs need cell 2.1 in the same Colab session, because their training files are not in git.
+
+**Optional, not part of the plan: the natural class mix.** On the natural test file the model answered MEDIUM 253 times for 510 true MEDIUM examples. One possible reason, not tested, is that training was class-balanced while the test file is 51% MEDIUM. A run to test this is prepared but not planned: `src/make_natural_mix_set.py` builds 4,000 severity examples with the test file's class mix (CRITICAL 518, HIGH 1,376, MEDIUM 2,000, LOW 106). MEDIUM is 50.0%, not 51.0%, because the training file holds only 2,000 MEDIUM examples. Only the label counts of the test file are read, no test text. The config `configs/optional/abl_natural_mix.yaml` is the reference run with this one file changed, and notebook cell 2.4b runs it. It is not in `configs/ablations/plan.yaml` and runs only if the author decides to.
 
 ## Why this works
 
