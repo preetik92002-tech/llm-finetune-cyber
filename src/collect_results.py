@@ -131,34 +131,54 @@ def build_facts():
 
     # ---- Tier 1 ----
     sig = "results/significance_finetuned_vs_tfidf.json"
-    add("Tier 1", "Fine-tuned minus TF-IDF, macro-F1 difference, natural test (paired bootstrap)", sig,
-        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_a_minus_b")))
-    add("Tier 1", "  95% interval of that difference, lower end", sig,
-        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_ci95", 0)))
-    add("Tier 1", "  95% interval of that difference, upper end", sig,
-        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "macro_f1", "diff_ci95", 1)))
-    add("Tier 1", "McNemar exact p value on accuracy, natural test", sig,
-        lambda: num(dig(load(sig), "tests", "severity_test", "groups", "all", "mcnemar_accuracy", "p_value"), 4))
+    for test_file, label in (("severity_test", "natural test"), ("severity_test_balanced", "balanced test")):
+        for group, glabel in (("all", "all labels"), ("nvd", "NVD labels"), ("cna", "CNA labels")):
+            add("Tier 1", f"Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], {label}, {glabel}", sig,
+                lambda t=test_file, g=group: None if dig(load(sig), "tests", t, "groups", g, "macro_f1") is None else
+                "{:.3f} [{:.3f}, {:.3f}]".format(dig(load(sig), "tests", t, "groups", g, "macro_f1", "diff_a_minus_b"),
+                                               *dig(load(sig), "tests", t, "groups", g, "macro_f1", "diff_ci95")))
+            add("Tier 1", f"McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), {label}, {glabel}", sig,
+                lambda t=test_file, g=group: None if dig(load(sig), "tests", t, "groups", g, "mcnemar_accuracy") is None else
+                "{:.2g} ({} / {})".format(dig(load(sig), "tests", t, "groups", g, "mcnemar_accuracy", "p_value"),
+                                         dig(load(sig), "tests", t, "groups", g, "mcnemar_accuracy", "a_right_b_wrong"),
+                                         dig(load(sig), "tests", t, "groups", g, "mcnemar_accuracy", "a_wrong_b_right")))
     merge = "results/merge_check.json"
-    add("Tier 1", "Adapter size on disk (MB)", merge, lambda: num(None if dig(load(merge), "adapter_folder_bytes") is None else dig(load(merge), "adapter_folder_bytes") / 1e6, 1))
-    add("Tier 1", "Trainable parameters (percent of the fp16 base)", merge, lambda: num(dig(load(merge), "trainable_percent"), 2))
-    add("Tier 1", "Merged vs adapter-only: identical labels", merge,
+    add("Tier 1", "Adapter folder on disk, all files (MB; contents not checked)", merge,
+        lambda: num(None if dig(load(merge), "adapter_folder_bytes") is None else dig(load(merge), "adapter_folder_bytes") / 1e6, 1))
+    add("Tier 1", "Trainable parameters, percent of base + adapter (merge check)", merge, lambda: num(dig(load(merge), "trainable_percent"), 2))
+    add("Tier 1", "Merged against adapter-only: identical labels", merge,
         lambda: None if dig(load(merge), "identical_labels") is None else f"{dig(load(merge), 'identical_labels')} of {dig(load(merge), 'n')}")
+    add("Tier 1", "Merged against adapter-only: accuracy (adapter / merged)", merge,
+        lambda: None if dig(load(merge), "accuracy_adapter") is None else f"{dig(load(merge), 'accuracy_adapter'):.3f} / {dig(load(merge), 'accuracy_merged'):.3f}")
     prec = "results/precision_compare.json"
     for i, label in ((0, "4-bit"), (1, "fp16")):
-        add("Tier 1", f"{label} inference: macro-F1 / peak GPU memory MB / tokens per second", prec,
+        add("Tier 1", f"{label} inference, 300 examples: accuracy / macro-F1 / peak GPU memory MB / tokens per second", prec,
             lambda i=i: None if dig(load(prec), "runs", i, "macro_f1") is None else
-            f"{dig(load(prec), 'runs', i, 'macro_f1'):.3f} / {dig(load(prec), 'runs', i, 'peak_gpu_memory_mb'):.0f} / {dig(load(prec), 'runs', i, 'tokens_per_second_approx'):.1f}")
+            f"{dig(load(prec), 'runs', i, 'accuracy'):.3f} / {dig(load(prec), 'runs', i, 'macro_f1'):.3f} / {dig(load(prec), 'runs', i, 'peak_gpu_memory_mb'):.0f} / {dig(load(prec), 'runs', i, 'tokens_per_second_approx'):.1f}")
+    add("Tier 1", "4-bit and fp16: identical outputs", prec,
+        lambda: None if dig(load(prec), "identical_outputs_between_precisions") is None else f"{dig(load(prec), 'identical_outputs_between_precisions')} of 300")
     forget = "results/forgetting_arc_easy.json"
     add("Tier 1", "ARC-Easy accuracy (300 questions): base model", forget, lambda: num(dig(load(forget), "base", "accuracy")))
     add("Tier 1", "ARC-Easy accuracy (300 questions): fine-tuned model", forget, lambda: num(dig(load(forget), "finetuned", "accuracy")))
+    add("Tier 1", "ARC-Easy McNemar exact p value", forget, lambda: num(dig(load(forget), "mcnemar_exact", "p_value"), 3))
     cal = "results/calibration_finetuned_05b.json"
-    add("Tier 1", "Expected calibration error, natural test", cal, lambda: num(dig(load(cal), "tests", "severity_test", "ece")))
+    for test_file, label in (("severity_test", "natural test"), ("severity_test_balanced", "balanced test")):
+        add("Tier 1", f"Expected calibration error (10 bins), {label}", cal, lambda t=test_file: num(dig(load(cal), "tests", t, "ece")))
+        add("Tier 1", f"Mean confidence / accuracy of the readable answers, {label}", cal,
+            lambda t=test_file: None if dig(load(cal), "tests", t, "ece") is None else
+            f"{dig(load(cal), 'tests', t, 'mean_confidence'):.3f} / {dig(load(cal), 'tests', t, 'accuracy_on_used'):.3f}")
 
     # ---- Tier 2 ----
+    abl_train = "results/ablations/train_abl_r16_n4000.json"
+    add("Tier 2", "Ablation abl_r16_n4000 (1 epoch): training time in seconds / mean training loss", abl_train,
+        lambda: None if dig(load(abl_train), "train_runtime_seconds") is None else
+        f"{dig(load(abl_train), 'train_runtime_seconds'):.0f} / {dig(load(abl_train), 'final_train_loss'):.4f}")
+    add("Tier 2", "Ablation abl_r16_n4000 (1 epoch): ATT&CK exact / parent", "results/abl_r16_n4000.json",
+        lambda: None if dig(load("results/abl_r16_n4000.json"), "attack") is None else
+        f"{dig(load('results/abl_r16_n4000.json'), 'attack', 'exact_match_accuracy'):.3f} / {dig(load('results/abl_r16_n4000.json'), 'attack', 'parent_accuracy'):.3f}")
     for name in ("abl_r8_n4000", "abl_r16_n4000", "abl_r32_n4000", "abl_r16_n2000", "abl_r16_n1000", "abl_cna16", "abl_cna50"):
         path = f"results/{name}.json"
-        add("Tier 2", f"Ablation {name}: severity macro-F1, natural test (all / NVD / CNA)", path,
+        add("Tier 2", f"Ablation {name} (1 epoch): severity macro-F1, natural test (all / NVD / CNA)", path,
             lambda p=path: None if dig(load(p), "severity_tests", "severity_test", "by_source", "all", "macro_f1") is None else
             " / ".join(num(dig(load(p), "severity_tests", "severity_test", "by_source", g, "macro_f1")) for g in ("all", "nvd", "cna")))
     return facts

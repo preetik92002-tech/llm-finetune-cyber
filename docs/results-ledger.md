@@ -7,7 +7,7 @@ Every reported number of the project, with the file it comes from. This file is 
 - **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 
-62 of 81 facts are Done.
+91 of 97 facts are Done.
 
 | Group | Fact | Value | Source file | Status |
 |---|---|---|---|---|
@@ -73,22 +73,38 @@ Every reported number of the project, with the file it comes from. This file is 
 | Baselines | TF-IDF: macro-F1 on NVD labels minus CNA labels, natural test (computed) | 0.096 | `results/baseline_tfidf.json` | Done |
 | Model evaluation | Fine-tuned: macro-F1 on NVD labels minus CNA labels, balanced test (computed) | 0.066 | `results/finetuned_05b.json` | Done |
 | Baselines | TF-IDF: macro-F1 on NVD labels minus CNA labels, balanced test (computed) | 0.148 | `results/baseline_tfidf.json` | Done |
-| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference, natural test (paired bootstrap) | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
-| Tier 1 |   95% interval of that difference, lower end | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
-| Tier 1 |   95% interval of that difference, upper end | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
-| Tier 1 | McNemar exact p value on accuracy, natural test | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
-| Tier 1 | Adapter size on disk (MB) | Pending | `results/merge_check.json (file not found)` | Planned |
-| Tier 1 | Trainable parameters (percent of the fp16 base) | Pending | `results/merge_check.json (file not found)` | Planned |
-| Tier 1 | Merged vs adapter-only: identical labels | Pending | `results/merge_check.json (file not found)` | Planned |
-| Tier 1 | 4-bit inference: macro-F1 / peak GPU memory MB / tokens per second | Pending | `results/precision_compare.json (file not found)` | Planned |
-| Tier 1 | fp16 inference: macro-F1 / peak GPU memory MB / tokens per second | Pending | `results/precision_compare.json (file not found)` | Planned |
-| Tier 1 | ARC-Easy accuracy (300 questions): base model | Pending | `results/forgetting_arc_easy.json (file not found)` | Planned |
-| Tier 1 | ARC-Easy accuracy (300 questions): fine-tuned model | Pending | `results/forgetting_arc_easy.json (file not found)` | Planned |
-| Tier 1 | Expected calibration error, natural test | Pending | `results/calibration_finetuned_05b.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r8_n4000: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n4000: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r32_n4000: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r32_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n2000: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n2000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n1000: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n1000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna16: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna16.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna50: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna50.json (file not found)` | Planned |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], natural test, all labels | -0.047 [-0.076, -0.018] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), natural test, all labels | 3.7e-08 (81 / 168) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], natural test, NVD labels | -0.066 [-0.111, -0.020] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), natural test, NVD labels | 9.7e-08 (32 / 91) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], natural test, CNA labels | -0.021 [-0.063, 0.016] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), natural test, CNA labels | 0.016 (49 / 77) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], balanced test, all labels | -0.064 [-0.100, -0.027] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), balanced test, all labels | 0.00053 (47 / 88) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], balanced test, NVD labels | -0.118 [-0.190, -0.042] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), balanced test, NVD labels | 0.0005 (17 / 45) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference [95% interval], balanced test, CNA labels | -0.036 [-0.080, 0.007] | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | McNemar exact p value on accuracy (fine-tuned right / TF-IDF right), balanced test, CNA labels | 0.16 (30 / 43) | `results/significance_finetuned_vs_tfidf.json` | Done |
+| Tier 1 | Adapter folder on disk, all files (MB; contents not checked) | 244.0 | `results/merge_check.json` | Done |
+| Tier 1 | Trainable parameters, percent of base + adapter (merge check) | 1.75 | `results/merge_check.json` | Done |
+| Tier 1 | Merged against adapter-only: identical labels | 196 of 200 | `results/merge_check.json` | Done |
+| Tier 1 | Merged against adapter-only: accuracy (adapter / merged) | 0.455 / 0.435 | `results/merge_check.json` | Done |
+| Tier 1 | 4-bit inference, 300 examples: accuracy / macro-F1 / peak GPU memory MB / tokens per second | 0.453 / 0.396 / 1874 / 20.1 | `results/precision_compare.json` | Done |
+| Tier 1 | fp16 inference, 300 examples: accuracy / macro-F1 / peak GPU memory MB / tokens per second | 0.440 / 0.393 / 2404 / 22.5 | `results/precision_compare.json` | Done |
+| Tier 1 | 4-bit and fp16: identical outputs | 250 of 300 | `results/precision_compare.json` | Done |
+| Tier 1 | ARC-Easy accuracy (300 questions): base model | 0.640 | `results/forgetting_arc_easy.json` | Done |
+| Tier 1 | ARC-Easy accuracy (300 questions): fine-tuned model | 0.637 | `results/forgetting_arc_easy.json` | Done |
+| Tier 1 | ARC-Easy McNemar exact p value | 1.000 | `results/forgetting_arc_easy.json` | Done |
+| Tier 1 | Expected calibration error (10 bins), natural test | 0.141 | `results/calibration_finetuned_05b.json` | Done |
+| Tier 1 | Mean confidence / accuracy of the readable answers, natural test | 0.590 / 0.449 | `results/calibration_finetuned_05b.json` | Done |
+| Tier 1 | Expected calibration error (10 bins), balanced test | 0.119 | `results/calibration_finetuned_05b.json` | Done |
+| Tier 1 | Mean confidence / accuracy of the readable answers, balanced test | 0.603 / 0.484 | `results/calibration_finetuned_05b.json` | Done |
+| Tier 2 | Ablation abl_r16_n4000 (1 epoch): training time in seconds / mean training loss | 857 / 0.7638 | `results/ablations/train_abl_r16_n4000.json` | Done |
+| Tier 2 | Ablation abl_r16_n4000 (1 epoch): ATT&CK exact / parent | 0.176 / 0.370 | `results/abl_r16_n4000.json` | Done |
+| Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r16_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.383 / 0.394 / 0.356 | `results/abl_r16_n4000.json` | Done |
+| Tier 2 | Ablation abl_r32_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r32_n4000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r16_n2000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n2000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r16_n1000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n1000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_cna16 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna16.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_cna50 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna50.json (file not found)` | Planned |
