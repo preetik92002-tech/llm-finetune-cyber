@@ -76,6 +76,18 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 When a run finishes, `results/ablations.md` has the full table and `results/ablations.png` the charts.
 
+## Why this works
+
+**The idea.** An [ablation](../glossary.md#ablation) changes one setting and keeps everything else fixed, so a difference in the result has one possible cause. It turns "this run got 0.400" into "this setting matters this much".
+
+**A worked example from this repo.** The plan changes three things, one at a time: the LoRA rank (8, 16, 32), the number of severity examples (1,000, 2,000, 4,000) and the CNA share in training (16% or 50%). All runs use one epoch. The planned optimizer steps follow from the data size: (severity + 2,000 ATT&CK examples) / 16 per step, so 6,000 / 16 = 375 steps, 4,000 / 16 = 250, 3,000 / 16 = 187 and 3,600 / 16 = 225 (the label-source sets have 1,600 severity examples). These numbers are calculated, not measured.
+
+**Common mistakes.**
+- Comparing an ablation (one epoch) with the main run (two epochs) as if only the rank differed.
+- Changing two settings at once, so the cause of a difference is unknown.
+- Reading a difference smaller than the bootstrap interval as real. With one seed per run, small differences can be noise.
+- Letting an ablation overwrite the main run. Here each run has its own config, folder and result file.
+
 ## Errors faced in this stage
 
 - [E10](../errors-and-fixes.md#e10): the earlier script wrote a results table although every run had failed.

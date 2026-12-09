@@ -107,6 +107,72 @@ One run per row, seed 42, one training run. No confidence intervals and no signi
 
 ![NVD and CNA labels](../images/evaluation_by_source.png)
 
+## What the results mean
+
+Everything in this section is read from `results/*.json` and `results/*_predictions.jsonl`. A guess is marked "possible reason, not tested". One training run, one seed, no significance test yet.
+
+**Severity, natural test file (fine-tuned model).** The confusion matrix (rows are the gold label, columns the answer):
+
+| Gold \ answer | CRITICAL | HIGH | MEDIUM | LOW | unparseable |
+|---|---|---|---|---|---|
+| CRITICAL (127) | **76** | 42 | 4 | 5 | 0 |
+| HIGH (337) | 85 | **159** | 49 | 44 | 0 |
+| MEDIUM (510) | 33 | 163 | **196** | 115 | 3 |
+| LOW (26) | 0 | 5 | 4 | **17** | 0 |
+
+- 448 answers are right. Of the 549 wrong answers that have a label, 458 are one level away from the gold label (counted from the table). Only 91 are two or more levels away.
+- The largest kinds of mistakes are MEDIUM answered as HIGH (163) and MEDIUM answered as LOW (115).
+- LOW has high recall and low precision: 17 of the 26 LOW examples are found (recall 0.654), but only 17 of the 181 LOW answers are right (precision 0.094). On the balanced file the model answered LOW 150 times for 150 LOW examples (78 right). Possible reason: the main run trained on 1,000 LOW examples out of 4,000 severity examples (25%), while LOW is 2.6% of the natural test file; not tested.
+- The 4 unparseable answers of the fine-tuned model (3 natural, 1 balanced) all describe Linux kernel output instead of giving a label. Possible reason: those descriptions look like log text; not tested.
+
+**Severity, balanced test file.** F1 per class: CRITICAL 0.627, HIGH 0.346, MEDIUM 0.449, LOW 0.520. HIGH is the weakest class there: 56 of 150 HIGH examples are right, and 43 are answered as CRITICAL.
+
+**The base models.** The zero-shot model answered CRITICAL for 995 of the 1,000 natural test examples, so its scores reflect one fixed answer rather than reading. The few-shot model mostly answered MEDIUM (685 of 1,000) and LOW (233).
+
+**ATT&CK (fine-tuned).** 692 of 1,642 answers are exactly right (0.421). Of the 950 wrong answers, 248 name the right parent technique (so parent accuracy is 940 of 1,642, 0.572). The model used 164 different technique ids, while the test file holds 293. 45 answers (15 different ids, most often `T1574.002`, 14 times) are not in the project's data. Whether these are invented ids or real techniques that the data does not contain was not checked.
+
+**The few-shot ATT&CK answers.** The few-shot model answered `T1249.001` 1,266 times. That id is not in the project's data. So few-shot examples taught the model the answer format (only 17 unparseable) but not the content.
+
+**NVD and CNA labels.** The three models and TF-IDF all score higher on NVD-labelled than on CNA-labelled examples, on both test files ("always MEDIUM" is about equal on both). The gap in macro-F1 is 0.051 for the fine-tuned model and 0.096 for TF-IDF on the natural file. From one run and one seed this shows a difference in size, not a cause.
+
+## Why this works
+
+### Generation settings and answer parsing
+
+**The idea.** A generative model writes text, so the evaluation must turn text into a label. Greedy decoding (always the most likely next token) makes the answer repeatable. A fixed rule then reads the label: the first whole word CRITICAL, HIGH, MEDIUM or LOW, or the first `T####` or `T####.###` id. An answer with no match is "unparseable" and counts as wrong.
+
+**A worked example from this repo.** All runs use greedy decoding, 32 new tokens, batch size 8 and seed 42. The zero-shot model could not produce a technique id for any of the 1,642 ATT&CK questions (it wrote things like `Data Exfiltration (ID: 102) - ...`), so all were unparseable. The fine-tuned model answers in the trained format (`T1124 System Time Discovery`) and had 0 unparseable ATT&CK answers.
+
+### Macro-F1 against accuracy
+
+**The idea.** Accuracy counts right answers. Macro-F1 computes F1 (a mix of precision and recall) for each class and takes the plain mean, so every class counts the same.
+
+**A worked example from this repo.** "Always MEDIUM" on the natural test file: accuracy 0.510, because 510 of 1,000 examples are MEDIUM. F1 for MEDIUM is 2 x 0.510 x 1.0 / (0.510 + 1.0) = 0.676, and F1 for the other three classes is 0. Macro-F1 = 0.676 / 4 = 0.169.
+
+### Baselines
+
+**The idea.** A baseline is the score of a simple method on the same test file. A model is only useful if it beats it. Two are used here: "always MEDIUM" (it ignores the text) and TF-IDF word features with logistic regression (it reads the words but knows nothing about language).
+
+**A worked example from this repo.** TF-IDF has macro-F1 0.448 on the natural file and 0.549 on the balanced file. The fine-tuned model has 0.400 and 0.485. Without the TF-IDF row, the fine-tuned model's jump from 0.057 (zero-shot) would look like a full success.
+
+### Calibration
+
+**The idea.** A model is calibrated if its confidence matches how often it is right. The confidence here is the probability of the first token of each label at the answer position, rescaled so the four add up to 1. Expected calibration error (ECE) sorts answers into 10 bins by confidence and averages the gap between confidence and accuracy, weighted by bin size.
+
+**Illustration (made-up numbers, not a result).** If 200 answers have confidence near 0.9 but only 150 of them are right (0.75), that bin adds 0.15 x its share of answers to the ECE. Real numbers need `evaluate.py --save-label-probs` and have not been measured.
+
+### Paired significance tests
+
+**The idea.** Two models answered the same 1,000 examples. Most of the noise is shared: an example that is hard for one is often hard for the other. A paired test uses this. The paired bootstrap resamples the same examples for both models 1,000 times and reports a 95% interval for the difference. McNemar's exact test looks only at the examples where exactly one model is right.
+
+**Illustration (made-up numbers, not a result).** If model A is right and B wrong on 60 examples, and the other way round on 40, McNemar asks whether 60 against 40 is more uneven than a fair coin would give for 100 disagreements. For the real comparison against TF-IDF the answers need CVE ids, which the main evaluation did not save ([E25](../errors-and-fixes.md#e25)).
+
+**Common mistakes.**
+- Comparing runs with different decoding settings, batch sizes or test files ([evaluation protocol](../evaluation-protocol.md)).
+- Leaving out unparseable answers, which makes a model look better.
+- Reporting accuracy alone on uneven classes.
+- Calling a difference real without an interval or a test.
+
 ## Errors faced in this stage
 
 - [E09](../errors-and-fixes.md#e09): the evaluation script also needs the Colab packages.

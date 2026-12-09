@@ -48,6 +48,16 @@ Open `notebooks/colab_experiments.ipynb` on Colab after the main run is finished
 
 Pending. Nothing has run. The planned results table is in the [README](../../README.md#checks-and-experiments) and the log is [experiment-log.md](../experiment-log.md).
 
+## Why this works
+
+**The idea.** Extra experiments are worth their cost when each one answers a question the main run left open. Writing the hypothesis, the acceptance check and what the result would show before the run keeps the reading of the result honest.
+
+**A worked example from this repo.** The main run left three open questions, and each Tier 1 or Tier 2 item answers one: is the gap to TF-IDF larger than noise (paired test), does the label source in training change the NVD and CNA scores (label-source ablation), and did fine-tuning hurt general knowledge (ARC-Easy). Preference tuning (DPO) is recommended against: each severity example has one correct label out of 4, so a "preferred against rejected" pair would be the gold label against a wrong one. That is the same signal that supervised fine-tuning already uses, at a higher cost per step.
+
+**Common mistakes.**
+- Running many extra experiments without a question for each.
+- Choosing an advanced method because it is advanced, not because the data has the signal it needs.
+
 ## Errors faced in this stage
 
 None yet.

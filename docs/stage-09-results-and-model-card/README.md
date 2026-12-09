@@ -46,6 +46,30 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 | Model card complete (no TODO left) | Pending (the license, the Hub repository name and the checks above) |
 | Adapter published | Pending |
 
+## What the results mean
+
+Read from `results/*.json` and the predictions files. One training run, one seed, no significance test yet.
+
+| Question | What the files show |
+|---|---|
+| Did fine-tuning help? | Yes, against the base model: severity macro-F1 0.057 (zero-shot) and 0.250 (few-shot) to 0.400 on the natural file; ATT&CK exact match 0.000 to 0.421. |
+| Is it the best severity model here? | No. TF-IDF is higher on both test files (0.448 against 0.400, and 0.549 against 0.485). Whether the gap is larger than noise is not known. |
+| What kind of severity mistakes? | Mostly one level off: 458 of 549 wrong labelled answers on the natural file. LOW is over-predicted on the natural file (181 answers, 26 true). |
+| Does the label source matter? | The three models and TF-IDF all score higher on NVD than on CNA labels. The gap is smaller for the fine-tuned model (0.051) than for TF-IDF (0.096). |
+| Does it know what it does not know? | No. All three models gave a severity for 50 of 50 made-up CVE ids. |
+| ATT&CK for unseen groups? | 0.421 exact, 0.572 parent technique, on groups and software that were not in training. 45 answers use ids that are not in the project's data. |
+
+## Why this works
+
+**The idea.** A model card is the honest summary of a model: what it was trained on, how it was tested, where it is weak and how it should not be used. The [results ledger](../results-ledger.md) makes every number in it traceable to a file, so no number can drift from its source.
+
+**A worked example from this repo.** The ledger lists 81 numbers, 62 of them Done (each with its source file) and 19 Planned. The mean training loss 0.5353 comes from `results/train_qlora_05b_summary.json`, not from `results/train_qlora_05b.json`, because the second file was overwritten ([E23](../errors-and-fixes.md#e23)). The card reports the result against TF-IDF as it is.
+
+**Common mistakes.**
+- Reporting only the comparison that looks good (here: against the base model) and leaving out the stronger baseline.
+- Copying numbers by hand into the card, so they drift from the result files.
+- Publishing before the license is decided and the `TODO` cells are filled.
+
 ## Errors faced in this stage
 
 None yet. E10 ([errors-and-fixes.md](../errors-and-fixes.md#e10)) is the reason this stage shows "Pending" instead of a placeholder table.
