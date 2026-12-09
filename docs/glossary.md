@@ -186,7 +186,7 @@ Doing most of the math in 16-bit numbers (fp16 on a T4) for speed and memory, wh
 NormalFloat4. A 4-bit number format whose 16 levels are spaced for weights that follow a bell-shaped spread. QLoRA stores the frozen base weights in NF4 and turns them back into 16 bits when they are used.
 
 ## Optimizer step
-One update of the trainable weights. The main run had 744 (the plan said 750; the cause is unconfirmed).
+One update of the trainable weights. The main run had 744 (the plan said 750; likely cause: 50 examples whose answer was fully cut were dropped, not confirmed).
 
 ## Paired test
 A test that compares two models on the same examples, example by example, instead of comparing two overall scores. It removes the noise that both share. See [bootstrap](#bootstrap) and [McNemar test](#mcnemar-test).

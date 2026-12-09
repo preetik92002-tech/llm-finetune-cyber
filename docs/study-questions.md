@@ -41,7 +41,7 @@ With fp16 mixed precision the loss is multiplied by a large scale before the bac
 Linear warmup to 0.0002 over 30 real steps (the rate grows by about 0.0000067 per step), reached at logged step 34 because 3 steps were skipped, then cosine decay to almost 0 (1.5e-8 at step 744).
 
 **11. The plan said 750 steps, the run had 744. Why?**
-Unconfirmed. The log shows epoch 1.0 at step 372, so an epoch had 372 steps instead of 375. The cause has not been checked.
+Likely cause, not confirmed. 50 training examples are longer than 512 tokens, and in all 50 the prompt alone already fills the 512 tokens, so the whole answer is cut. Their labels are fully masked, and TRL's step "Dropping fully masked examples" would remove them. 5,950 examples left, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs. The log shows epoch 1.0 at step 372 but not how many examples were dropped.
 
 ## Evaluation
 
@@ -58,10 +58,10 @@ The model may write more than the label. The parser takes the first whole word C
 Because a simple baseline sets the bar. In this project TF-IDF with logistic regression has a higher severity macro-F1 than the fine-tuned model on both test files (0.448 against 0.400 on the natural file). Without the baseline the fine-tuned score would look better than it is.
 
 **16. What does a paired test add?**
-Both models answer the same 1,000 examples. A paired test looks only at the examples where they disagree, which removes the noise that both share. McNemar's test counts "A right, B wrong" against "A wrong, B right". It has not been run yet, because the predictions of the main evaluation have no CVE ids ([E25](errors-and-fixes.md#e25)).
+Both models answer the same 1,000 examples. A paired test looks only at the examples where they disagree, which removes the noise that both share. McNemar's test counts "A right, B wrong" against "A wrong, B right". Against TF-IDF on the natural file: the fine-tuned model is right where TF-IDF is wrong on 81 examples, and the other way round on 168; p = 3.7e-08. McNemar is about accuracy. The bootstrap interval is about macro-F1, so the two can disagree: for CNA labels on the natural file McNemar gives p = 0.016, while the macro-F1 interval includes 0.
 
-**17. What is calibration?**
-A model is calibrated if its "70% sure" answers are right about 70% of the time. Expected calibration error measures the gap. It needs the probability of each label and has not been run yet.
+**17. What is calibration, and is this model calibrated?**
+A model is calibrated if its "70% sure" answers are right about 70% of the time. Expected calibration error (ECE) measures the gap. This model is overconfident: on the natural file its mean confidence is 0.590 but its accuracy 0.449 (ECE 0.141); on the balanced file 0.603 against 0.484 (ECE 0.119).
 
 ## Results
 

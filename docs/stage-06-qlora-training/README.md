@@ -56,7 +56,7 @@ python src/train.py --config configs/qlora_05b.yaml --output_dir /content/drive/
 |---|---|
 | GPU and precision | Tesla T4, fp16 |
 | Examples | 4,000 severity + 2,000 ATT&CK = 6,000 (50 longer than 512 tokens, cut at the end) |
-| Optimizer steps | 744 (the plan said 750; the cause is unconfirmed. The log shows epoch 1.0 at step 372.) |
+| Optimizer steps | 744. The plan said 750. **Likely cause, not confirmed:** 50 severity examples are longer than 512 tokens, and in all 50 the prompt alone is already 512 tokens or more, so the whole answer is cut and every label token is masked. TRL's step "Dropping fully masked examples" (it appears in the log, but the log does not print how many it removed) would then remove them: 6,000 - 50 = 5,950 examples, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs. The ablation run (1 epoch) also had 372 steps. The count of 50 comes from a read-only recount on the laptop with the cached tokenizer and the chat template written by hand, using the same seed and selection as `train.py` (it reproduces the logged 50 long examples, median 93 and longest 2,677 tokens). |
 | Training time | 1746 s (the 10-step test estimated about 31 min) |
 | Mean training loss | 0.5353 |
 | Logged loss, first and last step | 2.613 and 0.4157 (moving average: first 50 steps 1.477, last 50 steps 0.307) |
