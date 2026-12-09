@@ -13,7 +13,7 @@ tags:
 
 # cyber-slm (LoRA adapter)
 
-> **Status: draft.** The numbers of the main run (one training run, one seed) are filled in from `results/*.json`. On CVE severity the adapter is **below a simple TF-IDF baseline** (see Evaluation). The Tier 1 checks are filled in. The manual error analysis, the ablations (1 of 7 done), the license and the Hub repository name are still `TODO` (Pending). `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
+> **Status: draft.** The numbers of the main run (one training run, one seed) are filled in from `results/*.json`. On CVE severity the adapter is **below a simple TF-IDF baseline** (see Evaluation). The Tier 1 checks are filled in. The error analysis has draft labels only, and 1 of 7 ablations is done (both Pending). The license and the Hub repository name are still `TODO`. `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
 
 A LoRA adapter for `Qwen/Qwen2.5-0.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
 
@@ -125,7 +125,7 @@ Checks after the main evaluation (sources in `docs/results-ledger.md`):
 | 4-bit against fp16 inference, 300 examples | accuracy 0.453 against 0.440, peak GPU memory 1,874 MB against 2,404 MB |
 | Trainable parameters | 8,798,208 (1.75% of base + adapter) |
 
-Still `TODO`: the manual sorting of 30 sampled mistakes, and the ablations (1 of 7 runs done: rank 16 with 4,000 severity examples and 1 epoch, severity macro-F1 0.383 natural). Plans: `docs/roadmap-advanced.md`.
+Pending: the review of the draft categories of 30 sampled mistakes (draft counts: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3), and the ablations (1 of 7 runs done: rank 16 with 4,000 severity examples and 1 epoch, severity macro-F1 0.383 natural). Plans: `docs/roadmap-advanced.md`.
 
 ## Bias and label noise
 

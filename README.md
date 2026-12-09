@@ -168,7 +168,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 | Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
 | 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
 | Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
-| Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). The manual sorting into categories is Pending. | `results/error_analysis_finetuned_05b_severity_test.csv` |
+| Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
 | Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
 
 **Ablations (Tier 2, each 1 epoch).** Only the reference run `abl_r16_n4000` is done: severity macro-F1 0.383 (natural) and 0.466 (balanced), ATT&CK exact 0.176, 372 steps in 857 s. It uses 1 epoch while the main run uses 2, so it is not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)).
@@ -177,7 +177,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 |---|---|
 | Paired test against TF-IDF | Done |
 | Per-class F1 and confusion matrices | Done |
-| Error analysis of 30 sampled mistakes | Sample written; manual sorting Pending |
+| Error analysis of 30 sampled mistakes | Sample written; draft categories written, review by the author Pending |
 | Merge check, adapter size, trainable parameters | Done |
 | 4-bit against fp16 inference | Done |
 | Forgetting check on ARC-Easy (300 questions) | Done |
