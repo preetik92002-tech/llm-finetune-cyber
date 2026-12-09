@@ -1,6 +1,6 @@
 # Stage 09: Results and model card
 
-**Status:** In progress. The model card is a draft and the upload script is written. There are no model results yet.
+**Status:** In progress. The model card holds the numbers of the main run. Checks, the license and the Hub repository name are still Pending. Nothing has been uploaded.
 
 ## Goal
 
@@ -40,9 +40,10 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 
 | Item | Value |
 |---|---|
-| Final severity macro-F1 | Pending |
-| Final ATT&CK exact match | Pending |
-| Model card complete (no TODO left) | Pending |
+| Severity macro-F1, natural / balanced test (one run, one seed) | 0.400 / 0.485 (TF-IDF baseline: 0.448 / 0.549) |
+| ATT&CK exact match / parent technique | 0.421 / 0.572 |
+| Confidence intervals, paired test, calibration, forgetting check, ablations | Pending |
+| Model card complete (no TODO left) | Pending (the license, the Hub repository name and the checks above) |
 | Adapter published | Pending |
 
 ## Errors faced in this stage

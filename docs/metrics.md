@@ -115,51 +115,97 @@ Source: `results/smoke/smoke_test_log.txt`.
 
 ## Stage 06: QLoRA training (main run)
 
-Planned in `configs/qlora_05b.yaml` (free Colab T4). The data selection and length check were run on the laptop with `train.py`'s functions; the training itself has not run.
+One run, one seed (42), `configs/qlora_05b.yaml`, Colab Tesla T4, fp16. Smoke tests are not part of this table.
 
-| Item | Value |
-|---|---|
-| Severity examples (up to 1,000 per class) | 4,000 |
-| ATT&CK examples | 2,000 |
-| Total training examples | 6,000 |
-| Steps per epoch (batch 4 x accumulation 4) | 375 |
-| Steps in the full run (2 epochs) | 750 |
-| Examples longer than 512 tokens (Qwen tokenizer) | 50 of 6,000 (0.8%) |
-| Seconds per step on the T4 | Pending |
-| Estimated total time | Pending |
+| Item | Value | Source |
+|---|---|---|
+| Training examples (severity + ATT&CK) | 4,000 + 2,000 = 6,000 | `results/train_qlora_05b_summary.json` |
+| Examples longer than 512 tokens (cut at the end) | 50 of 6,000 (0.8%) | same |
+| Optimizer steps | 744. The plan said 750 (375 per epoch). Cause unconfirmed. The log shows epoch 1.0 at step 372. | same, and `results/train_qlora_05b.json` |
+| Training time | 1746 s. The 10-step test estimated about 31 min for the full run. | same, from the text log |
+| Mean training loss | 0.5353 | same, from the text log |
+| Training speed | 6.816 examples per second, 0.426 steps per second | same |
+| First and last logged loss | 2.613 (step 1) and 0.4157 (step 744) | `results/train_qlora_05b.json`, `log_history` |
+| Mean of the first 50 and the last 50 logged losses | 1.477 and 0.307 (computed) | same |
+| Steps with a `nan` gradient norm | 3 of 744 (steps 1, 3 and 16). The step counter and loss still advanced. The fp16 loss scaler skips steps with non-finite gradients; not confirmed here. | same |
 
-| Item | Value |
-|---|---|
-| Final training loss | Pending |
-| Training time | Pending |
-| GPU | Pending |
-| Examples used (severity / ATT&CK) | Pending |
+**About the files.** `results/train_qlora_05b.json` was overwritten after the run: the resume cell was run on the finished run, and the script rewrote the file with a run time of 0.0047 s and a loss of 0. Its `log_history` (744 loss entries) is intact. It was checked against the text log, and all 744 entries agree. The run time and mean loss in this table come from the text log and are stored in `results/train_qlora_05b_summary.json` (field `"source": "text log"`). The old file was not edited. See [E23](errors-and-fixes.md#e23).
+
+![Training loss](images/training_loss.png)
 
 ## Stage 07: Evaluation
 
-| Metric | Zero-shot | Few-shot | Fine-tuned |
-|---|---|---|---|
-| Severity accuracy | Pending | Pending | Pending |
-| Severity macro-F1 | Pending | Pending | Pending |
-| Severity unparseable outputs | Pending | Pending | Pending |
-| Severity accuracy, NVD labels only (with n) | Pending | Pending | Pending |
-| Severity macro-F1, NVD labels only | Pending | Pending | Pending |
-| Severity accuracy, CNA labels only (with n) | Pending | Pending | Pending |
-| Severity macro-F1, CNA labels only | Pending | Pending | Pending |
-| ATT&CK exact match | Pending | Pending | Pending |
-| ATT&CK parent-technique accuracy | Pending | Pending | Pending |
-| ATT&CK unparseable outputs | Pending | Pending | Pending |
-| Fake CVE ids answered with a severity | Pending | Pending | Pending |
+Settings for every row: greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, fp16 (see [evaluation-protocol.md](evaluation-protocol.md)). Source files: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_majority.json`, `baseline_tfidf.json`.
 
-### Baselines without a language model
+### Severity, natural test file (n = 1,000; NVD n = 379, CNA n = 621)
 
-Source (when run): `results/baseline_tfidf.json` from `src/baseline_tfidf.py`, and `severity_majority_baseline` in each evaluation JSON. The TF-IDF script has not been run for the record, because the test files need the `meta` field first (rebuild with `src/build_cve_dataset.py`).
+| Model | Accuracy | Macro-F1 | NVD acc | NVD F1 | CNA acc | CNA F1 | Unparseable |
+|---|---|---|---|---|---|---|---|
+| Always MEDIUM | 0.510 | 0.169 | 0.517 | 0.170 | 0.506 | 0.168 | none |
+| TF-IDF + logistic regression | 0.535 | 0.448 | 0.628 | 0.493 | 0.478 | 0.397 | none |
+| Zero-shot base | 0.127 | 0.057 | 0.185 | 0.079 | 0.092 | 0.042 | 4 |
+| Few-shot base (4 examples) | 0.418 | 0.250 | 0.454 | 0.295 | 0.396 | 0.181 | 4 |
+| Fine-tuned | 0.448 | 0.400 | 0.472 | 0.427 | 0.433 | 0.376 | 3 |
 
-| Baseline | Test file | Accuracy | Macro-F1 | NVD only (n) | CNA only (n) |
-|---|---|---|---|---|---|
-| TF-IDF + logistic regression | natural test | Pending | Pending | Pending | Pending |
-| TF-IDF + logistic regression | balanced test | Pending | Pending | Pending | Pending |
-| Majority class (the train labels CRITICAL, HIGH and MEDIUM tie at 2,000 each) | natural and balanced test | Pending | Pending | Pending | Pending |
+### Severity, balanced test file (n = 600; NVD n = 218, CNA n = 382)
+
+| Model | Accuracy | Macro-F1 | NVD acc | NVD F1 | CNA acc | CNA F1 | Unparseable |
+|---|---|---|---|---|---|---|---|
+| Always MEDIUM | 0.250 | 0.100 | 0.243 | 0.098 | 0.254 | 0.101 | none |
+| TF-IDF + logistic regression | 0.552 | 0.549 | 0.674 | 0.638 | 0.482 | 0.490 | none |
+| Zero-shot base | 0.252 | 0.104 | 0.385 | 0.140 | 0.175 | 0.078 | 3 |
+| Few-shot base (4 examples) | 0.333 | 0.277 | 0.399 | 0.329 | 0.296 | 0.203 | 2 |
+| Fine-tuned | 0.483 | 0.485 | 0.546 | 0.520 | 0.448 | 0.454 | 1 |
+
+The fine-tuned model is below TF-IDF on both files. One run, one seed, no significance test yet.
+
+Macro-F1 gap between NVD and CNA labels (NVD minus CNA, computed): fine-tuned 0.051 (natural) and 0.066 (balanced); TF-IDF 0.096 (natural) and 0.148 (balanced).
+
+### Severity: F1 per class
+
+| Model, file | CRITICAL | HIGH | MEDIUM | LOW |
+|---|---|---|---|---|
+| Zero-shot, natural (n = 127, 337, 510, 26) | 0.226 | 0.000 | 0.000 | 0.000 |
+| Few-shot, natural | 0.312 | 0.029 | 0.634 | 0.023 |
+| Fine-tuned, natural | 0.474 | 0.450 | 0.514 | 0.164 |
+| Zero-shot, balanced (n = 150 each) | 0.402 | 0.000 | 0.000 | 0.013 |
+| Few-shot, balanced | 0.380 | 0.013 | 0.432 | 0.281 |
+| Fine-tuned, balanced | 0.627 | 0.346 | 0.449 | 0.520 |
+
+Distribution of the fine-tuned answers on the natural test file: HIGH 369, CRITICAL 194, MEDIUM 253, LOW 181, none 3 (gold: MEDIUM 510, HIGH 337, CRITICAL 127, LOW 26). Of the 181 LOW answers, 17 were right. On the balanced file the model answered LOW 150 times (78 right) for 150 true LOW examples. A possible reason for the many LOW answers on the natural file is the balanced training set (25% LOW); not tested.
+
+### ATT&CK (n = 1,642)
+
+| Model | Exact match | Parent technique | Unparseable | Predicted ids not in our data |
+|---|---|---|---|---|
+| Zero-shot base | 0.000 | 0.000 | 1,642 | 0 |
+| Few-shot base | 0.000 | 0.000 | 17 | 1,617 |
+| Fine-tuned | 0.421 | 0.572 | 0 | 45 |
+
+### Made-up CVE ids (50 per model)
+
+| Model | Gave a severity | Answered like a refusal |
+|---|---|---|
+| Zero-shot base | 50 of 50 | 0 |
+| Few-shot base | 50 of 50 | 0 |
+| Fine-tuned | 50 of 50 | 0 |
+
+### Checks that are Pending
+
+| Check | Status |
+|---|---|
+| Bootstrap intervals and paired tests (needs answers with CVE ids) | Pending |
+| Error analysis of 30 sampled mistakes | Pending |
+| Merge check, adapter size, trainable parameters | Pending |
+| 4-bit against fp16 | Pending |
+| Forgetting check on ARC-Easy | Pending |
+| Calibration | Pending |
+
+The predictions of the main evaluation have no CVE ids, so these checks need a new evaluation run ([run sheet](run-sheet.md)).
+
+![Model comparison](images/evaluation_scores.png)
+
+![NVD and CNA labels](images/evaluation_by_source.png)
 
 ## Stage 08: Ablations
 
@@ -175,4 +221,4 @@ Planned in `configs/ablations.yaml` (5 runs, one change at a time).
 
 ## Stage 09: Results and model card
 
-Pending. The model card draft has `TODO` markers for these numbers.
+The model card is filled with the numbers of the main run. Its ablation, calibration and forgetting rows, the license and the Hub repository name are Pending.

@@ -104,6 +104,10 @@ Open `notebooks/colab_main_run.ipynb` in Colab and choose a T4 GPU runtime. Run 
 | 11 | Copy results and logs to Drive, make and download `results_download.zip`. | Nothing |
 | 12 | Print the final tables. | The whole output |
 
+### Do not run the resume cell after a finished run
+
+Cell 8 (resume) is only for a run that stopped before it finished. If you run it after the training has finished, `train.py` now prints that the run is complete and changes nothing. Before this fix, such a run overwrote `results/train_qlora_05b.json` with a run time of 0.0047 s and a loss of 0 ([E23](errors-and-fixes.md#e23)). A cell that says "resume" is only needed after a disconnect, and the check is simple: look at the last lines of the training output. If they say `Adapter saved to ...`, the run is finished.
+
 ### How to resume after a disconnect
 
 1. Open the notebook again.
@@ -138,6 +142,15 @@ Files to commit after Colab: the files in `results/` (json, png, md) and `result
 
 Do this only after the main run and the main evaluation are finished. The plan, hypotheses and what may be claimed are in [roadmap-advanced.md](roadmap-advanced.md). The commands run from `notebooks/colab_experiments.ipynb`. The main notebook `colab_main_run.ipynb` is not changed.
 
+**Important: the predictions of the main evaluation have no CVE ids.** The paired test, the error sample and the calibration need them. A new evaluation run is needed. You have two choices.
+
+| Choice | What you run | Time | What you get | What you give up |
+|---|---|---|---|---|
+| A. Only the fine-tuned model (recommended) | Cell 1.2 (severity files only, with label probabilities) | Less than the 18 minutes of the three full evaluations, because it skips the two base models and the ATT&CK file. The exact time is unknown until measured. | Answers with ids for the fine-tuned model. TF-IDF already has ids in `results/baseline_tfidf_predictions.jsonl`. So the paired test fine-tuned against TF-IDF, the error sample and the calibration all work. | A paired test of the fine-tuned model against the zero-shot or few-shot model. You can still compare them by their scores, but not with a paired test. |
+| B. All three models | Cell 1.2 and the optional cell 1.2b (about 18 minutes in total for the three evaluations of the main run, less if only the severity files are run) | Longer | Ids for all three. Paired tests of the fine-tuned model against both base models. | More Colab time for a comparison that is less important than the one against TF-IDF. |
+
+In simple words: the question that matters most is "is the fine-tuned model really worse than TF-IDF, or is it noise?". Choice A answers that. Choice B also lets you test "is the fine-tuned model really better than the base models?". The scores already show a large gap to the base models, so that test is optional. Either way, the new run goes to separate files (`finetuned_05b_probs`, `zeroshot_05b_ids`, `fewshot_05b_ids`). The main results are not replaced. The new accuracy and macro-F1 of the fine-tuned model should equal the main evaluation (natural test: 0.448 and 0.400; balanced test: 0.483 and 0.485). A difference of a few examples is possible. A bigger difference must be reported.
+
 **On the laptop, before Colab (once):**
 
 ```
@@ -151,7 +164,8 @@ It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example,
 | Cell | Job | Paste back |
 |---|---|---|
 | 1.1 | Make sure the TF-IDF predictions file exists (CPU) | Printed lines |
-| 1.2 | Fine-tuned model on both severity test files, with label probabilities | Summary lines. Tell me if they differ from the main evaluation. |
+| 1.2 | Fine-tuned model on both severity test files, with CVE ids and label probabilities. A check stops the notebook if an answer has no id. | Summary lines. Tell me if they differ from the main evaluation. |
+| 1.2b (optional) | The two base models with ids (severity only) | Summary lines |
 | 1.3 | Bootstrap intervals and paired tests against TF-IDF (CPU) | All printed lines |
 | 1.4 | Per-class F1 and confusion matrices | The per-class table |
 | 1.5 | 30 sampled mistakes to a CSV | Printed lines. Then sort the CSV by hand. |

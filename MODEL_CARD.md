@@ -13,7 +13,7 @@ tags:
 
 # cyber-slm (LoRA adapter)
 
-> **Status: draft. The main model has not been trained or evaluated yet, so every model metric below is `TODO` (Pending).** Replace each `TODO` with a value from a real result file before publishing. `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`. Values come from `docs/resume-facts.md`, which is generated from the result files.
+> **Status: draft.** The numbers of the main run (one training run, one seed) are filled in from `results/*.json`. On CVE severity the adapter is **below a simple TF-IDF baseline** (see Evaluation). Checks that have not run (confidence intervals, calibration, forgetting check, ablations), the license and the Hub repository name are still `TODO` (Pending). `src/upload_to_hub.py` refuses to upload a card that still contains `TODO`.
 
 A LoRA adapter for `Qwen/Qwen2.5-0.5B-Instruct`, fine-tuned with 4-bit QLoRA on two small cybersecurity tasks:
 
@@ -63,7 +63,7 @@ The ATT&CK numbers come from `data/processed/stats_attack.json`. Of the techniqu
 
 ## Training setup
 
-Planned settings, from `configs/qlora_05b.yaml` (a free Colab T4 with limited time). Confirm each against the real run before publishing.
+Settings of the main run, from `configs/qlora_05b.yaml`. Source of the results: `results/train_qlora_05b_summary.json` (values from the text log, because the result json was overwritten after the run).
 
 | Setting | Value |
 |---|---|
@@ -72,31 +72,48 @@ Planned settings, from `configs/qlora_05b.yaml` (a free Colab T4 with limited ti
 | LoRA rank / alpha / dropout | 16 / 32 / 0.05 |
 | Learning rate | 2e-4, cosine schedule, 30 warmup steps |
 | Epochs | 2 |
-| Max sequence length | 512 tokens |
+| Max sequence length | 512 tokens (50 of 6,000 examples are longer and were cut at the end) |
 | Effective batch size | 16 (4 per device x 4 accumulation) |
 | Loss | On the assistant answer only |
-| ATT&CK examples mixed in | up to 2000 (`max_attack_samples`) |
-| Seed | 42 |
-| Hardware | TODO (planned: Colab Tesla T4, fp16) |
-| Libraries and versions | TODO |
+| Training examples | 4,000 severity (up to 1,000 per class) + 2,000 ATT&CK = 6,000 |
+| Seed | 42 (one run) |
+| Hardware | Google Colab, Tesla T4, fp16, Python 3.13 |
+| Libraries | torch 2.14.1+cu130, transformers 5.24.1, trl 1.19.0, peft 0.22.0, bitsandbytes 0.50.2, datasets 5.0.1, accelerate 1.16.0, scikit-learn 1.6.1 |
+| Optimizer steps | 744 (the plan said 750; the cause is unconfirmed) |
+| Training time | 1746 s |
+| Mean training loss | 0.5353 |
 
 ## Evaluation
 
-Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, the same for every row). Test files: the natural 2025 severity file (1,000), the balanced severity file (600) and the ATT&CK test file (1,642, split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none are counted as wrong and reported as unparseable. Baselines are in the README (always MEDIUM, TF-IDF with logistic regression).
+Run with `src/evaluate.py` under the rules in `docs/evaluation-protocol.md` (greedy decoding, 32 new tokens, batch size 8, seed 42, 4-bit loading, the same for every model). Test files: the natural 2025 severity file (1,000), the balanced severity file (600) and the ATT&CK test file (1,642, split by group). Parsing: the first severity word or ATT&CK id in the output; outputs with none count as wrong and are reported as unparseable. One training run, one seed. **No confidence intervals and no significance test yet.** Sources: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_tfidf.json`.
 
-| Metric | Zero-shot base | Few-shot base | This adapter |
-|---|---|---|---|
-| Severity accuracy | TODO | TODO | TODO |
-| Severity macro-F1 | TODO | TODO | TODO |
-| Severity unparseable outputs | TODO | TODO | TODO |
-| Severity macro-F1, NVD labels only | TODO | TODO | TODO |
-| Severity macro-F1, CNA labels only | TODO | TODO | TODO |
-| ATT&CK exact-match accuracy | TODO | TODO | TODO |
-| ATT&CK parent-technique accuracy | TODO | TODO | TODO |
-| ATT&CK unparseable outputs | TODO | TODO | TODO |
-| Fake CVE ids answered with a severity (hallucination check) | TODO | TODO | TODO |
+| Metric | Zero-shot base | Few-shot base (4 examples) | This adapter | TF-IDF + logistic regression |
+|---|---|---|---|---|
+| Severity accuracy, natural test | 0.127 | 0.418 | 0.448 | 0.535 |
+| Severity macro-F1, natural test | 0.057 | 0.250 | 0.400 | **0.448** |
+| Severity macro-F1, NVD labels only (n = 379) | 0.079 | 0.295 | 0.427 | 0.493 |
+| Severity macro-F1, CNA labels only (n = 621) | 0.042 | 0.181 | 0.376 | 0.397 |
+| Severity accuracy, balanced test | 0.252 | 0.333 | 0.483 | 0.552 |
+| Severity macro-F1, balanced test | 0.104 | 0.277 | 0.485 | **0.549** |
+| Severity macro-F1, NVD labels only (n = 218) | 0.140 | 0.329 | 0.520 | 0.638 |
+| Severity macro-F1, CNA labels only (n = 382) | 0.078 | 0.203 | 0.454 | 0.490 |
+| Severity unparseable outputs, natural / balanced | 4 / 3 | 4 / 2 | 3 / 1 | none |
+| ATT&CK exact-match accuracy | 0.000 | 0.000 | 0.421 | not applicable |
+| ATT&CK parent-technique accuracy | 0.000 | 0.000 | 0.572 | not applicable |
+| ATT&CK unparseable outputs (of 1,642) | 1,642 | 17 | 0 | not applicable |
+| ATT&CK predicted ids not in the project's data | 0 | 1,617 | 45 | not applicable |
+| Made-up CVE ids answered with a severity (of 50) | 50 | 50 | 50 | not applicable |
 
-Experiments that have not run yet (all `TODO`): confidence intervals and a paired test against TF-IDF, merged-adapter check, 4-bit against fp16, forgetting check on 300 ARC-Easy questions, calibration, and the ablations (LoRA rank 8, 16, 32; 1,000, 2,000, 4,000 severity examples; 16% against 50% CNA labels in training). Plans: `docs/roadmap-advanced.md`.
+Observations (not conclusions):
+
+- The adapter is clearly above the base model, with or without examples, on severity, and it is the only model that names ATT&CK techniques.
+- **On severity the adapter is below the TF-IDF baseline on both test files.** One run and one seed, so the size of the gap is not known.
+- The gap between NVD-labelled and CNA-labelled test examples is smaller for the adapter than for TF-IDF (macro-F1 on the natural file: 0.427 and 0.376, against 0.493 and 0.397). One run, one seed.
+- On the natural test file the adapter answered LOW 181 times for 26 true LOW examples (17 right). A possible reason is the class-balanced training set; not tested.
+- 45 of the 1,642 ATT&CK ids it predicted do not appear in the project's data. Whether they are invented or real techniques that the data does not hold was not checked.
+- Fine-tuning did not change the behaviour on made-up CVE ids: all three models gave a severity for 50 of 50.
+
+Not yet run (`TODO`): confidence intervals and a paired test against TF-IDF, error analysis of 30 sampled mistakes, calibration, merged-adapter check, 4-bit against fp16, forgetting check on 300 ARC-Easy questions, and the ablations (LoRA rank 8, 16, 32; 1,000, 2,000, 4,000 severity examples; 16% against 50% CNA labels in training). Plans: `docs/roadmap-advanced.md`.
 
 ## Bias and label noise
 
@@ -109,12 +126,13 @@ Experiments that have not run yet (all `TODO`): confidence intervals and a paire
 
 ## Limitations
 
+- On severity the adapter scored below a simple TF-IDF baseline in the main run (one seed, no significance test). Do not choose it over TF-IDF for severity on the strength of these results.
 - Labels are CVSS scores, which are partly a judgement and can differ between NVD and CNAs. The model learns those labels, not the truth about a flaw.
 - A CVE description does not always contain what the score is based on, so some severity errors cannot be avoided from text alone.
 - The label source shifts between splits: CNA scores are 16.0% of the final train set but 62.1% of the natural test set. A lower test score may come from this shift and not from the model. Per-source metrics (NVD only, CNA only) are reported next to the overall ones.
 - The natural validation and test sets hold only 17 and 26 LOW examples, so LOW scores there are noisy. The balanced test set has 150 per class.
 - CVEs without a v3 score were dropped, which may bias the data.
-- The model was trained to always answer with a label. It may give a confident severity or technique for input it cannot know, including made-up ids. See the hallucination row above.
+- The model was trained to always answer with a label. It gave a severity for all 50 made-up CVE ids, and 45 of the 1,642 ATT&CK ids it predicted are not in the project's data.
 - ATT&CK covers the Enterprise matrix only. Each example has a single technique as the answer, while real behaviour often matches several.
 - Technique ids and names in the answers can be wrong or outdated as ATT&CK changes between versions.
 - Small model (0.5B parameters) and a small, partly capped training set. Results on other data, languages or newer CVEs may differ.

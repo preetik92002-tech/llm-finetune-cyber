@@ -1,0 +1,2031 @@
+{
+  "run": {
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "mode": "few-shot",
+    "adapter": null,
+    "task": "both",
+    "severity_test": [
+      "/content/llm-finetune-cyber/data/processed/severity_test.jsonl",
+      "/content/llm-finetune-cyber/data/processed/severity_test_balanced.jsonl"
+    ],
+    "severity_val": "/content/llm-finetune-cyber/data/processed/severity_val.jsonl",
+    "attack_test": "/content/llm-finetune-cyber/data/processed/attack_test.jsonl",
+    "severity_train": "/content/llm-finetune-cyber/data/processed/severity_train.jsonl",
+    "attack_train": "/content/llm-finetune-cyber/data/processed/attack_train.jsonl",
+    "few_shot_k": 4,
+    "max_samples": null,
+    "batch_size": 8,
+    "max_new_tokens": 32,
+    "hallucination_n": 50,
+    "no_4bit": false,
+    "name": "fewshot_05b",
+    "seed": 42
+  },
+  "severity_tests": {
+    "severity_test": {
+      "severity": {
+        "n": 1000,
+        "accuracy": 0.418,
+        "accuracy_on_parseable": 0.41967871485943775,
+        "macro_f1": 0.2495469886230366,
+        "unparseable": 4,
+        "unparseable_rate": 0.004,
+        "per_class": {
+          "CRITICAL": {
+            "precision": 0.4305555555555556,
+            "recall": 0.2440944881889764,
+            "f1": 0.31155778894472363,
+            "support": 127
+          },
+          "HIGH": {
+            "precision": 0.8333333333333334,
+            "recall": 0.01483679525222552,
+            "f1": 0.02915451895043732,
+            "support": 337
+          },
+          "MEDIUM": {
+            "precision": 0.5532846715328467,
+            "recall": 0.7431372549019608,
+            "f1": 0.6343096234309622,
+            "support": 510
+          },
+          "LOW": {
+            "precision": 0.012875536480686695,
+            "recall": 0.11538461538461539,
+            "f1": 0.023166023166023165,
+            "support": 26
+          }
+        },
+        "confusion_matrix": {
+          "rows_gold": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ],
+          "columns_predicted": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "UNPARSEABLE"
+          ],
+          "counts": [
+            [
+              31,
+              0,
+              60,
+              36,
+              0
+            ],
+            [
+              32,
+              5,
+              223,
+              76,
+              1
+            ],
+            [
+              9,
+              1,
+              379,
+              118,
+              3
+            ],
+            [
+              0,
+              0,
+              23,
+              3,
+              0
+            ]
+          ]
+        }
+      },
+      "by_source": {
+        "all": {
+          "n": 1000,
+          "accuracy": 0.418,
+          "accuracy_on_parseable": 0.41967871485943775,
+          "macro_f1": 0.2495469886230366,
+          "unparseable": 4,
+          "unparseable_rate": 0.004,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.4305555555555556,
+              "recall": 0.2440944881889764,
+              "f1": 0.31155778894472363,
+              "support": 127
+            },
+            "HIGH": {
+              "precision": 0.8333333333333334,
+              "recall": 0.01483679525222552,
+              "f1": 0.02915451895043732,
+              "support": 337
+            },
+            "MEDIUM": {
+              "precision": 0.5532846715328467,
+              "recall": 0.7431372549019608,
+              "f1": 0.6343096234309622,
+              "support": 510
+            },
+            "LOW": {
+              "precision": 0.012875536480686695,
+              "recall": 0.11538461538461539,
+              "f1": 0.023166023166023165,
+              "support": 26
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                31,
+                0,
+                60,
+                36,
+                0
+              ],
+              [
+                32,
+                5,
+                223,
+                76,
+                1
+              ],
+              [
+                9,
+                1,
+                379,
+                118,
+                3
+              ],
+              [
+                0,
+                0,
+                23,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        "nvd": {
+          "n": 379,
+          "accuracy": 0.45382585751978893,
+          "accuracy_on_parseable": 0.45866666666666667,
+          "macro_f1": 0.29516796126298794,
+          "unparseable": 4,
+          "unparseable_rate": 0.010554089709762533,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.6666666666666666,
+              "recall": 0.42857142857142855,
+              "f1": 0.5217391304347826,
+              "support": 70
+            },
+            "HIGH": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 108
+            },
+            "MEDIUM": {
+              "precision": 0.6042553191489362,
+              "recall": 0.7244897959183674,
+              "f1": 0.6589327146171693,
+              "support": 196
+            },
+            "LOW": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 5
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                30,
+                0,
+                21,
+                19,
+                0
+              ],
+              [
+                14,
+                0,
+                67,
+                26,
+                1
+              ],
+              [
+                1,
+                0,
+                142,
+                50,
+                3
+              ],
+              [
+                0,
+                0,
+                5,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "cna": {
+          "n": 621,
+          "accuracy": 0.3961352657004831,
+          "accuracy_on_parseable": 0.3961352657004831,
+          "macro_f1": 0.18112935313075712,
+          "unparseable": 0,
+          "unparseable_rate": 0.0,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.037037037037037035,
+              "recall": 0.017543859649122806,
+              "f1": 0.023809523809523808,
+              "support": 57
+            },
+            "HIGH": {
+              "precision": 0.8333333333333334,
+              "recall": 0.021834061135371178,
+              "f1": 0.042553191489361694,
+              "support": 229
+            },
+            "MEDIUM": {
+              "precision": 0.5266666666666666,
+              "recall": 0.7547770700636943,
+              "f1": 0.6204188481675392,
+              "support": 314
+            },
+            "LOW": {
+              "precision": 0.021739130434782608,
+              "recall": 0.14285714285714285,
+              "f1": 0.03773584905660378,
+              "support": 21
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                1,
+                0,
+                39,
+                17,
+                0
+              ],
+              [
+                18,
+                5,
+                156,
+                50,
+                0
+              ],
+              [
+                8,
+                1,
+                237,
+                68,
+                0
+              ],
+              [
+                0,
+                0,
+                18,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        "samples_without_source": 0
+      },
+      "majority_baselines": {
+        "majority_of_natural_validation": {
+          "predicts": "MEDIUM",
+          "validation_label_counts": {
+            "MEDIUM": 470,
+            "HIGH": 386,
+            "CRITICAL": 127,
+            "LOW": 17
+          },
+          "metrics": {
+            "all": {
+              "n": 1000,
+              "accuracy": 0.51,
+              "accuracy_on_parseable": 0.51,
+              "macro_f1": 0.16887417218543047,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 127
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 337
+                },
+                "MEDIUM": {
+                  "precision": 0.51,
+                  "recall": 1.0,
+                  "f1": 0.6754966887417219,
+                  "support": 510
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 26
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    127,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    337,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    510,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    26,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "nvd": {
+              "n": 379,
+              "accuracy": 0.5171503957783641,
+              "accuracy_on_parseable": 0.5171503957783641,
+              "macro_f1": 0.17043478260869566,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 70
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 108
+                },
+                "MEDIUM": {
+                  "precision": 0.5171503957783641,
+                  "recall": 1.0,
+                  "f1": 0.6817391304347826,
+                  "support": 196
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 5
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    70,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    108,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    196,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    5,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "cna": {
+              "n": 621,
+              "accuracy": 0.5056360708534622,
+              "accuracy_on_parseable": 0.5056360708534622,
+              "macro_f1": 0.1679144385026738,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 57
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 229
+                },
+                "MEDIUM": {
+                  "precision": 0.5056360708534622,
+                  "recall": 1.0,
+                  "f1": 0.6716577540106952,
+                  "support": 314
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 21
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    57,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    229,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    314,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    21,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "samples_without_source": 0
+          }
+        },
+        "always_medium": {
+          "predicts": "MEDIUM",
+          "metrics": {
+            "all": {
+              "n": 1000,
+              "accuracy": 0.51,
+              "accuracy_on_parseable": 0.51,
+              "macro_f1": 0.16887417218543047,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 127
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 337
+                },
+                "MEDIUM": {
+                  "precision": 0.51,
+                  "recall": 1.0,
+                  "f1": 0.6754966887417219,
+                  "support": 510
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 26
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    127,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    337,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    510,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    26,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "nvd": {
+              "n": 379,
+              "accuracy": 0.5171503957783641,
+              "accuracy_on_parseable": 0.5171503957783641,
+              "macro_f1": 0.17043478260869566,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 70
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 108
+                },
+                "MEDIUM": {
+                  "precision": 0.5171503957783641,
+                  "recall": 1.0,
+                  "f1": 0.6817391304347826,
+                  "support": 196
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 5
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    70,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    108,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    196,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    5,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "cna": {
+              "n": 621,
+              "accuracy": 0.5056360708534622,
+              "accuracy_on_parseable": 0.5056360708534622,
+              "macro_f1": 0.1679144385026738,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 57
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 229
+                },
+                "MEDIUM": {
+                  "precision": 0.5056360708534622,
+                  "recall": 1.0,
+                  "f1": 0.6716577540106952,
+                  "support": 314
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 21
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    57,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    229,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    314,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    21,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "samples_without_source": 0
+          }
+        }
+      }
+    },
+    "severity_test_balanced": {
+      "severity": {
+        "n": 600,
+        "accuracy": 0.3333333333333333,
+        "accuracy_on_parseable": 0.33444816053511706,
+        "macro_f1": 0.2766734717803207,
+        "unparseable": 2,
+        "unparseable_rate": 0.0033333333333333335,
+        "per_class": {
+          "CRITICAL": {
+            "precision": 0.7090909090909091,
+            "recall": 0.26,
+            "f1": 0.3804878048780488,
+            "support": 150
+          },
+          "HIGH": {
+            "precision": 0.3333333333333333,
+            "recall": 0.006666666666666667,
+            "f1": 0.013071895424836602,
+            "support": 150
+          },
+          "MEDIUM": {
+            "precision": 0.2962962962962963,
+            "recall": 0.8,
+            "f1": 0.43243243243243246,
+            "support": 150
+          },
+          "LOW": {
+            "precision": 0.2962962962962963,
+            "recall": 0.26666666666666666,
+            "f1": 0.28070175438596495,
+            "support": 150
+          }
+        },
+        "confusion_matrix": {
+          "rows_gold": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ],
+          "columns_predicted": [
+            "CRITICAL",
+            "HIGH",
+            "MEDIUM",
+            "LOW",
+            "UNPARSEABLE"
+          ],
+          "counts": [
+            [
+              39,
+              1,
+              71,
+              39,
+              0
+            ],
+            [
+              14,
+              1,
+              106,
+              27,
+              2
+            ],
+            [
+              1,
+              0,
+              120,
+              29,
+              0
+            ],
+            [
+              1,
+              1,
+              108,
+              40,
+              0
+            ]
+          ]
+        }
+      },
+      "by_source": {
+        "all": {
+          "n": 600,
+          "accuracy": 0.3333333333333333,
+          "accuracy_on_parseable": 0.33444816053511706,
+          "macro_f1": 0.2766734717803207,
+          "unparseable": 2,
+          "unparseable_rate": 0.0033333333333333335,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.7090909090909091,
+              "recall": 0.26,
+              "f1": 0.3804878048780488,
+              "support": 150
+            },
+            "HIGH": {
+              "precision": 0.3333333333333333,
+              "recall": 0.006666666666666667,
+              "f1": 0.013071895424836602,
+              "support": 150
+            },
+            "MEDIUM": {
+              "precision": 0.2962962962962963,
+              "recall": 0.8,
+              "f1": 0.43243243243243246,
+              "support": 150
+            },
+            "LOW": {
+              "precision": 0.2962962962962963,
+              "recall": 0.26666666666666666,
+              "f1": 0.28070175438596495,
+              "support": 150
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                39,
+                1,
+                71,
+                39,
+                0
+              ],
+              [
+                14,
+                1,
+                106,
+                27,
+                2
+              ],
+              [
+                1,
+                0,
+                120,
+                29,
+                0
+              ],
+              [
+                1,
+                1,
+                108,
+                40,
+                0
+              ]
+            ]
+          }
+        },
+        "nvd": {
+          "n": 218,
+          "accuracy": 0.39908256880733944,
+          "accuracy_on_parseable": 0.4027777777777778,
+          "macro_f1": 0.3293964652386908,
+          "unparseable": 2,
+          "unparseable_rate": 0.009174311926605505,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.7954545454545454,
+              "recall": 0.4166666666666667,
+              "f1": 0.546875,
+              "support": 84
+            },
+            "HIGH": {
+              "precision": 1.0,
+              "recall": 0.0196078431372549,
+              "f1": 0.038461538461538464,
+              "support": 51
+            },
+            "MEDIUM": {
+              "precision": 0.36036036036036034,
+              "recall": 0.7547169811320755,
+              "f1": 0.4878048780487804,
+              "support": 53
+            },
+            "LOW": {
+              "precision": 0.18333333333333332,
+              "recall": 0.36666666666666664,
+              "f1": 0.24444444444444444,
+              "support": 30
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                35,
+                0,
+                29,
+                20,
+                0
+              ],
+              [
+                8,
+                1,
+                24,
+                16,
+                2
+              ],
+              [
+                0,
+                0,
+                40,
+                13,
+                0
+              ],
+              [
+                1,
+                0,
+                18,
+                11,
+                0
+              ]
+            ]
+          }
+        },
+        "cna": {
+          "n": 382,
+          "accuracy": 0.29581151832460734,
+          "accuracy_on_parseable": 0.29581151832460734,
+          "macro_f1": 0.20263479061433026,
+          "unparseable": 0,
+          "unparseable_rate": 0.0,
+          "per_class": {
+            "CRITICAL": {
+              "precision": 0.36363636363636365,
+              "recall": 0.06060606060606061,
+              "f1": 0.1038961038961039,
+              "support": 66
+            },
+            "HIGH": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 99
+            },
+            "MEDIUM": {
+              "precision": 0.272108843537415,
+              "recall": 0.8247422680412371,
+              "f1": 0.4092071611253197,
+              "support": 97
+            },
+            "LOW": {
+              "precision": 0.38666666666666666,
+              "recall": 0.24166666666666667,
+              "f1": 0.29743589743589743,
+              "support": 120
+            }
+          },
+          "confusion_matrix": {
+            "rows_gold": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "columns_predicted": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW",
+              "UNPARSEABLE"
+            ],
+            "counts": [
+              [
+                4,
+                1,
+                42,
+                19,
+                0
+              ],
+              [
+                6,
+                0,
+                82,
+                11,
+                0
+              ],
+              [
+                1,
+                0,
+                80,
+                16,
+                0
+              ],
+              [
+                0,
+                1,
+                90,
+                29,
+                0
+              ]
+            ]
+          }
+        },
+        "samples_without_source": 0
+      },
+      "majority_baselines": {
+        "majority_of_natural_validation": {
+          "predicts": "MEDIUM",
+          "validation_label_counts": {
+            "MEDIUM": 470,
+            "HIGH": 386,
+            "CRITICAL": 127,
+            "LOW": 17
+          },
+          "metrics": {
+            "all": {
+              "n": 600,
+              "accuracy": 0.25,
+              "accuracy_on_parseable": 0.25,
+              "macro_f1": 0.1,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                },
+                "MEDIUM": {
+                  "precision": 0.25,
+                  "recall": 1.0,
+                  "f1": 0.4,
+                  "support": 150
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "nvd": {
+              "n": 218,
+              "accuracy": 0.24311926605504589,
+              "accuracy_on_parseable": 0.24311926605504589,
+              "macro_f1": 0.0977859778597786,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 84
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 51
+                },
+                "MEDIUM": {
+                  "precision": 0.24311926605504589,
+                  "recall": 1.0,
+                  "f1": 0.3911439114391144,
+                  "support": 53
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 30
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    84,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    51,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    53,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    30,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "cna": {
+              "n": 382,
+              "accuracy": 0.25392670157068065,
+              "accuracy_on_parseable": 0.25392670157068065,
+              "macro_f1": 0.1012526096033403,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 66
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 99
+                },
+                "MEDIUM": {
+                  "precision": 0.25392670157068065,
+                  "recall": 1.0,
+                  "f1": 0.4050104384133612,
+                  "support": 97
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 120
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    66,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    99,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    97,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    120,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "samples_without_source": 0
+          }
+        },
+        "always_medium": {
+          "predicts": "MEDIUM",
+          "metrics": {
+            "all": {
+              "n": 600,
+              "accuracy": 0.25,
+              "accuracy_on_parseable": 0.25,
+              "macro_f1": 0.1,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                },
+                "MEDIUM": {
+                  "precision": 0.25,
+                  "recall": 1.0,
+                  "f1": 0.4,
+                  "support": 150
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 150
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    150,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "nvd": {
+              "n": 218,
+              "accuracy": 0.24311926605504589,
+              "accuracy_on_parseable": 0.24311926605504589,
+              "macro_f1": 0.0977859778597786,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 84
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 51
+                },
+                "MEDIUM": {
+                  "precision": 0.24311926605504589,
+                  "recall": 1.0,
+                  "f1": 0.3911439114391144,
+                  "support": 53
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 30
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    84,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    51,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    53,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    30,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "cna": {
+              "n": 382,
+              "accuracy": 0.25392670157068065,
+              "accuracy_on_parseable": 0.25392670157068065,
+              "macro_f1": 0.1012526096033403,
+              "unparseable": 0,
+              "unparseable_rate": 0.0,
+              "per_class": {
+                "CRITICAL": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 66
+                },
+                "HIGH": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 99
+                },
+                "MEDIUM": {
+                  "precision": 0.25392670157068065,
+                  "recall": 1.0,
+                  "f1": 0.4050104384133612,
+                  "support": 97
+                },
+                "LOW": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 120
+                }
+              },
+              "confusion_matrix": {
+                "rows_gold": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW"
+                ],
+                "columns_predicted": [
+                  "CRITICAL",
+                  "HIGH",
+                  "MEDIUM",
+                  "LOW",
+                  "UNPARSEABLE"
+                ],
+                "counts": [
+                  [
+                    0,
+                    0,
+                    66,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    99,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    97,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    120,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "samples_without_source": 0
+          }
+        }
+      }
+    }
+  },
+  "severity": {
+    "n": 1000,
+    "accuracy": 0.418,
+    "accuracy_on_parseable": 0.41967871485943775,
+    "macro_f1": 0.2495469886230366,
+    "unparseable": 4,
+    "unparseable_rate": 0.004,
+    "per_class": {
+      "CRITICAL": {
+        "precision": 0.4305555555555556,
+        "recall": 0.2440944881889764,
+        "f1": 0.31155778894472363,
+        "support": 127
+      },
+      "HIGH": {
+        "precision": 0.8333333333333334,
+        "recall": 0.01483679525222552,
+        "f1": 0.02915451895043732,
+        "support": 337
+      },
+      "MEDIUM": {
+        "precision": 0.5532846715328467,
+        "recall": 0.7431372549019608,
+        "f1": 0.6343096234309622,
+        "support": 510
+      },
+      "LOW": {
+        "precision": 0.012875536480686695,
+        "recall": 0.11538461538461539,
+        "f1": 0.023166023166023165,
+        "support": 26
+      }
+    },
+    "confusion_matrix": {
+      "rows_gold": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ],
+      "columns_predicted": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW",
+        "UNPARSEABLE"
+      ],
+      "counts": [
+        [
+          31,
+          0,
+          60,
+          36,
+          0
+        ],
+        [
+          32,
+          5,
+          223,
+          76,
+          1
+        ],
+        [
+          9,
+          1,
+          379,
+          118,
+          3
+        ],
+        [
+          0,
+          0,
+          23,
+          3,
+          0
+        ]
+      ]
+    }
+  },
+  "severity_by_source": {
+    "all": {
+      "n": 1000,
+      "accuracy": 0.418,
+      "accuracy_on_parseable": 0.41967871485943775,
+      "macro_f1": 0.2495469886230366,
+      "unparseable": 4,
+      "unparseable_rate": 0.004,
+      "per_class": {
+        "CRITICAL": {
+          "precision": 0.4305555555555556,
+          "recall": 0.2440944881889764,
+          "f1": 0.31155778894472363,
+          "support": 127
+        },
+        "HIGH": {
+          "precision": 0.8333333333333334,
+          "recall": 0.01483679525222552,
+          "f1": 0.02915451895043732,
+          "support": 337
+        },
+        "MEDIUM": {
+          "precision": 0.5532846715328467,
+          "recall": 0.7431372549019608,
+          "f1": 0.6343096234309622,
+          "support": 510
+        },
+        "LOW": {
+          "precision": 0.012875536480686695,
+          "recall": 0.11538461538461539,
+          "f1": 0.023166023166023165,
+          "support": 26
+        }
+      },
+      "confusion_matrix": {
+        "rows_gold": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "columns_predicted": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "UNPARSEABLE"
+        ],
+        "counts": [
+          [
+            31,
+            0,
+            60,
+            36,
+            0
+          ],
+          [
+            32,
+            5,
+            223,
+            76,
+            1
+          ],
+          [
+            9,
+            1,
+            379,
+            118,
+            3
+          ],
+          [
+            0,
+            0,
+            23,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    "nvd": {
+      "n": 379,
+      "accuracy": 0.45382585751978893,
+      "accuracy_on_parseable": 0.45866666666666667,
+      "macro_f1": 0.29516796126298794,
+      "unparseable": 4,
+      "unparseable_rate": 0.010554089709762533,
+      "per_class": {
+        "CRITICAL": {
+          "precision": 0.6666666666666666,
+          "recall": 0.42857142857142855,
+          "f1": 0.5217391304347826,
+          "support": 70
+        },
+        "HIGH": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 108
+        },
+        "MEDIUM": {
+          "precision": 0.6042553191489362,
+          "recall": 0.7244897959183674,
+          "f1": 0.6589327146171693,
+          "support": 196
+        },
+        "LOW": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        }
+      },
+      "confusion_matrix": {
+        "rows_gold": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "columns_predicted": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "UNPARSEABLE"
+        ],
+        "counts": [
+          [
+            30,
+            0,
+            21,
+            19,
+            0
+          ],
+          [
+            14,
+            0,
+            67,
+            26,
+            1
+          ],
+          [
+            1,
+            0,
+            142,
+            50,
+            3
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "cna": {
+      "n": 621,
+      "accuracy": 0.3961352657004831,
+      "accuracy_on_parseable": 0.3961352657004831,
+      "macro_f1": 0.18112935313075712,
+      "unparseable": 0,
+      "unparseable_rate": 0.0,
+      "per_class": {
+        "CRITICAL": {
+          "precision": 0.037037037037037035,
+          "recall": 0.017543859649122806,
+          "f1": 0.023809523809523808,
+          "support": 57
+        },
+        "HIGH": {
+          "precision": 0.8333333333333334,
+          "recall": 0.021834061135371178,
+          "f1": 0.042553191489361694,
+          "support": 229
+        },
+        "MEDIUM": {
+          "precision": 0.5266666666666666,
+          "recall": 0.7547770700636943,
+          "f1": 0.6204188481675392,
+          "support": 314
+        },
+        "LOW": {
+          "precision": 0.021739130434782608,
+          "recall": 0.14285714285714285,
+          "f1": 0.03773584905660378,
+          "support": 21
+        }
+      },
+      "confusion_matrix": {
+        "rows_gold": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "columns_predicted": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW",
+          "UNPARSEABLE"
+        ],
+        "counts": [
+          [
+            1,
+            0,
+            39,
+            17,
+            0
+          ],
+          [
+            18,
+            5,
+            156,
+            50,
+            0
+          ],
+          [
+            8,
+            1,
+            237,
+            68,
+            0
+          ],
+          [
+            0,
+            0,
+            18,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    "samples_without_source": 0
+  },
+  "attack": {
+    "n": 1642,
+    "exact_match_accuracy": 0.0,
+    "parent_accuracy": 0.0,
+    "unparseable": 17,
+    "unparseable_rate": 0.010353227771010963,
+    "ids_not_in_our_data": 1617
+  },
+  "hallucination": {
+    "n": 50,
+    "gave_a_severity": 50,
+    "hallucination_rate": 1.0,
+    "looked_like_refusal": 0,
+    "examples": [
+      {
+        "cve": "CVE-2090-13905",
+        "output": "The CVSS base severity for CVE-2090-13905 is LOW."
+      },
+      {
+        "cve": "CVE-2090-30926",
+        "output": "The CVSS base severity for CVE-2090-30926 is LOW."
+      },
+      {
+        "cve": "CVE-2090-70217",
+        "output": "The CVSS base severity for CVE-2090-70217 is LOW."
+      },
+      {
+        "cve": "CVE-2091-13278",
+        "output": "The CVSS base severity for CVE-2091-13278 is LOW."
+      },
+      {
+        "cve": "CVE-2091-16006",
+        "output": "The CVSS base severity for CVE-2091-16006 is LOW."
+      },
+      {
+        "cve": "CVE-2091-22156",
+        "output": "The CVSS base severity for CVE-2091-22156 is LOW."
+      },
+      {
+        "cve": "CVE-2091-38657",
+        "output": "The CVSS base severity for CVE-2091-38657 is LOW."
+      },
+      {
+        "cve": "CVE-2091-40512",
+        "output": "The CVSS base severity for CVE-2091-40512 is LOW."
+      },
+      {
+        "cve": "CVE-2091-59823",
+        "output": "The CVSS base severity for CVE-2091-59823 is LOW."
+      },
+      {
+        "cve": "CVE-2091-89840",
+        "output": "The CVSS base severity for CVE-2091-89840 is LOW."
+      }
+    ]
+  }
+}

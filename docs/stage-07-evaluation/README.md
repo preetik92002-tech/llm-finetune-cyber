@@ -1,6 +1,6 @@
 # Stage 07: Evaluation
 
-**Status:** In progress. `src/evaluate.py` is written. It has not been run on a model yet.
+**Status:** The main evaluation is done (zero-shot, few-shot and fine-tuned on both severity test files and the ATT&CK test file, plus the baselines). The checks after it (confidence intervals, paired test, error analysis, calibration and others) are Pending.
 
 ## Goal
 
@@ -76,31 +76,49 @@ Planned and not run yet: confidence intervals and a paired test against TF-IDF (
 
 ## Results and metrics
 
-| Metric | Zero-shot | Few-shot | Fine-tuned |
-|---|---|---|---|
-| Severity accuracy | Pending | Pending | Pending |
-| Severity macro-F1 | Pending | Pending | Pending |
-| Severity unparseable | Pending | Pending | Pending |
-| Severity accuracy, NVD labels only (n = Pending) | Pending | Pending | Pending |
-| Severity macro-F1, NVD labels only | Pending | Pending | Pending |
-| Severity accuracy, CNA labels only (n = Pending) | Pending | Pending | Pending |
-| Severity macro-F1, CNA labels only | Pending | Pending | Pending |
-| ATT&CK exact match | Pending | Pending | Pending |
-| ATT&CK parent-technique | Pending | Pending | Pending |
-| ATT&CK unparseable | Pending | Pending | Pending |
-| Fake CVE ids answered with a severity | Pending | Pending | Pending |
+One run per row, seed 42, one training run. No confidence intervals and no significance test yet. Source files: `results/zeroshot_05b.json`, `fewshot_05b.json`, `finetuned_05b.json`, `baseline_majority.json`, `baseline_tfidf.json`. The full tables, including the NVD and CNA accuracy and per-class F1, are in [metrics.md](../metrics.md#stage-07-evaluation).
 
-The chart `docs/images/evaluation_scores.png` is created by `python src/make_figures.py` after evaluation runs exist.
+| Metric | Always MEDIUM | TF-IDF | Zero-shot | Few-shot | Fine-tuned |
+|---|---|---|---|---|---|
+| Severity natural test (n = 1,000): accuracy | 0.510 | 0.535 | 0.127 | 0.418 | 0.448 |
+| Severity natural test: macro-F1 | 0.169 | **0.448** | 0.057 | 0.250 | 0.400 |
+| Severity natural test: macro-F1, NVD labels (n = 379) | 0.170 | 0.493 | 0.079 | 0.295 | 0.427 |
+| Severity natural test: macro-F1, CNA labels (n = 621) | 0.168 | 0.397 | 0.042 | 0.181 | 0.376 |
+| Severity balanced test (n = 600): accuracy | 0.250 | 0.552 | 0.252 | 0.333 | 0.483 |
+| Severity balanced test: macro-F1 | 0.100 | **0.549** | 0.104 | 0.277 | 0.485 |
+| Severity balanced test: macro-F1, NVD labels (n = 218) | 0.098 | 0.638 | 0.140 | 0.329 | 0.520 |
+| Severity balanced test: macro-F1, CNA labels (n = 382) | 0.101 | 0.490 | 0.078 | 0.203 | 0.454 |
+| Severity unparseable outputs, natural / balanced | none | none | 4 / 3 | 4 / 2 | 3 / 1 |
+| ATT&CK exact match (n = 1,642) | not applicable | not applicable | 0.000 | 0.000 | 0.421 |
+| ATT&CK parent technique | not applicable | not applicable | 0.000 | 0.000 | 0.572 |
+| ATT&CK unparseable outputs | not applicable | not applicable | 1,642 | 17 | 0 |
+| ATT&CK predicted ids not in our data | not applicable | not applicable | 0 | 1,617 | 45 |
+| Made-up CVE ids answered with a severity (of 50) | not applicable | not applicable | 50 | 50 | 50 |
+
+**Reading the table.**
+- The fine-tuned model is clearly better than the base model on severity, and it is the only one that names ATT&CK techniques.
+- It is **below the TF-IDF baseline** on severity in this single run (0.400 against 0.448, and 0.485 against 0.549). Whether the gap is larger than noise is not known: the paired test needs answers with CVE ids and has not been run.
+- The zero-shot model answered CRITICAL for 995 of 1,000 natural test examples, so its scores say little. The few-shot model answered MEDIUM 685 times.
+- The fine-tuned model answered LOW 181 times on the natural file, for 26 true LOW examples. A possible reason is the class-balanced training set; not tested.
+- The ATT&CK baselines show how much the prompt format matters: zero-shot cannot produce a technique id at all (all 1,642 outputs unparseable), and few-shot produces ids that are almost all outside the data (1,617 of 1,642).
+- All three models answered with a severity for all 50 made-up CVE ids.
+
+![Model comparison](../images/evaluation_scores.png)
+
+![NVD and CNA labels](../images/evaluation_by_source.png)
 
 ## Errors faced in this stage
 
 - [E09](../errors-and-fixes.md#e09): the evaluation script also needs the Colab packages.
+- [E25](../errors-and-fixes.md#e25): the predictions of the main evaluation have no CVE ids.
+- [E24](../errors-and-fixes.md#e24): TF-IDF is stronger than the fine-tuned 0.5B model on severity (a finding, not a failure).
 
 ## What was learned
 
 - Pick the metric before looking at results, and choose one that fits uneven classes.
 - Count what cannot be parsed. Hiding it would flatter the model.
-- A baseline is the only way to know if fine-tuning helped.
+- A baseline is the only way to know if fine-tuning helped. Here the simple baseline was stronger on severity than the fine-tuned model, which is a useful result.
+- Save the id of every example with its answer from the first run. Paired tests need it.
 
 ## Navigation
 

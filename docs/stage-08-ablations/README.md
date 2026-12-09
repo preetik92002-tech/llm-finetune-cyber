@@ -13,6 +13,7 @@ Every ablation has its own config, output folder and result file, so it can neve
 - **Rank** (8, 16, 32): how large the LoRA adapter is. Alpha is twice the rank in each run.
 - **Data size** (1,000, 2,000, 4,000 severity examples): how much training data helps. The 4,000 point is the same run as rank 16 in the rank group.
 - **Label source** (16% or 50% CNA labels in a 1,600-example training set): the test file is 62.1% CNA labels and the main training set 16.0%. See [stage 04](../stage-04-dataset-building/README.md).
+- The main run (rank 16, 4,000 severity examples, **two epochs**) is not the same as `abl_r16_n4000` (one epoch). Compare ablations with each other, and the main run only with a note about the epochs.
 - All ablations use **one epoch** (the main run uses two) and the same seed, batch size, 2,000 ATT&CK examples and evaluation settings. They must never be mixed with the main run in a table.
 - One seed per run. A difference smaller than the bootstrap interval is "no clear difference" ([protocol](../evaluation-protocol.md#7-confidence-intervals-and-significance)).
 - A table of placeholders is not a result. The runner writes no table or chart until at least one run has a result file ([E10](../errors-and-fixes.md#e10)).

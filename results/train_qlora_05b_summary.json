@@ -1,0 +1,32 @@
+{
+  "run": "qlora_05b",
+  "source": "text log",
+  "source_file": "logs/train_qlora_05b.log, first training run (the logs folder is not committed)",
+  "why_this_file_exists": "results/train_qlora_05b.json was overwritten after the training had finished: the resume cell of the notebook was run, train.py found nothing to train and wrote train_runtime 0.0047 s and train_loss 0 into that file. The values below come from the text log of the first run. The old json was not edited.",
+  "train_runtime_seconds": 1746,
+  "train_runtime_note": "as printed in the log (four significant digits)",
+  "mean_train_loss": 0.5353,
+  "train_samples_per_second": 6.816,
+  "train_steps_per_second": 0.426,
+  "epochs": 2,
+  "optimizer_steps": 744,
+  "optimizer_steps_planned_by_train_py": 750,
+  "step_difference_cause": "unconfirmed",
+  "examples": {
+    "severity": 4000,
+    "attack": 2000,
+    "total": 6000
+  },
+  "examples_longer_than_max_length_512": {
+    "count": 50,
+    "of": 6000
+  },
+  "gpu": "Tesla T4 (compute capability 7.5)",
+  "precision": "fp16",
+  "python": "3.13",
+  "loss_history_check": {
+    "logged_loss_entries_in_text_log": 744,
+    "logged_loss_entries_in_json": 744,
+    "entries_that_agree": 744
+  }
+}

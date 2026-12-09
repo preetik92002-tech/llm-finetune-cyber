@@ -17,16 +17,20 @@ Home: [README](../README.md) | Docs index: [README](README.md) | Plan: [roadmap-
 | Run | Command | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
 | baseline_majority | `python src/baseline_majority.py` | none | 2026-12-08 | laptop CPU | none | See the file. Values are in [resume-facts.md](resume-facts.md). | `results/baseline_majority.json` | Done |
-| baseline_tfidf | `python src/baseline_tfidf.py` | 42 | not recorded | not recorded | not recorded | See the file. Values are in [resume-facts.md](resume-facts.md). | `results/baseline_tfidf.json`, `results/baseline_tfidf_predictions.jsonl` | Done |
+| baseline_tfidf | `python src/baseline_tfidf.py` | 42 | not recorded | laptop CPU | not recorded | See the file. Values are in [resume-facts.md](resume-facts.md). | `results/baseline_tfidf.json`, `results/baseline_tfidf_predictions.jsonl` | Done |
 
 ## Main run and its evaluations
 
-| Run | Config | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
-|---|---|---|---|---|---|---|---|---|
-| qlora_05b (training) | `configs/qlora_05b.yaml` | 42 | Pending | Pending | Pending | Final training loss: Pending | `results/train_qlora_05b.json` | Planned |
-| zeroshot_05b | `src/evaluate.py --mode zero-shot` | 42 | Pending | Pending | none | Pending | `results/zeroshot_05b.json` | Planned |
-| fewshot_05b | `src/evaluate.py --mode few-shot --few-shot-k 4` | 42 | Pending | Pending | none | Pending | `results/fewshot_05b.json` | Planned |
-| finetuned_05b | `src/evaluate.py --mode fine-tuned` | 42 | Pending | Pending | none | Pending | `results/finetuned_05b.json` | Planned |
+Hardware for all rows: Google Colab, Tesla T4, Python 3.13, fp16 (package versions in the [README](../README.md#reproduction)). The date of the Colab session was not recorded.
+
+| Run | Config | Seed | Training time | Key metrics | Result file | Status |
+|---|---|---|---|---|---|---|
+| qlora_05b (training) | `configs/qlora_05b.yaml` | 42 | 1746 s, 744 steps (the plan said 750, cause unconfirmed) | Mean training loss 0.5353. Both values come from the text log, because the result json was overwritten ([E23](errors-and-fixes.md#e23)). | `results/train_qlora_05b_summary.json` (loss history: `results/train_qlora_05b.json`) | Done |
+| zeroshot_05b | `src/evaluate.py --mode zero-shot` | 42 | none | Natural test macro-F1 0.057, balanced 0.104. ATT&CK exact 0.000 (1,642 unparseable). | `results/zeroshot_05b.json` | Done |
+| fewshot_05b | `src/evaluate.py --mode few-shot --few-shot-k 4` | 42 | none | Natural test macro-F1 0.250, balanced 0.277. ATT&CK exact 0.000. | `results/fewshot_05b.json` | Done |
+| finetuned_05b | `src/evaluate.py --mode fine-tuned` | 42 | none | Natural test macro-F1 0.400, balanced 0.485. ATT&CK exact 0.421, parent 0.572. Below TF-IDF on severity (0.448 and 0.549). | `results/finetuned_05b.json` | Done |
+
+Evaluation settings of the three evaluation rows: greedy decoding, 32 new tokens, batch size 8, 4-bit loading, all test examples (no `--max-samples`). The answers of these three runs have no CVE ids.
 
 ## Tier 1: checks of the finished model
 

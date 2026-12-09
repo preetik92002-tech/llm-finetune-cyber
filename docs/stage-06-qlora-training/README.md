@@ -1,41 +1,44 @@
 # Stage 06: QLoRA training
 
-**Status:** In progress. The config and script are written. The main training has not run yet.
+**Status:** Done for the main run (`configs/qlora_05b.yaml`: one run, one seed, on a Colab Tesla T4).
 
 ## Goal
 
-This stage fine-tunes `Qwen/Qwen2.5-1.5B-Instruct` on the severity data mixed with the ATT&CK data, for 2 epochs, and saves checkpoints to a Hugging Face Hub repo.
-The two tasks are balanced with a cap on the ATT&CK examples.
+This stage fine-tunes `Qwen/Qwen2.5-0.5B-Instruct` on the severity data mixed with the ATT&CK data, for 2 epochs, with 4-bit QLoRA, and saves checkpoints to Google Drive.
+A larger config (`configs/qlora_main.yaml`, the 1.5B model) exists but was not used.
 
 ## Concepts
 
-- [QLoRA](../glossary.md#qlora): a 4-bit base model plus small [LoRA](../glossary.md#lora) adapters. Only the adapters are trained and saved.
-- LoRA rank (`r`) is the adapter size. Alpha scales the adapter output. A bigger rank can learn more and needs more memory. Stage 08 tests ranks 8, 16 and 64.
+- [Fine-tuning](../glossary.md#fine-tuning), [LoRA](../glossary.md#lora), [QLoRA](../glossary.md#qlora) and [quantization](../glossary.md#quantization): the base model is stored in 4 bits and only small adapters are trained.
+- LoRA rank (`r`) is the adapter size. Alpha scales the adapter output. This run used rank 16 and alpha 32. [Stage 08](../stage-08-ablations/README.md) plans ranks 8, 16 and 32.
 - An [epoch](../glossary.md#epoch) is one full pass over the training data.
-- Mixing two tasks: the ATT&CK file is much larger than the severity file can be, so `max_attack_samples` caps it. Then neither task drowns the other.
-- Checkpoints every N steps, pushed to the Hub, mean a Colab disconnect does not lose the whole run.
-- [Overfitting](../glossary.md#overfitting): watch the validation results, not only the training loss.
+- **Mixing two tasks.** 4,000 severity examples (up to 1,000 per class) and 2,000 ATT&CK examples, 6,000 in total. The ATT&CK cap keeps one task from drowning the other.
+- **Loss on the answer only.** Each example is a prompt and a completion. The model is graded only on the completion.
+- **Precision follows the GPU.** A T4 (compute capability 7.5) uses fp16 and the adapters are kept in float32 ([E17](../errors-and-fixes.md#e17), [E18](../errors-and-fixes.md#e18)).
+- **Checkpoints and resume.** A checkpoint is saved every 100 steps, so a disconnect does not lose the run. `--resume` continues from the newest one. It must not be used on a run that has finished ([E23](../errors-and-fixes.md#e23)).
+- [Overfitting](../glossary.md#overfitting): the training loss alone does not show it. The run has no validation loss. The checks in the [roadmap](../roadmap-advanced.md) look at the test files instead.
 
 ## Flowchart
 
 ```mermaid
 flowchart LR
-    A["severity_train.jsonl"] --> D["Mix and shuffle"]
-    B["attack_train.jsonl (capped)"] --> D
-    D --> E["4-bit Qwen2.5-1.5B-Instruct + LoRA r=16"]
-    E --> F["Train 2 epochs, loss on answers only"]
-    F --> G["Checkpoint every 100 steps, pushed to the Hub"]
-    F --> H["Final adapter + loss log"]
+    A["severity_train.jsonl (up to 1,000 per class)"] --> D["Mix and shuffle (6,000 examples)"]
+    B["attack_train.jsonl (2,000)"] --> D
+    D --> E["4-bit Qwen2.5-0.5B-Instruct + LoRA r=16"]
+    E --> F["Train 2 epochs, loss on answers only, fp16"]
+    F --> G["Checkpoint every 100 steps on Drive"]
+    F --> H["Adapter + loss log"]
 ```
 
 ## What the code does
 
-- [configs/qlora_main.yaml](../../configs/qlora_main.yaml): model `Qwen/Qwen2.5-1.5B-Instruct`; LoRA r 16, alpha 32, dropout 0.05; learning rate 0.0002; 2 epochs; max length 768; batch 4 with 4 accumulation steps; 30 warmup steps; up to 4000 ATT&CK examples; a checkpoint every 100 steps (the newest 3 kept locally); `push_to_hub: true`. The line `hub_model_id` holds a placeholder that must be changed to the real Hub repo name.
-- [src/train.py](../../src/train.py): the same script as the smoke test. `build_dataset()` loads the severity file, adds the ATT&CK file if `attack_file` is set, caps each, mixes and shuffles with a fixed seed. Everything comes from the YAML. It stops early if `push_to_hub` is on but `HF_TOKEN` or `hub_model_id` is missing.
+- [configs/qlora_05b.yaml](../../configs/qlora_05b.yaml): model `Qwen/Qwen2.5-0.5B-Instruct`; LoRA r 16, alpha 32, dropout 0.05; learning rate 0.0002; 2 epochs; max length 512; batch 4 with 4 accumulation steps (16 examples per step); 30 warmup steps; up to 1,000 severity examples per class and 2,000 ATT&CK examples; a checkpoint every 100 steps (the newest 3 kept); no Hub upload.
+- [src/train.py](../../src/train.py): everything comes from the YAML. `build_dataset()` selects and mixes the examples. It prints how many examples are longer than the max length, the mix of tasks and the plan. After 10 steps it prints a time estimate. It saves a log with the loss of every step.
+- **Options:** `--max_steps N` (a test run in its own folder, results in `results/smoke/`), `--output_dir PATH` (for example a Drive folder), `--resume`. If the run in the output folder is already complete, `--resume` prints that and changes nothing.
 
 ## How to run
 
-On Colab, after the smoke test works. For a **free T4 with limited time** use [configs/qlora_05b.yaml](../../configs/qlora_05b.yaml) (0.5B model, about 4,000 severity and 2,000 ATT&CK examples, 2 epochs, max length 512):
+On Colab, in `notebooks/colab_main_run.ipynb` (cells 6 to 8), or:
 
 ```
 python src/train.py --config configs/qlora_05b.yaml --max_steps 10
@@ -43,41 +46,40 @@ python src/train.py --config configs/qlora_05b.yaml --output_dir /content/drive/
 python src/train.py --config configs/qlora_05b.yaml --output_dir /content/drive/MyDrive/cyber-slm/qlora_05b --resume
 ```
 
-The notebook `notebooks/colab_main_run.ipynb` runs these steps for you (see the [run sheet](../run-sheet.md)).
-
-1. The first command is a 10-step test. It writes to its own `_test10` folder and prints the estimated time of the full run after step 10.
-2. The second is the real run. Checkpoints are saved every 100 steps to the Drive folder (the newest 3 are kept).
-3. The third continues from the newest checkpoint after a disconnect. Use the same config and data.
-
-`train.py` also prints how many examples are longer than the max length. The larger run uses `configs/qlora_main.yaml`:
-
-```
-python src/train.py --config configs/qlora_main.yaml
-```
-
-`HF_TOKEN` must be set (Colab Secrets). Copy `results/train_qlora_main.json` back into the repo afterwards, then run `python src/make_figures.py`.
+1. The first command is a 10-step test. It writes to its own `_test10` folder and prints the estimated time of the full run.
+2. The second is the real run.
+3. The third continues from the newest checkpoint after a disconnect. **Do not run it after a finished run.** If you do, the script now says the run is complete and changes nothing.
 
 ## Results and metrics
 
 | Item | Value |
 |---|---|
-| Final training loss | Pending |
-| Training time | Pending |
-| GPU | Pending |
-| Examples used (severity / ATT&CK) | Pending |
-| Checkpoints on the Hub | Pending |
+| GPU and precision | Tesla T4, fp16 |
+| Examples | 4,000 severity + 2,000 ATT&CK = 6,000 (50 longer than 512 tokens, cut at the end) |
+| Optimizer steps | 744 (the plan said 750; the cause is unconfirmed. The log shows epoch 1.0 at step 372.) |
+| Training time | 1746 s (the 10-step test estimated about 31 min) |
+| Mean training loss | 0.5353 |
+| Logged loss, first and last step | 2.613 and 0.4157 (moving average: first 50 steps 1.477, last 50 steps 0.307) |
+| Steps with a `nan` gradient norm | 3 (steps 1, 3 and 16) |
+
+Source: `results/train_qlora_05b_summary.json` (values from the text log) and `results/train_qlora_05b.json` (the loss of every step). The run time and mean loss in the second file were overwritten after the run ([E23](../errors-and-fixes.md#e23)), which is why the summary file exists. More detail: [metrics.md](../metrics.md#stage-06-qlora-training-main-run).
+
+![Training loss](../images/training_loss.png)
 
 ## Errors faced in this stage
 
 - [E09](../errors-and-fixes.md#e09): the training stack is for Colab, not the laptop.
-- [E17](../errors-and-fixes.md#e17): the T4 has no bf16 support. Precision now follows the GPU (fp16 below compute capability 8, bf16 from 8).
-- [E18](../errors-and-fixes.md#e18): trainable parameters in bfloat16 broke fp16 gradient clipping. They are now cast to float32 before training.
+- [E17](../errors-and-fixes.md#e17): the T4 has no bf16 support. Precision now follows the GPU.
+- [E18](../errors-and-fixes.md#e18): trainable parameters in bfloat16 broke fp16 gradient clipping. They are cast to float32 before training.
+- [E22](../errors-and-fixes.md#e22): setup of the Colab session and the warnings of the new package versions.
+- [E23](../errors-and-fixes.md#e23): a resume of the finished run overwrote the result file.
 
 ## What was learned
 
-- QLoRA makes a 1.5B model trainable on a small GPU because only the adapters are trained.
-- Settings in a YAML file make a run repeatable and easy to compare in ablations.
-- The balance between tasks is a setting, not an accident.
+- QLoRA makes a 0.5B model trainable on a free T4 in under half an hour for 6,000 examples.
+- The 10-step test gave an estimate (about 31 min) close to the real time (1746 s), so the test is worth its 25 seconds.
+- A resume option needs a guard: running it on a finished run must not change anything.
+- A training loss that goes down (2.6 at the start, about 0.3 at the end) says nothing about how good the answers are. The evaluation does that ([stage 07](../stage-07-evaluation/README.md)).
 
 ## Navigation
 

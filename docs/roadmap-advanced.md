@@ -30,12 +30,13 @@ Shared settings: seed 42, greedy decoding, `max_new_tokens` 32, batch size 8, 4-
 
 | | |
 |---|---|
-| Hypothesis | The fine-tuned model scores higher macro-F1 than the TF-IDF baseline on the natural test file by more than the noise of a 1,000-example test set. |
+| Hypothesis | None in advance. In the main run the fine-tuned model scored below TF-IDF (macro-F1 0.400 against 0.448 on the natural file, 0.485 against 0.549 on the balanced file). This check measures whether that gap is larger than the noise of the test files. |
+| Needs | Answers with CVE ids for the fine-tuned model. The main evaluation has none, so cell 1.2 of the experiments notebook must run first. The TF-IDF predictions already have ids. |
 | Command | `python src/significance.py --a results/finetuned_05b_probs_predictions.jsonl --b results/baseline_tfidf_predictions.jsonl --name finetuned_vs_tfidf` (CPU) |
 | Metric | Accuracy and macro-F1 of both with bootstrap 95% intervals (1,000 resamples, seed 42), the difference with its interval, McNemar exact p value. For all, NVD-only and CNA-only samples, on both severity test files. |
 | Cost | CPU only, unknown until measured. |
 | Acceptance | Both predictions files have CVE ids and cover the same examples. The numbers of the point estimates equal `results/finetuned_05b.json` and `results/baseline_tfidf.json`. |
-| Claim after a real run | "On the 2025 severity test set the fine-tuned model has macro-F1 X (95% interval a to b) against Y for a TF-IDF baseline" and, only if the interval of the difference excludes 0, "the difference is clear". |
+| Claim after a real run | "On the 2025 severity test set the fine-tuned model has macro-F1 X (95% interval a to b) against Y for a TF-IDF baseline." Say "TF-IDF is better" only if the interval of the difference excludes 0. Otherwise say "no clear difference". |
 
 ### T1.2 Per-class F1, confusion matrices and an error analysis
 

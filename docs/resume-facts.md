@@ -7,7 +7,7 @@ Every number that may be quoted, with the file it comes from. This file is gener
 - **Planned**: the file does not exist yet. The value is Pending and must not be quoted.
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 
-23 of 62 facts are Done.
+62 of 81 facts are Done.
 
 | Group | Fact | Value | Source file | Status |
 |---|---|---|---|---|
@@ -34,26 +34,45 @@ Every number that may be quoted, with the file it comes from. This file is gener
 | Baselines | TF-IDF + logistic regression, macro-F1, balanced test, CNA labels | 0.490 | `results/baseline_tfidf.json` | Done |
 | Baselines | TF-IDF + logistic regression, accuracy, balanced test | 0.552 | `results/baseline_tfidf.json` | Done |
 | Baselines | Always-MEDIUM baseline, macro-F1, balanced test | 0.100 | `results/baseline_majority.json` | Done |
-| Training | Main run: final training loss | Pending | `results/train_qlora_05b.json (file not found)` | Planned |
-| Training | Main run: training time in seconds | Pending | `results/train_qlora_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: severity macro-F1, natural test, all labels | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: severity macro-F1, natural test, NVD labels | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: severity macro-F1, natural test, CNA labels | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: severity macro-F1, balanced test, all labels | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: ATT&CK exact-match accuracy | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | zero-shot base: share of made-up CVE ids answered with a severity | Pending | `results/zeroshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: severity macro-F1, natural test, all labels | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: severity macro-F1, natural test, NVD labels | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: severity macro-F1, natural test, CNA labels | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: severity macro-F1, balanced test, all labels | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: ATT&CK exact-match accuracy | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | few-shot base: share of made-up CVE ids answered with a severity | Pending | `results/fewshot_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: severity macro-F1, natural test, all labels | Pending | `results/finetuned_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: severity macro-F1, natural test, NVD labels | Pending | `results/finetuned_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: severity macro-F1, natural test, CNA labels | Pending | `results/finetuned_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: severity macro-F1, balanced test, all labels | Pending | `results/finetuned_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: ATT&CK exact-match accuracy | Pending | `results/finetuned_05b.json (file not found)` | Planned |
-| Model evaluation | fine-tuned: share of made-up CVE ids answered with a severity | Pending | `results/finetuned_05b.json (file not found)` | Planned |
+| Training | Main run: mean training loss (value from the text log) | 0.5353 | `results/train_qlora_05b_summary.json` | Done |
+| Training | Main run: training time in seconds (value from the text log) | 1,746 | `results/train_qlora_05b_summary.json` | Done |
+| Training | Main run: optimizer steps (the plan said 750; cause of the difference unconfirmed) | 744 | `results/train_qlora_05b_summary.json` | Done |
+| Training | Main run: examples (severity + ATT&CK) | 4,000 + 2,000 | `results/train_qlora_05b_summary.json` | Done |
+| Training | Main run: examples longer than 512 tokens | 50 of 6,000 | `results/train_qlora_05b_summary.json` | Done |
+| Model evaluation | zero-shot base: severity macro-F1, natural test, all labels | 0.057 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: severity macro-F1, natural test, NVD labels | 0.079 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: severity macro-F1, natural test, CNA labels | 0.042 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: severity macro-F1, balanced test, all labels | 0.104 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: severity accuracy, natural test, all labels | 0.127 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: ATT&CK exact-match accuracy | 0.000 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: ATT&CK parent-technique accuracy | 0.000 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: ATT&CK unparseable outputs (of 1,642) | 1,642 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: ATT&CK predicted ids not in our data | 0 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | zero-shot base: made-up CVE ids answered with a severity | 50 of 50 | `results/zeroshot_05b.json` | Done |
+| Model evaluation | few-shot base: severity macro-F1, natural test, all labels | 0.250 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: severity macro-F1, natural test, NVD labels | 0.295 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: severity macro-F1, natural test, CNA labels | 0.181 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: severity macro-F1, balanced test, all labels | 0.277 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: severity accuracy, natural test, all labels | 0.418 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: ATT&CK exact-match accuracy | 0.000 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: ATT&CK parent-technique accuracy | 0.000 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: ATT&CK unparseable outputs (of 1,642) | 17 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: ATT&CK predicted ids not in our data | 1,617 | `results/fewshot_05b.json` | Done |
+| Model evaluation | few-shot base: made-up CVE ids answered with a severity | 50 of 50 | `results/fewshot_05b.json` | Done |
+| Model evaluation | fine-tuned: severity macro-F1, natural test, all labels | 0.400 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: severity macro-F1, natural test, NVD labels | 0.427 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: severity macro-F1, natural test, CNA labels | 0.376 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: severity macro-F1, balanced test, all labels | 0.485 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: severity accuracy, natural test, all labels | 0.448 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: ATT&CK exact-match accuracy | 0.421 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: ATT&CK parent-technique accuracy | 0.572 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: ATT&CK unparseable outputs (of 1,642) | 0 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: ATT&CK predicted ids not in our data | 45 | `results/finetuned_05b.json` | Done |
+| Model evaluation | fine-tuned: made-up CVE ids answered with a severity | 50 of 50 | `results/finetuned_05b.json` | Done |
+| Model evaluation | Fine-tuned: macro-F1 on NVD labels minus CNA labels, natural test (computed) | 0.051 | `results/finetuned_05b.json` | Done |
+| Baselines | TF-IDF: macro-F1 on NVD labels minus CNA labels, natural test (computed) | 0.096 | `results/baseline_tfidf.json` | Done |
+| Model evaluation | Fine-tuned: macro-F1 on NVD labels minus CNA labels, balanced test (computed) | 0.066 | `results/finetuned_05b.json` | Done |
+| Baselines | TF-IDF: macro-F1 on NVD labels minus CNA labels, balanced test (computed) | 0.148 | `results/baseline_tfidf.json` | Done |
 | Tier 1 | Fine-tuned minus TF-IDF, macro-F1 difference, natural test (paired bootstrap) | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
 | Tier 1 |   95% interval of that difference, lower end | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |
 | Tier 1 |   95% interval of that difference, upper end | Pending | `results/significance_finetuned_vs_tfidf.json (file not found)` | Planned |

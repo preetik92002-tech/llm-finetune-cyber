@@ -107,3 +107,9 @@ Not allowed: changing a setting after seeing test results, picking the best of s
 | All facts with their source | `docs/resume-facts.md` (written by `src/collect_results.py`) |
 
 Smoke tests and `--max_steps` tests write to `results/smoke/` and are never results.
+
+### CVE ids in the predictions files
+
+Every severity line of a predictions file must hold the CVE id of its example (`"id"`), next to the gold label, the parsed answer and the raw output. `src/evaluate.py` saves it since the commit "save CVE ids, baseline predictions and optional label probabilities". The ids are what lets `src/significance.py` pair two runs on the same example, and `src/make_error_sample.py` look up the description.
+
+The predictions of the main evaluation (`results/zeroshot_05b_predictions.jsonl`, `fewshot_05b_predictions.jsonl`, `finetuned_05b_predictions.jsonl`) were made before the id was saved. They have **no ids** (1,600 severity lines per run, none with an id), so they cannot be used for paired tests. Their scores in the results JSON are valid. A new run is needed for the paired checks (cell 1.2 of `notebooks/colab_experiments.ipynb`). It must reproduce the main scores. The ATT&CK test file has no CVE ids, so ATT&CK answers have no id and are compared by position if needed.

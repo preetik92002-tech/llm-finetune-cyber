@@ -331,3 +331,33 @@ Commit: `f004ff8` (14:45).
 **Correction to an earlier entry.** In session 12 I wrote that I did not know which component made the adapters bfloat16. The smoke-test log shows it: 8,798,208 trainable parameters, the LoRA adapters, were bfloat16 after the PEFT model was created, while the base model was float16. The log does not show which component chose bfloat16. After the float32 cast the same 8,798,208 parameters were float32 and the 20 steps ran. I updated E18.
 
 **What I learned.** Writing the hypothesis, the acceptance check and the allowed claim before an experiment keeps me from fitting the story to the numbers afterwards. A facts table that is generated from files cannot drift from the files.
+
+---
+
+## Session 18: The main run on Colab, and what it showed
+
+**Goal.** Train the 0.5B model on the Colab T4, evaluate it with the same settings as the base model and the baselines, and write down what happened without improving the story.
+
+**What happened.**
+- The Colab setup worked ([E22](errors-and-fixes.md#e22)): Python 3.13, newer packages than the laptop, a Tesla T4. The 10-step test estimated about 31 min for the full run. The full run took 1746 s (744 steps, mean training loss 0.5353). The loss fell from 2.613 at the first logged step to 0.4157 at the last.
+- Then I ran the resume cell on the finished run. It did nothing useful, but it rewrote `results/train_qlora_05b.json` with a run time of 0.0047 s and a loss of 0 ([E23](errors-and-fixes.md#e23)).
+- I ran the three evaluations (zero-shot, few-shot, fine-tuned) and the two baselines, downloaded `results_download.zip` and unzipped it into the project. The two baseline files in the zip are the same as the ones from the laptop (the same content, only the line endings differ).
+
+**How I found the overwritten file.** The text log has two training blocks. The first ends with `train_runtime 1746` and `train_loss 0.5353`. The second starts with `Resuming from .../checkpoint-744` and ends with `train_runtime 0.0047`. The json held the second block's values. Its `log_history` was intact: I compared the 744 loss entries with the text log and all 744 agree.
+
+**What I did about it.** I did not edit the old json. I wrote the real values (from the text log) to a new file, `results/train_qlora_05b_summary.json`, with `"source": "text log"`. `collect_results.py` and the docs read that file. I changed `train.py` so that `--resume` on a finished run prints that the run is complete and changes nothing. I tested it with stand-in libraries on the laptop. It has not run on Colab. The run sheet now says not to run the resume cell after a finished run.
+
+**What the results say.**
+- On severity the fine-tuned model is clearly better than the zero-shot and the few-shot base model, but **below the TF-IDF baseline on both test files**: macro-F1 0.400 against 0.448 on the natural file and 0.485 against 0.549 on the balanced file ([E24](errors-and-fixes.md#e24)). It is one run with one seed and I have not run a significance test, so I do not know if the gap is larger than noise. I will not write that the fine-tuned model beats TF-IDF.
+- On ATT&CK the fine-tuned model has exact match 0.421 and parent match 0.572. The base model has 0.000 for both. 45 of the 1,642 ids it predicted are not in the project's data.
+- All three models gave a severity for 50 of 50 made-up CVE ids.
+- The gap between NVD-labelled and CNA-labelled examples is smaller for the fine-tuned model than for TF-IDF (0.051 against 0.096 in macro-F1 on the natural file). One run, one seed.
+- On the natural test file the fine-tuned model answered LOW 181 times for 26 true LOW examples (17 right). On the balanced file it answered LOW 150 times for 150 true LOW examples. A possible reason for the many LOW answers is the class-balanced training set (25% LOW); I did not test it.
+
+**What I do not know.** The run had 744 steps while my plan said 750. The log shows epoch 1.0 at step 372, so an epoch had 372 steps instead of 375. I do not know why, and I wrote "cause unconfirmed". I also did not look into the three steps (1, 3 and 16) where the gradient norm is `nan`.
+
+**A second problem.** The predictions files of the main evaluation have no CVE ids ([E25](errors-and-fixes.md#e25)), because the code that made them did not save them yet. The paired test, the error sample and calibration need them. The evaluation has to be run again for the fine-tuned model (cell 1.2 of the experiments notebook), and optionally for the base models. The run sheet explains the trade-off.
+
+**What I changed in the repository.** `requirements-train.txt` is pinned to the Colab versions I recorded. `make_figures.py` now draws a training loss chart and two evaluation charts. `collect_results.py` reads the summary file, and now has 62 of 81 facts Done (see `docs/resume-facts.md`). The README, the metrics ledger, the experiment log, the stage 06 and 07 pages and the model card hold the real numbers.
+
+**What I learned.** A simple baseline can beat a fine-tuned model, so the baseline has to be in the project from the start. A resume option needs a guard. And I should save the id of every example with its answer in the first run.
