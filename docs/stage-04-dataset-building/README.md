@@ -160,6 +160,21 @@ The model is trained mostly on NVD-style labels and tested mostly on CNA-style l
 
 **Other numbers from the stats file.** The 2 NONE records (both CNA scores) were dropped ([E14](../errors-and-fixes.md#e14)). The near-duplicate step removed 8,574 records after exact dedup removed 7,546 ([E15](../errors-and-fixes.md#e15)).
 
+## Why this works
+
+**The idea.** A test score means something only if the test examples are new to the model. [Data leakage](../glossary.md#data-leakage) is any way for test information to reach training. This stage blocks three kinds of leakage, and it also decides the class balance that the model learns.
+
+**A worked example from this repo.**
+- **Copies.** Many CVE descriptions are written from templates. Exact dedup removed 7,546 records and near-dedup (MinHash LSH, [Jaccard](../glossary.md#jaccard-similarity) 0.85 on word 3-shingles) removed 8,574 more, leaving 122,752. The oldest copy is kept, so the copy that stays is in the earliest split. The leak check afterwards removed 0 from validation and test.
+- **Time.** Train is 2022-01-01 to 2024-09-30, test is 2025. The model never sees a CVE published after its training data.
+- **Authors.** ATT&CK examples are split by group or software (594, 211 and 211 sources). Validation and test each have 9 techniques that are not in train, so part of the ATT&CK test asks the model about techniques it has never seen.
+- **Balance.** The train file is capped at 2,000 per class (LOW has only 1,343, which is 18.3% of the file, computed). The main run then takes up to 1,000 per class, so LOW is 1,000 of its 4,000 severity examples (25%). In the natural test file LOW is 26 of 1,000 (2.6%). The [evaluation](../stage-07-evaluation/README.md#what-the-results-mean) shows what that may do.
+
+**Common mistakes.**
+- A random split of templated text: copies end up on both sides and the test score is too high.
+- Tuning anything on the test file. Here validation files exist for that and the test files are used once.
+- Balancing the test file and reporting only that score. Here the natural and the balanced test file are both reported.
+
 ## Errors faced in this stage
 
 - [E07](../errors-and-fixes.md#e07): `datasketch` was not installed.

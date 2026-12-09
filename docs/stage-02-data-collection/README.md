@@ -85,6 +85,17 @@ Source: [metrics.md](../metrics.md) and `data/processed/stats_clean.json`. Each 
 
 Run time: not recorded.
 
+## Why this works
+
+**The idea.** Raw data is downloaded once and kept complete and unchanged. Every later step (cleaning, splitting, sampling) is a script that reads it, so any step can be redone without downloading again.
+
+**A worked example from this repo.** The first collector saved only a short summary of each CVE. The cleaner later needed the CVSS source, the CWE ids and the rejected status, which were gone, so everything had to be downloaded again ([E02](../errors-and-fixes.md#e02)). The second collector saves the full NVD record and checks each yearly file after writing it: 26,431, 30,949, 40,704 and 49,972 records for 2022 to 2025.
+
+**Common mistakes.**
+- Saving only the fields you think you need today.
+- Giving a half-written file its final name. A stopped run then looks finished ([E05](../errors-and-fixes.md#e05)).
+- Ignoring the rate limit of an API instead of waiting and retrying ([E04](../errors-and-fixes.md#e04)).
+
 ## Errors faced in this stage
 
 - [E01](../errors-and-fixes.md#e01): wrong folder.

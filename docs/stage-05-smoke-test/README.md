@@ -60,6 +60,26 @@ Values from the log. They describe a 50-example test of the code and must never 
 
 The loss chart `docs/images/training_loss.png` is created by `python src/make_figures.py` after a training run.
 
+## Why this works
+
+### Tokenization and chat templates
+
+**The idea.** A language model reads tokens, not words. The tokenizer cuts text into tokens. An instruct model like `Qwen2.5-0.5B-Instruct` was trained on conversations in one fixed format, its chat template. The template wraps every message in role markers (for Qwen, `<|im_start|>system ... <|im_end|>`, then the user turn, then the assistant turn). `apply_chat_template(..., add_generation_prompt=True)` ends the text with the start of an assistant turn, so the model continues as the assistant. Training and evaluation use the same template, so the model sees the same format at both times.
+
+**A worked example from this repo.** The length check of the main run counts tokens after the chat template is applied: the median example is 93 tokens and the longest is 2,677. With `max_length: 512`, 50 of 6,000 examples are longer and are cut at the end.
+
+### Label masking (loss only on the answer)
+
+**The idea.** Each example is a prompt (system and user messages) and a completion (the assistant answer). With `completion_only_loss=True` the loss is computed only on the completion tokens. The prompt tokens are masked out. The model is trained to produce the label, not to repeat the CVE description.
+
+**A worked example from this repo.** A training line has a system message, a user message that starts with `CVE description:` and an assistant answer such as `MEDIUM`. The median example is 93 tokens, and the answer is one short label at the end. Without masking, most of the loss would come from predicting the description. With masking, all of it comes from the label.
+
+**Common mistakes.**
+- Using a different prompt format at test time than in training.
+- Training on the full text, so the model spends its capacity on copying descriptions.
+- Forgetting that cutting a long example at the end removes the answer, which is the only part the loss uses.
+- Reading a smoke test as a result. Its 50 examples and 20 steps test the code, nothing else.
+
 ## Errors faced in this stage
 
 - [E09](../errors-and-fixes.md#e09): the training packages are not installed on the laptop, which has no GPU.

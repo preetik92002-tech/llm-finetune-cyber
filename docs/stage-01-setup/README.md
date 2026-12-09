@@ -70,6 +70,17 @@ On Colab, the notebook `notebooks/run_on_colab.ipynb` installs `requirements-tra
 
 Nothing is measured in this stage. See [metrics.md](../metrics.md) for the stages that are.
 
+## Why this works
+
+**The idea.** A result is only worth something if it can be made again: the same data, the same code, the same package versions and the same seed. Setup is where that is decided.
+
+**A worked example from this repo.** The laptop and Colab did not have the same packages. The laptop's `transformers` was 4.57.6 (printed in a warning on the laptop), while the Colab run used 5.24.1. Training code that works with one version can warn or break with another: the Colab logs show `gradient_checkpointing is deprecated and will be removed in v6` ([E22](../errors-and-fixes.md#e22)). That is why `requirements-train.txt` is now pinned to the versions of the run that worked, and why every config sets `seed: 42`.
+
+**Common mistakes.**
+- Leaving versions unpinned, then not being able to repeat a run months later.
+- Running commands from the wrong folder, so relative paths point nowhere ([E01](../errors-and-fixes.md#e01)).
+- Writing a token into a notebook cell. Tokens belong in `.env` on the laptop and in Colab Secrets in the cloud ([E13](../errors-and-fixes.md#e13)).
+
 ## Errors faced in this stage
 
 - [E01](../errors-and-fixes.md#e01): commands run from the wrong folder.

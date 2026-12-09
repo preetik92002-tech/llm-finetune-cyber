@@ -98,6 +98,20 @@ Source: `data/processed/stats_clean.json`, see [metrics.md](../metrics.md). The 
 | NVD | 90,275 |
 | CNA | 48,599 |
 
+## Why this works
+
+**The idea.** A fine-tuned model learns the labels it is given, mistakes and habits included. Cleaning decides which examples and which labels the model sees, so it decides what the model can learn.
+
+**A worked example from this repo.**
+- **Class imbalance.** Of the 138,872 clean CVEs, 2,828 are LOW (2.0%). A model that never says LOW loses almost nothing on accuracy. This is why [macro-F1](../glossary.md#macro-f1) is reported and why a balanced test file exists ([stage 04](../stage-04-dataset-building/README.md)).
+- **Label source.** 90,275 labels come from the NVD and 48,597 from a CNA (35.0%, computed). The two kinds of scorer can follow different habits. Later this becomes the [label-source shift](../glossary.md#label-source-shift): 16.0% CNA in the final train file, 62.1% in the natural test file.
+- **A rare class that is not a class.** 2 records had severity NONE. Two examples can be neither learned nor tested, so they were dropped ([E14](../errors-and-fixes.md#e14)).
+
+**Common mistakes.**
+- Looking only at the number of records after each filter, not at the class counts.
+- Treating labels as ground truth. A CVSS severity is partly a judgement.
+- Running the cleaner before the download has finished ([E08](../errors-and-fixes.md#e08)).
+
 ## Errors faced in this stage
 
 - [E02](../errors-and-fixes.md#e02): the first raw files lacked the fields the cleaner needs.
