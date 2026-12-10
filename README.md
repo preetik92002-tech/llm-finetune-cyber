@@ -173,6 +173,23 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 
 **Ablations (Tier 2, each 1 epoch).** Only the reference run `abl_r16_n4000` is done: severity macro-F1 0.383 (natural) and 0.466 (balanced), ATT&CK exact 0.176, 372 steps in 857 s. It uses 1 epoch while the main run uses 2, so it is not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)).
 
+| Run (1 epoch) | Group | Planned steps | Natural macro-F1 / balanced macro-F1 / ATT&CK exact |
+|---|---|---|---|
+| `abl_r8_n4000` | rank | 375 | Pending |
+| `abl_r16_n4000` | rank | 375 | 0.383 / 0.466 / 0.176 |
+| `abl_r32_n4000` | rank | 375 | Pending |
+| `abl_r16_n2000` | size | 250 | Pending |
+| `abl_r16_n1000` | size | 187 | Pending |
+| `abl_cna16` | label source | 225 | Pending |
+| `abl_cna50` | label source | 225 | Pending |
+
+**How to read these results.** Each group changes one thing and keeps the rest fixed.
+- **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
+- **Size** (`abl_r16_n1000`, `abl_r16_n2000`, `abl_r16_n4000`): the number of severity training examples. Does more data help? Fewer examples also means fewer steps.
+- **Label source** (`abl_cna16`, `abl_cna50`): the share of CNA labels in training (16% or 50%), with the same 1,600 examples per set and the same class balance. Does more CNA training data change the NVD and CNA scores?
+
+Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000 examples, balanced test 600, ATT&CK test 1,642). There is one seed per run, so a small difference between two runs may be noise. No paired test between ablation runs has been run. Compare runs inside a group, and never with the main run (2 epochs) without saying so.
+
 | Experiment | Status |
 |---|---|
 | Paired test against TF-IDF | Done |

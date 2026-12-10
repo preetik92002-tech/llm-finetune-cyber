@@ -47,15 +47,22 @@ Evaluation settings of the three evaluation rows: greedy decoding, 32 new tokens
 
 ## Tier 2: ablations (1 epoch each, own config and result file)
 
+**How to read these results.** Each group changes one thing and keeps the rest fixed.
+- **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
+- **Size** (`abl_r16_n1000`, `abl_r16_n2000`, `abl_r16_n4000`): the number of severity training examples. Does more data help? Fewer examples also means fewer steps.
+- **Label source** (`abl_cna16`, `abl_cna50`): the share of CNA labels in training (16% or 50%), with the same 1,600 examples per set and the same class balance. Does more CNA training data change the NVD and CNA scores?
+
+Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000 examples, balanced test 600, ATT&CK test 1,642). There is one seed per run, so a small difference between two runs may be noise. No paired test between ablation runs has been run. Compare runs inside a group, and never with the main run (2 epochs) without saying so.
+
 | Run | Config | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
-| abl_r8_n4000 | `configs/ablations/abl_r8_n4000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r8_n4000.json` | Planned |
+| abl_r8_n4000 | `configs/ablations/abl_r8_n4000.yaml` | 42 | Pending | Pending | Pending (375 steps planned) | Pending | `results/abl_r8_n4000.json` | Planned |
 | abl_r16_n4000 | `configs/ablations/abl_r16_n4000.yaml` | 42 | not recorded | Colab, Tesla T4 | 857 s (856.9), 372 steps, 1 epoch | Severity macro-F1 0.383 natural, 0.466 balanced; ATT&CK exact 0.176; mean training loss 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` | Done |
-| abl_r32_n4000 | `configs/ablations/abl_r32_n4000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r32_n4000.json` | Planned |
-| abl_r16_n2000 | `configs/ablations/abl_r16_n2000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r16_n2000.json` | Planned |
-| abl_r16_n1000 | `configs/ablations/abl_r16_n1000.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_r16_n1000.json` | Planned |
-| abl_cna16 | `configs/ablations/abl_cna16.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_cna16.json` | Planned |
-| abl_cna50 | `configs/ablations/abl_cna50.yaml` | 42 | Pending | Pending | Pending | Pending | `results/abl_cna50.json` | Planned |
+| abl_r32_n4000 | `configs/ablations/abl_r32_n4000.yaml` | 42 | Pending | Pending | Pending (375 steps planned) | Pending | `results/abl_r32_n4000.json` | Planned |
+| abl_r16_n2000 | `configs/ablations/abl_r16_n2000.yaml` | 42 | Pending | Pending | Pending (250 steps planned) | Pending | `results/abl_r16_n2000.json` | Planned |
+| abl_r16_n1000 | `configs/ablations/abl_r16_n1000.yaml` | 42 | Pending | Pending | Pending (187 steps planned) | Pending | `results/abl_r16_n1000.json` | Planned |
+| abl_cna16 | `configs/ablations/abl_cna16.yaml` | 42 | Pending | Pending | Pending (225 steps planned) | Pending | `results/abl_cna16.json` | Planned |
+| abl_cna50 | `configs/ablations/abl_cna50.yaml` | 42 | Pending | Pending | Pending (225 steps planned) | Pending | `results/abl_cna50.json` | Planned |
 
 ## Tier 3
 

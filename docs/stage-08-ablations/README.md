@@ -64,17 +64,24 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 ## Results and metrics
 
-| Run | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
-|---|---|---|
-| abl_r8_n4000 | Pending | Pending |
-| abl_r16_n4000 | 0.383 / 0.394 / 0.356 | 0.176 (parent 0.370) |
-| abl_r32_n4000 | Pending | Pending |
-| abl_r16_n2000 | Pending | Pending |
-| abl_r16_n1000 | Pending | Pending |
-| abl_cna16 | Pending | Pending |
-| abl_cna50 | Pending | Pending |
+| Run | Planned steps | Optimizer steps (measured) | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
+|---|---|---|---|---|
+| abl_r8_n4000 | 375 | Pending | Pending | Pending |
+| abl_r16_n4000 | 375 | 372 | 0.383 / 0.394 / 0.356 | 0.176 (parent 0.370) |
+| abl_r32_n4000 | 375 | Pending | Pending | Pending |
+| abl_r16_n2000 | 250 | Pending | Pending | Pending |
+| abl_r16_n1000 | 187 | Pending | Pending | Pending |
+| abl_cna16 | 225 | Pending | Pending | Pending |
+| abl_cna50 | 225 | Pending | Pending | Pending |
 
-Every row is **1 epoch**. Source of the done row: `results/abl_r16_n4000.json` and `results/ablations/train_abl_r16_n4000.json`.
+**How to read these results.** Each group changes one thing and keeps the rest fixed.
+- **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
+- **Size** (`abl_r16_n1000`, `abl_r16_n2000`, `abl_r16_n4000`): the number of severity training examples. Does more data help? Fewer examples also means fewer steps.
+- **Label source** (`abl_cna16`, `abl_cna50`): the share of CNA labels in training (16% or 50%), with the same 1,600 examples per set and the same class balance. Does more CNA training data change the NVD and CNA scores?
+
+Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000 examples, balanced test 600, ATT&CK test 1,642). There is one seed per run, so a small difference between two runs may be noise. No paired test between ablation runs has been run. Compare runs inside a group, and never with the main run (2 epochs) without saying so.
+
+Every row is **1 epoch**. Planned steps are calculated from the config, not measured. Source of the done row: `results/abl_r16_n4000.json` and `results/ablations/train_abl_r16_n4000.json`.
 
 **The reference run `abl_r16_n4000` (1 epoch).** 372 optimizer steps in 856.9 s (14 min 16.9 s), mean training loss 0.7638. Severity macro-F1: natural 0.383 (NVD 0.394, CNA 0.356), balanced 0.466 (NVD 0.503, CNA 0.417). Unparseable: 4 natural, 1 balanced. ATT&CK: exact 0.176, parent 0.370, 88 predicted ids not in the data. The made-up CVE id check was not run for ablations.
 
