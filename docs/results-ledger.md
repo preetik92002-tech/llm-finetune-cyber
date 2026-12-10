@@ -5,7 +5,9 @@ Every reported number of the project, with the file it comes from. This file is 
 
 - **Done**: the source file exists and holds the value.
 - **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.
+- **Draft**: the value exists but is a draft that the author must still review.
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
+- Tier 2 rows: every ablation has 1 epoch and one seed (42), so a small difference between two runs may be noise. What each ablation tests: see [stage 08](stage-08-ablations/README.md#results-and-metrics).
 
 92 of 117 facts are Done.
 

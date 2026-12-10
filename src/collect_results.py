@@ -235,7 +235,10 @@ def to_markdown(rows):
         "`python src/collect_results.py --write docs/results-ledger.md`. Do not edit it by hand.", "",
         "- **Done**: the source file exists and holds the value.",
         "- **Planned**: the file does not exist yet. The value is Pending and must not be reported as a result.",
-        "- A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.", "",
+        "- **Draft**: the value exists but is a draft that the author must still review.",
+        "- A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.",
+        "- Tier 2 rows: every ablation has 1 epoch and one seed (42), so a small difference between two runs may be noise. "
+        "What each ablation tests: see [stage 08](stage-08-ablations/README.md#results-and-metrics).", "",
         f"{done} of {len(rows)} facts are Done.", "",
         "| Group | Fact | Value | Source file | Status |", "|---|---|---|---|---|",
     ]
