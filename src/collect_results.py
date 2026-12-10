@@ -185,19 +185,36 @@ def build_facts():
         lambda: draft_counts(draft))
 
     # ---- Tier 2 ----
-    abl_train = "results/ablations/train_abl_r16_n4000.json"
-    add("Tier 2", "Ablation abl_r16_n4000 (1 epoch): training time in seconds / mean training loss", abl_train,
-        lambda: None if dig(load(abl_train), "train_runtime_seconds") is None else
-        f"{dig(load(abl_train), 'train_runtime_seconds'):.0f} / {dig(load(abl_train), 'final_train_loss'):.4f}")
-    add("Tier 2", "Ablation abl_r16_n4000 (1 epoch): ATT&CK exact / parent", "results/abl_r16_n4000.json",
-        lambda: None if dig(load("results/abl_r16_n4000.json"), "attack") is None else
-        f"{dig(load('results/abl_r16_n4000.json'), 'attack', 'exact_match_accuracy'):.3f} / {dig(load('results/abl_r16_n4000.json'), 'attack', 'parent_accuracy'):.3f}")
-    for name in ("abl_r8_n4000", "abl_r16_n4000", "abl_r32_n4000", "abl_r16_n2000", "abl_r16_n1000", "abl_cna16", "abl_cna50"):
-        path = f"results/{name}.json"
+    # Every run of the plan gets the same rows, so a new result file is picked up without edits.
+    for name in ablation_names():
+        path, train_log = f"results/{name}.json", f"results/ablations/train_{name}.json"
+
+        def macro(p, test_file, groups):
+            if dig(load(p), "severity_tests", test_file, "by_source", "all", "macro_f1") is None:
+                return None
+            return " / ".join(num(dig(load(p), "severity_tests", test_file, "by_source", g, "macro_f1")) for g in groups)
+
         add("Tier 2", f"Ablation {name} (1 epoch): severity macro-F1, natural test (all / NVD / CNA)", path,
-            lambda p=path: None if dig(load(p), "severity_tests", "severity_test", "by_source", "all", "macro_f1") is None else
-            " / ".join(num(dig(load(p), "severity_tests", "severity_test", "by_source", g, "macro_f1")) for g in ("all", "nvd", "cna")))
+            lambda p=path: macro(p, "severity_test", ("all", "nvd", "cna")))
+        add("Tier 2", f"Ablation {name} (1 epoch): severity macro-F1, balanced test (all / NVD / CNA)", path,
+            lambda p=path: macro(p, "severity_test_balanced", ("all", "nvd", "cna")))
+        add("Tier 2", f"Ablation {name} (1 epoch): ATT&CK exact / parent", path,
+            lambda p=path: None if dig(load(p), "attack", "exact_match_accuracy") is None else
+            f"{dig(load(p), 'attack', 'exact_match_accuracy'):.3f} / {dig(load(p), 'attack', 'parent_accuracy'):.3f}")
+        add("Tier 2", f"Ablation {name} (1 epoch): training time in seconds / mean training loss / optimizer steps", train_log,
+            lambda t=train_log: None if dig(load(t), "train_runtime_seconds") is None else
+            f"{dig(load(t), 'train_runtime_seconds'):.0f} / {dig(load(t), 'final_train_loss'):.4f} / "
+            f"{dig(load(t), 'log_history', -1, 'step')}")
     return facts
+
+
+def ablation_names(plan="configs/ablations/plan.yaml"):
+    """Run names in the order of the plan file. Falls back to the fixed list if the file cannot be read."""
+    try:
+        import yaml
+        return [r["name"] for r in yaml.safe_load((ROOT / plan).read_text(encoding="utf-8"))["runs"]]
+    except Exception:
+        return ["abl_r8_n4000", "abl_r16_n4000", "abl_r32_n4000", "abl_r16_n2000", "abl_r16_n1000", "abl_cna16", "abl_cna50"]
 
 
 def build_rows():
