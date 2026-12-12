@@ -416,3 +416,15 @@ Commit: `f004ff8` (14:45).
 - **Optional run, not in the plan.** A training set with the natural test file's class mix, to test whether balanced training explains the low number of MEDIUM answers. MEDIUM can only reach 50.0% (2,000 of 4,000), because the training file has 2,000 MEDIUM examples. I prepared it but did not add it to the plan.
 
 **What I learned.** Labelling mistakes by hand shows patterns that the numbers do not show, like the VulDB wording. A draft label is still a guess until I check it.
+
+## Session 22: The Tier 2 ablation results
+
+**What I did.**
+- **Import.** I copied only the new `abl_*` result files, their predictions and charts, and the new `ablations.md` and `ablations.png` into `results/`. Logs stay out of git. `baseline_majority.json`, `baseline_tfidf.json`, `baseline_tfidf_predictions.jsonl`, `train_qlora_05b_summary.json` and the draft error CSV differ from the zip only in line endings. `precision_compare.json` differs in two timing values. I kept my copies of all of them, and the error-analysis CSV files were not touched.
+- **Check.** Every number in `results/ablations.md` equals the value in its `abl_*.json`, and the results ledger (built by a script) gives the same values. No mismatch.
+- **All 7 planned runs have results.** Natural macro-F1: rank 8, 16, 32 give 0.381, 0.383, 0.375. Size 1,000, 2,000, 4,000 give 0.285, 0.381, 0.383. The label-source runs give 0.334 (16% CNA) and 0.303 (50% CNA), with 1,600 severity examples, so they are compared with each other only. ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32, one seed each.
+- **Optional natural-mix run.** Natural macro-F1 0.421 and balanced 0.362, against 0.383 and 0.466 for `abl_r16_n4000`, which has the same settings with class-balanced training. The model answered MEDIUM 615 times for 510 true MEDIUM examples (247 for the balanced-training run) and never answered LOW correctly. It fits the idea that the training class mix matters, but it is one seed and I did not test other causes. ECE was not computed for this run.
+
+**What I could not check.** The six new `train_abl_*.json` files are not imported, so training time, loss and steps of those runs stay Pending. The output of `src/diagnose_run.py` is not in the logs, so the 744 steps keep the label "likely cause, not confirmed".
+
+**What I learned.** One seed is thin evidence. I wrote the numbers and the possible reasons, and I did not call anything a trend.
