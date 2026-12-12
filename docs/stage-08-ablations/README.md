@@ -1,6 +1,6 @@
 # Stage 08: Ablations
 
-**Status:** Done for all 7 planned runs (one seed each): metrics, training time, steps and mean loss. One optional run outside the plan, `abl_natural_mix`, is also done. An optional seed check (`abl_r16_n1000` with two more seeds) is prepared and **Pending** until it is run.
+**Status:** Done for all 7 planned runs (one seed each): metrics, training time, steps and mean loss. One optional run outside the plan, `abl_natural_mix`, is also done. An optional seed check (`abl_r16_n1000` with two more training seeds) is also done.
 
 ## Goal
 
@@ -96,6 +96,10 @@ Every row is **1 epoch**. Planned steps are calculated from the config, not meas
 
 One seed each, no paired test between them.
 
+![Three charts of natural-test macro-F1 for the ablation runs: by number of severity examples, by LoRA rank and by CNA share in training](../images/ablations.png)
+
+Natural-test macro-F1, one seed per point: 0.285, 0.381 and 0.383 for 1,000, 2,000 and 4,000 severity examples; 0.381, 0.383 and 0.375 for rank 8, 16 and 32; with 16% and 50% CNA labels in training the NVD scores are 0.383 and 0.360 and the CNA scores 0.287 and 0.262. The seed check below shows a spread of 0.089 on one config, so small differences may be noise.
+
 **Training of each run** (source: `results/ablations/train_abl_<run>.json`, Colab Tesla T4, fp16, 1 epoch).
 
 | Run | Planned steps | Measured steps | Training time | Mean training loss |
@@ -109,7 +113,7 @@ One seed each, no paired test between them.
 | abl_cna50 | 225 | 225 | 530 s (530.4) | 0.9728 |
 | `abl_natural_mix` (optional) | 375 | 371 | 862 s (861.9) | 0.7532 |
 
-The mean loss is taken over different training data in each run. Do not read it as a quality score, and do not compare it between runs with different data. The measured steps are below the planned steps for `abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000` (372 of 375), `abl_r16_n2000` (248 of 250) and `abl_natural_mix` (371 of 375). Possible reason, not tested: examples cut at 512 tokens are dropped, as for the 744 steps of the main run (see [metrics](../metrics.md)). The logs list 32 or 72 examples longer than 512 tokens for two of these runs, but not how many were dropped, so this stays unconfirmed.
+The mean loss is taken over different training data in each run. Do not read it as a quality score, and do not compare it between runs with different data. The measured steps are below the planned steps for `abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000` (372 of 375), `abl_r16_n2000` (248 of 250) and `abl_natural_mix` (371 of 375). For the main run, cell 1.11 confirmed that TRL dropped 50 of 6,000 examples as fully masked, and the cause is not confirmed (see [metrics](../metrics.md)). For the ablation runs the number of dropped examples was not measured, so the gap between planned and measured steps is not explained. Possible reason, not tested: the same dropping step.
 
 **What the table shows, and what it does not.** Each run has one seed. A difference of a few thousandths may be noise, and no paired test or bootstrap interval was run between ablation runs. Every reason below is a possible reason, not tested.
 
@@ -123,7 +127,7 @@ The mean loss is taken over different training data in each run. Do not read it 
 
 ### Remaining
 
-Nothing is pending for the 7 planned runs. Pending: the optional seed check below, and the post-hoc correction ([stage 10](../stage-10-extensions/README.md)).
+Nothing is pending for the 7 planned runs or the seed check. Pending: the post-hoc correction ([stage 10](../stage-10-extensions/README.md)).
 
 **Optional, outside the plan: the natural class mix (`abl_natural_mix`).** On the natural test file the main model answered MEDIUM 253 times for 510 true MEDIUM examples. This run tests one possible reason: training was class-balanced while the test file is 51% MEDIUM. `src/make_natural_mix_set.py` builds 4,000 severity examples with the test file's class mix (CRITICAL 518, HIGH 1,376, MEDIUM 2,000, LOW 106). MEDIUM is 50.0%, not 51.0%, because the training file holds only 2,000 MEDIUM examples. Only the label counts of the test file are read, no test text. The config is `configs/optional/abl_natural_mix.yaml`. It is not in `configs/ablations/plan.yaml`.
 
@@ -139,9 +143,22 @@ Settings: 1 epoch, rank 16, seed 42, 4,000 severity and 2,000 ATT&CK examples, C
 
 The best matching reference is `abl_r16_n4000`: same rank, epochs, seed, 4,000 severity and 2,000 ATT&CK examples. It differs only in the class mix of the training file. It has natural 0.383, balanced 0.466, MEDIUM predicted 247 of 510 (recall 0.359). The main run (`qlora_05b`) is not a match: it trained for 2 epochs.
 
-Possible reason, not tested: the natural mix moves answers toward MEDIUM (615 answers for 510 true MEDIUM), which lifts the natural score and lowers the balanced score, and LOW (106 training examples, 2.6%) is never answered correctly. This is one seed. ECE is not available: label probabilities were not saved for this run (`save_label_probs` was False), and calibration was computed for the main run only. ATT&CK exact 0.155, parent 0.322.
+Possible reason, not tested: the natural mix moves answers toward MEDIUM (615 answers for 510 true MEDIUM), which lifts the natural score and lowers the balanced score, and LOW (106 training examples, 2.6%) is never answered correctly. This is one seed. **Two runs exist.** A second run of `abl_natural_mix` with the same seed (Colab folder `tier2_2`, 12 Dec) was not imported. The files in `results/` are from the first run (11 Dec). The first run trained for 861.9 s (log and `results/ablations/train_abl_natural_mix.json`, shown as 862 s here). The second trained for 847.2 s (its own log and json). Both had 371 steps and mean loss 0.7532. Second run, natural test: macro-F1 0.422, accuracy 0.620 (first run 0.421 and 0.619); balanced: macro-F1 0.366 (first run 0.362). 1 answer changed on the natural file and 2 on the balanced file, from the confusion matrices. Possible reason, not tested: nondeterminism on the GPU, so even the same seed gives slightly different numbers. ECE is not available: label probabilities were not saved for this run (`save_label_probs` was False), and calibration was computed for the main run only. ATT&CK exact 0.155, parent 0.322.
 
-**Optional, outside the plan: seed variance (`abl_r16_n1000`, seeds 43 and 44). Prepared, not run. Status: Pending.** Every run above has one seed, so a small difference may be noise. This check trains the smallest run again with two more training seeds and keeps everything else, including the evaluation seed 42. The configs are `configs/optional/abl_r16_n1000_seed43.yaml` and `configs/optional/abl_r16_n1000_seed44.yaml`, and the Colab cell is 2.4c of `notebooks/colab_experiments.ipynb`. Results will go to `results/abl_r16_n1000_seed43.json` and `results/abl_r16_n1000_seed44.json`. The training seed is read from the `seed` field of the YAML config (there is no `--seed` option for `src/train.py`). The seed changes the LoRA start values, the order of the examples and also which 250 examples per class are picked, so the spread covers all three together. Three values (seeds 42, 43, 44) are a rough idea of the noise, not an interval. The run is the smallest one (about 15 min), and it may not show the noise of the 4,000-example runs.
+**Optional, outside the plan: seed variance of `abl_r16_n1000` (training seeds 42, 43 and 44).** Not part of the main ablation table above. Config: `configs/optional/abl_r16_n1000_seed43.yaml` and `..._seed44.yaml`, Colab cell 2.4c. Done on Colab, Tesla T4, 187 steps each.
+
+| Training seed | Natural macro-F1 (all / NVD / CNA) | Balanced macro-F1 (all) | ATT&CK exact | MEDIUM answers on natural (true: 510) | Training time | Mean training loss |
+|---|---|---|---|---|---|---|
+| 42 (plan run `abl_r16_n1000`) | 0.285 / 0.297 / 0.266 | 0.362 | 0.113 | 213 | 426 s | 1.0601 |
+| 43 | 0.245 / 0.282 / 0.215 | 0.362 | 0.133 | 113 | 426 s | 1.0636 |
+| 44 | 0.334 / 0.380 / 0.293 | 0.379 | 0.108 | 392 | 433 s | 1.0819 |
+| Spread (largest minus smallest) | 0.089 / 0.098 / 0.077 | 0.017 | 0.025 | 279 | | |
+
+Sources: `results/abl_r16_n1000.json`, `results/abl_r16_n1000_seed43.json`, `results/abl_r16_n1000_seed44.json` and the matching `results/ablations/train_abl_r16_n1000*.json`. Every run is rank 16, 250 severity examples per class (about 1,000), 2,000 ATT&CK examples, 1 epoch. In each result file `run.seed` is 42: that is the **evaluation** seed. The **training** seed is `config.seed` in the training file (42, 43 and 44).
+
+**What it shows.** On this one config the natural macro-F1 moves by 0.089 between seeds (0.245 to 0.334). The rank differences of the main table (0.375 to 0.383, a gap of 0.008) are inside that spread, so they cannot be told apart from noise. The same holds for the gap between the 2,000- and 4,000-example runs (0.381 and 0.383). The balanced macro-F1 moves much less (0.017), and the ATT&CK exact match by 0.025. The number of MEDIUM answers on the natural file moves from 113 to 392, so the "253 MEDIUM answers" of the main run is also seed-sensitive.
+
+**What it does not show.** One config (1,000 severity examples), three seeds. The spread of a 4,000-example run may be smaller or larger, so I do not apply 0.089 to the other runs, and I do not call any rank or size effect real or noise. The ATT&CK rank gap (0.066, 0.176, 0.270) is larger than the 0.025 spread seen here, but it comes from other runs, so no claim is made. The seed changes the LoRA start values, the order of the examples and which 250 examples per class are picked, so these three effects are mixed. Three values are not an interval.
 
 ## Why this works
 

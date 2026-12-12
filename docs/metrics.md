@@ -121,7 +121,7 @@ One run, one seed (42), `configs/qlora_05b.yaml`, Colab Tesla T4, fp16. Smoke te
 |---|---|---|
 | Training examples (severity + ATT&CK) | 4,000 + 2,000 = 6,000 | `results/train_qlora_05b_summary.json` |
 | Examples longer than 512 tokens (cut at the end) | 50 of 6,000 (0.8%) | same |
-| Optimizer steps | 744. The plan said 750. **Likely cause, not confirmed:** 50 severity examples are longer than 512 tokens, and in all 50 the prompt alone is already 512 tokens or more, so the whole answer is cut and every label token is masked. TRL's step "Dropping fully masked examples" (it appears in the log, but the log does not print how many it removed) would then remove them: 6,000 - 50 = 5,950 examples, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs. The ablation run (1 epoch) also had 372 steps. The count of 50 comes from a read-only recount on the laptop with the cached tokenizer and the chat template written by hand, using the same seed and selection as `train.py` (it reproduces the logged 50 long examples, median 93 and longest 2,677 tokens). The direct check is notebook cell 1.11 (`src/diagnose_run.py --trl`, read-only, no training); its output is Pending. | same, and `results/train_qlora_05b.json` |
+| Optimizer steps | 744. The plan said 750. **Dropped count confirmed, cause not confirmed.** TRL's step "Dropping fully masked examples" removed 50 of 6,000 examples (5,950 left, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs). Source: the output of notebook cell 1.11 (`src/diagnose_run.py --trl`, read-only), as reported by the author; the raw output is not in the repo. The earlier explanation (in all 50 long examples the prompt alone fills 512 tokens) is **not supported**: the author's own check found 0 prompts longer than 512 tokens. An earlier laptop recount (hand-written chat template) said the opposite, and it is superseded. Why 50 examples were fully masked is not known. The ablation runs (1 epoch) had 372, 248, 187, 225 and 371 steps; the number dropped in them was not measured. | same, and `results/train_qlora_05b.json` |
 | Training time | 1746 s. The 10-step test estimated about 31 min for the full run. | same, from the text log |
 | Mean training loss | 0.5353 | same, from the text log |
 | Training speed | 6.816 examples per second, 0.426 steps per second | same |
@@ -229,7 +229,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 |---|---|---|
 | Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
 | Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
-| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. Cell 1.11 ran on a placeholder folder that held only `adapter_config.json`, so its size is not used and the question is still open. | `results/merge_check.json` |
 | 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
 | Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
 | Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
@@ -274,6 +274,23 @@ One seed per run. Small differences (for example 0.381 and 0.383) may be noise, 
 | Balanced (n = 600) | 0.362 / 0.429 / 0.287 | 0.430 | 150 / 336 | 0.396 / 0.887 | 0.000 (0 of 150) |
 
 Same settings, class-balanced training (`abl_r16_n4000`): natural 0.383, balanced 0.466, MEDIUM predicted 247 of 510 (recall 0.359). The main run (2 epochs) is not a match. ATT&CK exact 0.155, parent 0.322. ECE is not available for this run: label probabilities were not saved for it, and calibration was computed for the main run only. One seed.
+
+**Optional seed check, outside the plan: `abl_r16_n1000` with three training seeds** (1 epoch, rank 16, 250 severity examples per class). Not part of the main table above.
+
+| Training seed | Natural macro-F1 (all / NVD / CNA) | Balanced macro-F1 (all) | ATT&CK exact | MEDIUM answers on natural (true: 510) | Training time | Mean training loss |
+|---|---|---|---|---|---|---|
+| 42 (plan run `abl_r16_n1000`) | 0.285 / 0.297 / 0.266 | 0.362 | 0.113 | 213 | 426 s | 1.0601 |
+| 43 | 0.245 / 0.282 / 0.215 | 0.362 | 0.133 | 113 | 426 s | 1.0636 |
+| 44 | 0.334 / 0.380 / 0.293 | 0.379 | 0.108 | 392 | 433 s | 1.0819 |
+| Spread (largest minus smallest) | 0.089 / 0.098 / 0.077 | 0.017 | 0.025 | 279 | | |
+
+Sources: `results/abl_r16_n1000.json`, `results/abl_r16_n1000_seed43.json`, `results/abl_r16_n1000_seed44.json` and the matching `results/ablations/train_abl_r16_n1000*.json`. Every run is rank 16, 250 severity examples per class (about 1,000), 2,000 ATT&CK examples, 1 epoch. In each result file `run.seed` is 42: that is the **evaluation** seed. The **training** seed is `config.seed` in the training file (42, 43 and 44).
+
+**What it shows.** On this one config the natural macro-F1 moves by 0.089 between seeds (0.245 to 0.334). The rank differences of the main table (0.375 to 0.383, a gap of 0.008) are inside that spread, so they cannot be told apart from noise. The same holds for the gap between the 2,000- and 4,000-example runs (0.381 and 0.383). The balanced macro-F1 moves much less (0.017), and the ATT&CK exact match by 0.025. The number of MEDIUM answers on the natural file moves from 113 to 392, so the "253 MEDIUM answers" of the main run is also seed-sensitive.
+
+**What it does not show.** One config (1,000 severity examples), three seeds. The spread of a 4,000-example run may be smaller or larger, so I do not apply 0.089 to the other runs, and I do not call any rank or size effect real or noise. The ATT&CK rank gap (0.066, 0.176, 0.270) is larger than the 0.025 spread seen here, but it comes from other runs, so no claim is made. The seed changes the LoRA start values, the order of the examples and which 250 examples per class are picked, so these three effects are mixed. Three values are not an interval.
+
+**Two runs of `abl_natural_mix`.** `results/abl_natural_mix.json` is the first run (11 Dec): 861.9 s, natural macro-F1 0.421, balanced 0.362. A second run with the same seed (12 Dec, not imported) took 847.2 s and gave 0.422 and 0.366, with mean loss 0.7532 in both. The 862 s above comes from the first run's log and json, and 847.2 s from the second run's log and json. Possible reason for the small differences, not tested: nondeterminism on the GPU.
 
 For reference only (not an ablation, 2 epochs): `qlora_05b` severity macro-F1 0.400 natural and 0.485 balanced, ATT&CK exact 0.421, 744 steps in 1746 s.
 
