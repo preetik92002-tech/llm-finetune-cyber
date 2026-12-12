@@ -56,13 +56,14 @@ Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000
 
 | Run | Config | Seed | Date | Hardware | Training time | Key metrics | Result file | Status |
 |---|---|---|---|---|---|---|---|---|
-| abl_r8_n4000 | `configs/ablations/abl_r8_n4000.yaml` | 42 | Pending | Pending | Pending (375 steps planned) | Pending | `results/abl_r8_n4000.json` | Planned |
+| abl_r8_n4000 | `configs/ablations/abl_r8_n4000.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (375 steps planned; train file not imported) | Severity macro-F1 0.381 natural, 0.480 balanced; ATT&CK exact 0.066 | `results/abl_r8_n4000.json` | Done (metrics) |
 | abl_r16_n4000 | `configs/ablations/abl_r16_n4000.yaml` | 42 | not recorded | Colab, Tesla T4 | 857 s (856.9), 372 steps, 1 epoch | Severity macro-F1 0.383 natural, 0.466 balanced; ATT&CK exact 0.176; mean training loss 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` | Done |
-| abl_r32_n4000 | `configs/ablations/abl_r32_n4000.yaml` | 42 | Pending | Pending | Pending (375 steps planned) | Pending | `results/abl_r32_n4000.json` | Planned |
-| abl_r16_n2000 | `configs/ablations/abl_r16_n2000.yaml` | 42 | Pending | Pending | Pending (250 steps planned) | Pending | `results/abl_r16_n2000.json` | Planned |
-| abl_r16_n1000 | `configs/ablations/abl_r16_n1000.yaml` | 42 | Pending | Pending | Pending (187 steps planned) | Pending | `results/abl_r16_n1000.json` | Planned |
-| abl_cna16 | `configs/ablations/abl_cna16.yaml` | 42 | Pending | Pending | Pending (225 steps planned) | Pending | `results/abl_cna16.json` | Planned |
-| abl_cna50 | `configs/ablations/abl_cna50.yaml` | 42 | Pending | Pending | Pending (225 steps planned) | Pending | `results/abl_cna50.json` | Planned |
+| abl_r32_n4000 | `configs/ablations/abl_r32_n4000.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (375 steps planned; train file not imported) | Severity macro-F1 0.375 natural, 0.473 balanced; ATT&CK exact 0.270 | `results/abl_r32_n4000.json` | Done (metrics) |
+| abl_r16_n2000 | `configs/ablations/abl_r16_n2000.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (250 steps planned; train file not imported) | Severity macro-F1 0.381 natural, 0.458 balanced; ATT&CK exact 0.116 | `results/abl_r16_n2000.json` | Done (metrics) |
+| abl_r16_n1000 | `configs/ablations/abl_r16_n1000.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (187 steps planned; train file not imported) | Severity macro-F1 0.285 natural, 0.362 balanced; ATT&CK exact 0.113 | `results/abl_r16_n1000.json` | Done (metrics) |
+| abl_cna16 | `configs/ablations/abl_cna16.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (225 steps planned; train file not imported) | Severity macro-F1 0.334 natural, 0.421 balanced; ATT&CK exact 0.109 (1,600 severity examples) | `results/abl_cna16.json` | Done (metrics) |
+| abl_cna50 | `configs/ablations/abl_cna50.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (225 steps planned; train file not imported) | Severity macro-F1 0.303 natural, 0.405 balanced; ATT&CK exact 0.113 (1,600 severity examples) | `results/abl_cna50.json` | Done (metrics) |
+| abl_natural_mix (optional, not in the plan) | `configs/optional/abl_natural_mix.yaml` | 42 | not recorded | Colab, Tesla T4 | Pending (375 steps planned; train file not imported) | Severity macro-F1 0.421 natural, 0.362 balanced; MEDIUM answered 615 times for 510 true; ATT&CK exact 0.155 (4,000 severity examples with the natural class mix) | `results/abl_natural_mix.json` | Done (metrics) |
 
 ## Tier 3
 

@@ -256,16 +256,27 @@ Each ablation is **1 epoch**; the main run is 2 epochs, so the two are never in 
 
 | Run | Epochs | LoRA rank | Severity examples | Severity macro-F1, natural (all / NVD / CNA) | Balanced (all) | ATT&CK exact / parent | Steps, time, mean loss | Source |
 |---|---|---|---|---|---|---|---|---|
-| abl_r8_n4000 | 1 | 8 | 4,000 | Pending | Pending | Pending | Pending | none yet |
+| abl_r8_n4000 | 1 | 8 | 4,000 | 0.381 / 0.397 / 0.352 | 0.480 | 0.066 / 0.247 | Pending (375 steps planned) | `results/abl_r8_n4000.json` |
 | abl_r16_n4000 | 1 | 16 | 4,000 | 0.383 / 0.394 / 0.356 | 0.466 | 0.176 / 0.370 | 372, 857 s, 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` |
-| abl_r32_n4000 | 1 | 32 | 4,000 | Pending | Pending | Pending | Pending | none yet |
-| abl_r16_n2000 | 1 | 16 | 2,000 | Pending | Pending | Pending | Pending | none yet |
-| abl_r16_n1000 | 1 | 16 | 1,000 | Pending | Pending | Pending | Pending | none yet |
-| abl_cna16 | 1 | 16 | 1,600 (16% CNA) | Pending | Pending | Pending | Pending | none yet |
-| abl_cna50 | 1 | 16 | 1,600 (50% CNA) | Pending | Pending | Pending | Pending | none yet |
+| abl_r32_n4000 | 1 | 32 | 4,000 | 0.375 / 0.392 / 0.349 | 0.473 | 0.270 / 0.448 | Pending (375 steps planned) | `results/abl_r32_n4000.json` |
+| abl_r16_n2000 | 1 | 16 | 2,000 | 0.381 / 0.425 / 0.334 | 0.458 | 0.116 / 0.299 | Pending (250 steps planned) | `results/abl_r16_n2000.json` |
+| abl_r16_n1000 | 1 | 16 | 1,000 | 0.285 / 0.297 / 0.266 | 0.362 | 0.113 / 0.310 | Pending (187 steps planned) | `results/abl_r16_n1000.json` |
+| abl_cna16 | 1 | 16 | 1,600 (16% CNA) | 0.334 / 0.383 / 0.287 | 0.421 | 0.109 / 0.282 | Pending (225 steps planned) | `results/abl_cna16.json` |
+| abl_cna50 | 1 | 16 | 1,600 (50% CNA) | 0.303 / 0.360 / 0.262 | 0.405 | 0.113 / 0.290 | Pending (225 steps planned) | `results/abl_cna50.json` |
+
+One seed per run. Small differences (for example 0.381 and 0.383) may be noise, and no paired test was run between ablation runs. ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32 in this table (one seed each). The two label-source runs (1,600 severity examples) are compared with each other only. Steps, time and mean loss of the six new runs are in `results/ablations/train_abl_*.json`, which are not imported yet, so they stay Pending.
+
+**Optional, outside the plan: `abl_natural_mix`** (1 epoch, rank 16, 4,000 severity examples with the natural class mix, 2,000 ATT&CK examples). Source: `results/abl_natural_mix.json`.
+
+| Test | Macro-F1 (all / NVD / CNA) | Accuracy | MEDIUM true / predicted | MEDIUM precision / recall | LOW recall |
+|---|---|---|---|---|---|
+| Natural (n = 1,000) | 0.421 / 0.465 / 0.355 | 0.619 | 510 / 615 | 0.675 / 0.814 | 0.000 (0 of 26) |
+| Balanced (n = 600) | 0.362 / 0.429 / 0.287 | 0.430 | 150 / 336 | 0.396 / 0.887 | 0.000 (0 of 150) |
+
+Same settings, class-balanced training (`abl_r16_n4000`): natural 0.383, balanced 0.466, MEDIUM predicted 247 of 510 (recall 0.359). The main run (2 epochs) is not a match. ATT&CK exact 0.155, parent 0.322. ECE is not available for this run: label probabilities were not saved for it, and calibration was computed for the main run only. One seed.
 
 For reference only (not an ablation, 2 epochs): `qlora_05b` severity macro-F1 0.400 natural and 0.485 balanced, ATT&CK exact 0.421, 744 steps in 1746 s.
 
 ## Stage 09: Results and model card
 
-The model card is filled with the numbers of the main run. Its ablation, calibration and forgetting rows, the license and the Hub repository name are Pending.
+The model card is filled with the numbers of the main run. Its calibration and forgetting rows, the license and the Hub repository name are Pending.
