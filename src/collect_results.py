@@ -204,7 +204,7 @@ def build_facts():
         add("Tier 2", f"Ablation {name} (1 epoch): training time in seconds / mean training loss / optimizer steps", train_log,
             lambda t=train_log: None if dig(load(t), "train_runtime_seconds") is None else
             f"{dig(load(t), 'train_runtime_seconds'):.0f} / {dig(load(t), 'final_train_loss'):.4f} / "
-            f"{dig(load(t), 'log_history', -1, 'step')}")
+            f"{steps_of(load(t))}")
 
     # Optional run, outside the plan (see docs/stage-08-ablations/README.md). Same rows, labelled as optional.
     opt = "results/abl_natural_mix.json"
@@ -222,7 +222,46 @@ def build_facts():
     add("Tier 2 (optional, not in the plan)", "abl_natural_mix (1 epoch): ATT&CK exact / parent", opt,
         lambda: None if dig(load(opt), "attack", "exact_match_accuracy") is None else
         f"{dig(load(opt), 'attack', 'exact_match_accuracy'):.3f} / {dig(load(opt), 'attack', 'parent_accuracy'):.3f}")
+    opt_train = "results/ablations/train_abl_natural_mix.json"
+    add("Tier 2 (optional, not in the plan)",
+        "abl_natural_mix (1 epoch): training time in seconds / mean training loss / optimizer steps", opt_train,
+        lambda: None if dig(load(opt_train), "train_runtime_seconds") is None else
+        f"{dig(load(opt_train), 'train_runtime_seconds'):.0f} / {dig(load(opt_train), 'final_train_loss'):.4f} / "
+        f"{steps_of(load(opt_train))}")
+
+    # Optional seed check, outside the plan: abl_r16_n1000 with two more training seeds (seed 42 is in the plan).
+    for seed in (43, 44):
+        sp = f"results/abl_r16_n1000_seed{seed}.json"
+
+        def seed_macro(p=sp):
+            if dig(load(p), "severity_tests", "severity_test", "by_source", "all", "macro_f1") is None:
+                return None
+            return " / ".join(num(dig(load(p), "severity_tests", "severity_test", "by_source", g, "macro_f1"))
+                              for g in ("all", "nvd", "cna"))
+
+        add("Seed check (optional, not in the plan)",
+            f"abl_r16_n1000, training seed {seed}: severity macro-F1, natural test (all / NVD / CNA)", sp, seed_macro)
+
+    # Post-hoc correction, outside the main results. Pending until src/posthoc_correction.py has been run.
+    ph = "results/posthoc_correction.json"
+
+    def ph_cell(test_file, variant, metric):
+        v = dig(load(ph), "tests", test_file, "variants", variant, metric, "value")
+        return None if v is None else f"{v:.3f}"
+
+    for test_file, label in (("severity_test", "natural test"), ("severity_test_balanced", "balanced test")):
+        for metric, mname in (("macro_f1", "macro-F1"), ("ece", "ECE")):
+            add("Post-hoc (not main results)",
+                f"Post-hoc correction fitted on validation: {mname} on the {label}, stored answers / corrected", ph,
+                lambda tf=test_file, m=metric: None if ph_cell(tf, "stored", m) is None else
+                f"{ph_cell(tf, 'stored', m)} / {ph_cell(tf, 'temperature_and_prior_shift', m)}")
     return facts
+
+
+def steps_of(train_json):
+    """Optimizer steps: the field of a summary file, or the last step of a full training log."""
+    steps = dig(train_json, "optimizer_steps")
+    return steps if steps is not None else dig(train_json, "log_history", -1, "step")
 
 
 def ablation_names(plan="configs/ablations/plan.yaml"):
