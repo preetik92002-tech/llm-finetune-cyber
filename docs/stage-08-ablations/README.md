@@ -1,6 +1,6 @@
 # Stage 08: Ablations
 
-**Status:** In progress. 1 of the 7 planned runs is done: `abl_r16_n4000`, the reference run of the rank and size groups.
+**Status:** Metrics done for all 7 planned runs (one seed each). Training time, steps and mean loss of the 6 new runs are Pending: their `results/ablations/train_abl_*.json` files are not imported yet. One optional run outside the plan, `abl_natural_mix`, is also done.
 
 ## Goal
 
@@ -66,13 +66,13 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 | Run | Planned steps | Optimizer steps (measured) | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
 |---|---|---|---|---|
-| abl_r8_n4000 | 375 | Pending | Pending | Pending |
+| abl_r8_n4000 | 375 | Pending | 0.381 / 0.397 / 0.352 | 0.066 (parent 0.247) |
 | abl_r16_n4000 | 375 | 372 | 0.383 / 0.394 / 0.356 | 0.176 (parent 0.370) |
-| abl_r32_n4000 | 375 | Pending | Pending | Pending |
-| abl_r16_n2000 | 250 | Pending | Pending | Pending |
-| abl_r16_n1000 | 187 | Pending | Pending | Pending |
-| abl_cna16 | 225 | Pending | Pending | Pending |
-| abl_cna50 | 225 | Pending | Pending | Pending |
+| abl_r32_n4000 | 375 | Pending | 0.375 / 0.392 / 0.349 | 0.270 (parent 0.448) |
+| abl_r16_n2000 | 250 | Pending | 0.381 / 0.425 / 0.334 | 0.116 (parent 0.299) |
+| abl_r16_n1000 | 187 | Pending | 0.285 / 0.297 / 0.266 | 0.113 (parent 0.310) |
+| abl_cna16 | 225 | Pending | 0.334 / 0.383 / 0.287 | 0.109 (parent 0.282) |
+| abl_cna50 | 225 | Pending | 0.303 / 0.360 / 0.262 | 0.113 (parent 0.290) |
 
 **How to read these results.** Each group changes one thing and keeps the rest fixed.
 - **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
@@ -81,7 +81,9 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000 examples, balanced test 600, ATT&CK test 1,642). There is one seed per run, so a small difference between two runs may be noise. No paired test between ablation runs has been run. Compare runs inside a group, and never with the main run (2 epochs) without saying so.
 
-Every row is **1 epoch**. Planned steps are calculated from the config, not measured. Source of the done row: `results/abl_r16_n4000.json` and `results/ablations/train_abl_r16_n4000.json`.
+Every row is **1 epoch**. Planned steps are calculated from the config, not measured. Source of each row: `results/<run>.json` (all numbers were checked against `results/ablations.md` and `docs/results-ledger.md`; no mismatch). Optimizer steps are measured only for `abl_r16_n4000` (`results/ablations/train_abl_r16_n4000.json`). The other six `train_abl_*.json` files are not imported yet.
+
+`abl_cna16` and `abl_cna50` train on 1,600 severity examples, and `abl_r16_n4000` on 4,000. Compare the two label-source runs with each other, not with the rank runs.
 
 **The reference run `abl_r16_n4000` (1 epoch).** 372 optimizer steps in 856.9 s (14 min 16.9 s), mean training loss 0.7638. Severity macro-F1: natural 0.383 (NVD 0.394, CNA 0.356), balanced 0.466 (NVD 0.503, CNA 0.417). Unparseable: 4 natural, 1 balanced. ATT&CK: exact 0.176, parent 0.370, 88 predicted ids not in the data. The made-up CVE id check was not run for ablations.
 
@@ -94,30 +96,35 @@ Every row is **1 epoch**. Planned steps are calculated from the config, not meas
 
 One seed each, no paired test between them.
 
-When more runs finish, `results/ablations.md` has the full table and `results/ablations.png` the charts.
+**What the table shows, and what it does not.** Each run has one seed. A difference of a few thousandths may be noise, and no paired test or bootstrap interval was run between ablation runs. Every reason below is a possible reason, not tested.
 
-### Next runs (prepared, not run)
+| Group | What the numbers show | Possible reason, not tested |
+|---|---|---|
+| Rank (8, 16, 32) | Natural macro-F1 is 0.381, 0.383 and 0.375: no visible difference. ATT&CK exact match is 0.066, 0.176 and 0.270, so it rises with rank in this table. | The ATT&CK gap may be a real rank effect or one-seed noise. Only more seeds would tell. |
+| Size (1,000, 2,000, 4,000) | Natural macro-F1 is 0.285, 0.381 and 0.383. The 1,000 run is lower; the 2,000 and 4,000 runs are 0.002 apart. | The 1,000 run also had fewer steps (187 planned). Steps and data size changed together. |
+| Label source (16% or 50% CNA, 1,600 examples) | Natural macro-F1 is 0.334 (16%) and 0.303 (50%). CNA-only macro-F1 is 0.287 and 0.262. | More CNA labels in training did not raise the CNA score here. The reason is unknown. |
 
-The remaining six runs have one cell each in `notebooks/colab_experiments.ipynb` (cells 2.3.1 to 2.3.6), in this order. Each cell runs:
+`results/ablations.md` has the full table and `results/ablations.png` the charts.
 
-```
-python -u src/run_ablations.py --output-root "$ABLATION_ROOT" --only <run name>
-```
+### Remaining
 
-Only one time was measured: `abl_r16_n4000` trained in 856.9 s (14 min 16.9 s, about 2.30 s per step), and its whole cell took about 22 min. The estimates scale the training part by the planned steps and add the rest of the cell (about 7.7 min). They are estimates, and the other runs may differ.
+The six `results/ablations/train_abl_*.json` files (training time, mean loss, optimizer steps) are in the Colab download but are not imported. Until they are, those cells stay Pending.
 
-| Order | Run | Planned steps | Expected whole cell |
-|---|---|---|---|
-| 1 | `abl_r8_n4000` | 375 | about 22 min |
-| 2 | `abl_r32_n4000` | 375 | about 22 min |
-| 3 | `abl_cna16` | 225 | about 16 min |
-| 4 | `abl_cna50` | 225 | about 16 min |
-| 5 | `abl_r16_n2000` | 250 | about 17 min |
-| 6 | `abl_r16_n1000` | 187 | about 15 min |
+**Optional, outside the plan: the natural class mix (`abl_natural_mix`).** On the natural test file the main model answered MEDIUM 253 times for 510 true MEDIUM examples. This run tests one possible reason: training was class-balanced while the test file is 51% MEDIUM. `src/make_natural_mix_set.py` builds 4,000 severity examples with the test file's class mix (CRITICAL 518, HIGH 1,376, MEDIUM 2,000, LOW 106). MEDIUM is 50.0%, not 51.0%, because the training file holds only 2,000 MEDIUM examples. Only the label counts of the test file are read, no test text. The config is `configs/optional/abl_natural_mix.yaml`. It is not in `configs/ablations/plan.yaml`.
 
-The CNA runs need cell 2.1 in the same Colab session, because their training files are not in git.
+Settings: 1 epoch, rank 16, seed 42, 4,000 severity and 2,000 ATT&CK examples, Colab Tesla T4. Source: `results/abl_natural_mix.json`.
 
-**Optional, not part of the plan: the natural class mix.** On the natural test file the model answered MEDIUM 253 times for 510 true MEDIUM examples. One possible reason, not tested, is that training was class-balanced while the test file is 51% MEDIUM. A run to test this is prepared but not planned: `src/make_natural_mix_set.py` builds 4,000 severity examples with the test file's class mix (CRITICAL 518, HIGH 1,376, MEDIUM 2,000, LOW 106). MEDIUM is 50.0%, not 51.0%, because the training file holds only 2,000 MEDIUM examples. Only the label counts of the test file are read, no test text. The config `configs/optional/abl_natural_mix.yaml` is the reference run with this one file changed, and notebook cell 2.4b runs it. It is not in `configs/ablations/plan.yaml` and runs only if the author decides to.
+| | Natural test (n = 1,000) | Balanced test (n = 600) |
+|---|---|---|
+| Macro-F1 (all / NVD / CNA) | 0.421 / 0.465 / 0.355 | 0.362 / 0.429 / 0.287 |
+| Accuracy | 0.619 | 0.430 |
+| MEDIUM true / predicted | 510 / 615 | 150 / 336 |
+| MEDIUM precision / recall | 0.675 / 0.814 | 0.396 / 0.887 |
+| LOW recall | 0.000 (0 of 26) | 0.000 (0 of 150) |
+
+The best matching reference is `abl_r16_n4000`: same rank, epochs, seed, 4,000 severity and 2,000 ATT&CK examples. It differs only in the class mix of the training file. It has natural 0.383, balanced 0.466, MEDIUM predicted 247 of 510 (recall 0.359). The main run (`qlora_05b`) is not a match: it trained for 2 epochs.
+
+Possible reason, not tested: the natural mix moves answers toward MEDIUM (615 answers for 510 true MEDIUM), which lifts the natural score and lowers the balanced score, and LOW (106 training examples, 2.6%) is never answered correctly. This is one seed. ECE is not available: label probabilities were not saved for this run (`save_label_probs` was False), and calibration was computed for the main run only. ATT&CK exact 0.155, parent 0.322.
 
 ## Why this works
 
