@@ -454,3 +454,17 @@ Commit: `f004ff8` (14:45).
 **What is still open.** The validation probabilities are not saved (the adapter was missing in Colab), so the post-hoc correction stays Pending. `docs/images/project_flow.svg` is not in the repo yet.
 
 **What I learned.** Same config, same seed, different run: the numbers move a little. And with three seeds a gap of 0.008 means nothing.
+
+## Session 25: Colab adapter check, status and blockers, size list
+
+**What I did.**
+- **Project flow picture.** `docs/images/project_flow.svg` (760 by 480, plain SVG, valid XML, 8.8 KB) is embedded in the README and in `docs/overview.md`.
+- **Adapter check in the notebooks.** Cell 0.4 of `notebooks/colab_experiments.ipynb` used to check only that `adapter_config.json` exists. It now stops unless both `adapter_config.json` and a non-empty `adapter_model.safetensors` are in the folder, and prints their sizes. The main notebook has the same check before cell 9c. A new optional cell uploads the two files (0.4b in the experiments notebook, 9b2 in the main notebook). No cell creates an adapter or a config. I did not run any of this on Colab.
+- **Error entry.** [E29](errors-and-fixes.md#e29) records that a placeholder config hid a missing adapter. It states only what you reported: cells 1.2, 1.6, 1.7 and 1.8 failed, and cell 1.11 printed the size of the placeholder folder. The exact error texts are not in the repository.
+- **Cell numbers.** I compared every "cell X.Y" reference in the docs and notebooks with the notebook headings. One was wrong (cell 0.3 said "cells 0.2 and 0.5", now "0.2 and 0.4"). The notebooks are valid JSON and have no outputs.
+- **Status.** The completion checklist has a new table of open items, each with its blocker, your action and the file that must exist before it is Done. The README has a short version.
+- **Hub dry run.** The adapter folder does not exist on the laptop, so the dry run could not list real adapter files. Run against a stand-in folder, it uploads nothing except the model card and reports the two adapter files as missing. The code uploads only the two files of its allow-list and the card, so no checkpoint or optimizer file can go.
+
+**What is still open.** Everything in the blockers table. Nothing was marked Done without its file.
+
+**What I learned.** Check for the file that matters (the weights), not for a small config. A placeholder makes the failure appear later and in other cells.
