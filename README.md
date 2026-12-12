@@ -57,9 +57,9 @@ flowchart TD
 | 05 Smoke test | Done (a code check, not a result) | Ran 20 steps on a Tesla T4 | [stage 05](docs/stage-05-smoke-test/README.md) |
 | 06 QLoRA training | Done (one run, one seed) | 744 steps in 1746 s, mean training loss 0.5353 | [stage 06](docs/stage-06-qlora-training/README.md) |
 | 07 Evaluation | Done (Tier 1 checks done, manual error sorting Pending) | Severity macro-F1 0.400 (natural), below TF-IDF by 0.047 [-0.076, -0.018]; ATT&CK exact 0.421 | [stage 07](docs/stage-07-evaluation/README.md) |
-| 08 Ablations | Metrics done for 7 of 7 runs (1 epoch each, one seed). Training times Pending | Severity macro-F1 0.285 to 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
+| 08 Ablations | Done for 7 of 7 runs (1 epoch each, one seed) | Severity macro-F1 0.285 to 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
 | 09 Results and model card | In progress (card filled from the main run and Tier 1) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
-| 10 Extensions | In progress (Tier 1 done, Tier 2 metrics 7 of 7) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
+| 10 Extensions | In progress (Tier 1 done, Tier 2 7 of 7; seed check and post-hoc correction Pending) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
 
 ## Results
 
@@ -171,7 +171,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 | Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
 | Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
 
-**Ablations (Tier 2, each 1 epoch).** All 7 planned runs have result files. Each run has one seed, so a small difference may be noise. The runs use 1 epoch while the main run uses 2, so they are not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)). Training time and loss of the 6 new runs are Pending.
+**Ablations (Tier 2, each 1 epoch).** All 7 planned runs have result files. Each run has one seed, so a small difference may be noise. The runs use 1 epoch while the main run uses 2, so they are not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)). Training times are in [stage 08](docs/stage-08-ablations/README.md#results-and-metrics).
 
 | Run (1 epoch) | Group | Planned steps | Natural macro-F1 / balanced macro-F1 / ATT&CK exact |
 |---|---|---|---|
