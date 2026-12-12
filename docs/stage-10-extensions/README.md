@@ -1,6 +1,6 @@
 # Stage 10: Extensions
 
-**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: metrics done for 7 of 7 runs (training times Pending). Tier 3 is not planned.
+**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: done for 7 of 7 runs. Two optional items are Pending: the seed check and the post-hoc correction. Tier 3 is not planned.
 
 ## Goal
 
@@ -47,6 +47,31 @@ Open `notebooks/colab_experiments.ipynb` on Colab after the main run is finished
 ## Results and metrics
 
 Tier 1 results are in [stage 07](../stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting) and the first ablation in [stage 08](../stage-08-ablations/README.md#results-and-metrics). All numbers with their sources: [results ledger](../results-ledger.md). Run log: [experiment-log.md](../experiment-log.md).
+
+## Post-hoc correction (Pending: not run yet)
+
+`src/posthoc_correction.py` asks whether a small correction of the label probabilities, fitted on the **validation** file only, changes the test scores. It is **post-hoc**: it does not change the model, it is not part of the main results, and its output goes to its own file, `results/posthoc_correction.json`.
+
+- It fits one temperature (divides the log-probabilities) and one prior-shift weight per class (MEDIUM is the reference, weight 1) by minimising the log loss on the validation file.
+- It applies the fitted numbers **unchanged** to the natural and the balanced test file.
+- It reports accuracy, macro-F1 and ECE before and after, with 95% bootstrap intervals (1,000 resamples of the test examples, seed 42). Four rows: the saved answers, the raw argmax of the probabilities, the temperature alone (cannot change an answer) and the full correction.
+- It stops if a validation id is also in a test file.
+- There is only a natural validation file (1,000 examples). The fitted weights therefore follow the natural class mix, and the balanced test file may get worse. One seed. The interval covers the test sample, not the fit.
+
+The validation probabilities are **not saved anywhere yet**. The existing file `results/finetuned_05b_probs_predictions.jsonl` has probabilities for the two test files only. On Colab, after `$ADAPTER` and `$EVAL_ARGS` are set (cell 0.4):
+
+```
+!python -u src/evaluate.py --mode fine-tuned --adapter "$ADAPTER" $EVAL_ARGS --task severity --severity-test data/processed/severity_val.jsonl --save-label-probs --hallucination-n 0 --name finetuned_05b_val_probs
+```
+
+This writes `results/finetuned_05b_val_probs_predictions.jsonl`. The time of this command was not recorded. The same kind of run on the two test files (1,600 answers) is part of the 18 minutes that [the run sheet](../run-sheet.md) gives for the three full evaluations (an estimate, not measured), so 1,000 answers should take less than that. Then:
+
+```
+python src/posthoc_correction.py --selftest
+python src/posthoc_correction.py
+```
+
+`--selftest` uses made-up numbers and writes nothing. It was run on the laptop and passed. The real run has not been done, so no value is reported here. The ledger rows are Pending until `results/posthoc_correction.json` exists.
 
 ## Why this works
 
