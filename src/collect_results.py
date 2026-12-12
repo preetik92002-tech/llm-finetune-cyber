@@ -205,6 +205,23 @@ def build_facts():
             lambda t=train_log: None if dig(load(t), "train_runtime_seconds") is None else
             f"{dig(load(t), 'train_runtime_seconds'):.0f} / {dig(load(t), 'final_train_loss'):.4f} / "
             f"{dig(load(t), 'log_history', -1, 'step')}")
+
+    # Optional run, outside the plan (see docs/stage-08-ablations/README.md). Same rows, labelled as optional.
+    opt = "results/abl_natural_mix.json"
+
+    def opt_macro(test_file):
+        if dig(load(opt), "severity_tests", test_file, "by_source", "all", "macro_f1") is None:
+            return None
+        return " / ".join(num(dig(load(opt), "severity_tests", test_file, "by_source", g, "macro_f1"))
+                          for g in ("all", "nvd", "cna"))
+
+    add("Tier 2 (optional, not in the plan)", "abl_natural_mix (1 epoch): severity macro-F1, natural test (all / NVD / CNA)",
+        opt, lambda: opt_macro("severity_test"))
+    add("Tier 2 (optional, not in the plan)", "abl_natural_mix (1 epoch): severity macro-F1, balanced test (all / NVD / CNA)",
+        opt, lambda: opt_macro("severity_test_balanced"))
+    add("Tier 2 (optional, not in the plan)", "abl_natural_mix (1 epoch): ATT&CK exact / parent", opt,
+        lambda: None if dig(load(opt), "attack", "exact_match_accuracy") is None else
+        f"{dig(load(opt), 'attack', 'exact_match_accuracy'):.3f} / {dig(load(opt), 'attack', 'parent_accuracy'):.3f}")
     return facts
 
 
