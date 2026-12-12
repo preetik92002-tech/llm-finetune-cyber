@@ -44,3 +44,6 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+
+# Unzipped import folder (selected files are copied into results/)
+_import_tier2/
