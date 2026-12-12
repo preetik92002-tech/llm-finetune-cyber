@@ -440,3 +440,17 @@ Commit: `f004ff8` (14:45).
 **What is still open.** The validation probabilities (one Colab command, in stage 10), the post-hoc run, and the two seed runs. The 744 steps stay "likely cause, not confirmed" until the output of `src/diagnose_run.py` is available.
 
 **What I learned.** A correction fitted on the natural validation mix can only be judged against the natural test file; on the balanced file it may hurt, so both are reported.
+
+## Session 24: Seed check, the dropped examples, pictures
+
+**What I did.**
+- **Seed check.** I imported the two extra seeds of `abl_r16_n1000` (seed 43 and 44) and made small summaries of their training files. Natural macro-F1 is 0.285, 0.245 and 0.334 for seeds 42, 43 and 44, balanced 0.362, 0.362 and 0.379, ATT&CK exact 0.113, 0.133 and 0.108. I checked each value against the result files. The natural spread is 0.089, so the rank differences of the table (0.375 to 0.383) are inside it. This is one config and three seeds, so I did not apply it to other runs.
+- **`run.seed` and the training seed.** In the result file `run.seed` is the evaluation seed (42). The training seed is `config.seed` in the training file.
+- **The 744 steps.** Cell 1.11 shows that TRL dropped 50 of 6,000 examples (5,950 left, 372 steps per epoch). The author's own check found 0 prompts longer than 512 tokens, so my earlier explanation (the prompt fills the 512 tokens in all 50 long examples) is not supported. My laptop recount said the opposite, and I did not try to reconcile the two, since my recount used a chat template written by hand. Count confirmed, cause not confirmed. The raw output of cell 1.11 is not in the repo.
+- **The 244 MB folder.** Cell 1.11 ran on a placeholder folder with only `adapter_config.json`, so it says nothing about the 244 MB. Still open.
+- **Natural-mix time.** The log of the second run says 847.2 s and my summary says 862 s. They come from two different runs of the same config and seed: the first run (11 Dec, 861.9 s, files in `results/`) and a second run (12 Dec, 847.2 s, not imported). Nothing was wrong in the docs; I added the note. The second run's scores differ a little (natural macro-F1 0.422 against 0.421).
+- **Pictures.** I copied six result charts to `docs/images/` (all under 100 KB) and embedded them in the README and in stages 07, 08, 09 and 10, each with a sentence and the real value.
+
+**What is still open.** The validation probabilities are not saved (the adapter was missing in Colab), so the post-hoc correction stays Pending. `docs/images/project_flow.svg` is not in the repo yet.
+
+**What I learned.** Same config, same seed, different run: the numbers move a little. And with three seeds a gap of 0.008 means nothing.
