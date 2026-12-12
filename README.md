@@ -20,6 +20,10 @@ The task is a classification written as text generation. The model is **not** me
 
 ## Pipeline
 
+![Project flow in four rows: built (data pipeline, baselines, QLoRA run, evaluation), deep checks done, experiments done, and planned next steps (post-hoc fix, Hub upload, write-up)](docs/images/project_flow.svg)
+
+The picture shows what is built and measured, from the data pipeline to the seed check, and what is still planned: the post-hoc fix, the Hub upload and the write-up.
+
 ```mermaid
 flowchart TD
     A["NVD API (CVEs 2022 to 2025)"] --> C["collect.py"]

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480" role="img" aria-label="Project flow in four rows. Built: data pipeline, baselines, QLoRA run, evaluation. Deep checks, done: calibration, 4-bit vs fp16, forgetting, error review. Experiments, done: ablations, natural mix, seed check. Next, planned: post-hoc fix, Hub upload, write-up.">
+  <title>Project flow: what is built and what is planned</title>
+  <desc>Project flow in four rows. Built: data pipeline, baselines, QLoRA run, evaluation. Deep checks, done: calibration, 4-bit vs fp16, forgetting, error review. Experiments, done: ablations, natural mix, seed check. Next, planned: post-hoc fix, Hub upload, write-up.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 z" fill="#7b8794"/>
+    </marker>
+  </defs>
+  <rect width="760" height="480" fill="#ffffff"/>
+  <text x="26" y="34" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#52606d">Built</text>
+  <rect x="26" y="44" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="101" y="68" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Data pipeline</text>
+  <text x="101" y="85" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">time-based split</text>
+  <line x1="180" y1="71" x2="209" y2="71" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="212" y="44" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="287" y="68" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Baselines</text>
+  <text x="287" y="85" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">TF-IDF, few-shot</text>
+  <line x1="366" y1="71" x2="395" y2="71" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="398" y="44" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="473" y="68" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">QLoRA run</text>
+  <text x="473" y="85" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">Qwen 0.5B, rank 16</text>
+  <line x1="552" y1="71" x2="581" y2="71" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="584" y="44" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="659" y="68" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Evaluation</text>
+  <text x="659" y="85" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">macro-F1, intervals</text>
+  <line x1="101" y1="102" x2="101" y2="129" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="26" y="146" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#52606d">Deep checks, done</text>
+  <rect x="26" y="156" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="101" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Calibration</text>
+  <text x="101" y="197" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">ECE, reliability</text>
+  <line x1="180" y1="183" x2="209" y2="183" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="212" y="156" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="287" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">4-bit vs fp16</text>
+  <text x="287" y="197" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">memory and speed</text>
+  <line x1="366" y1="183" x2="395" y2="183" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="398" y="156" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="473" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Forgetting</text>
+  <text x="473" y="197" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">ARC-Easy check</text>
+  <line x1="552" y1="183" x2="581" y2="183" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="584" y="156" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="659" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Error review</text>
+  <text x="659" y="197" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">30 sampled cases</text>
+  <line x1="101" y1="214" x2="101" y2="241" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="26" y="258" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#52606d">Experiments, done</text>
+  <rect x="26" y="268" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="101" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Ablations</text>
+  <text x="101" y="309" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">rank, size, labels</text>
+  <line x1="180" y1="295" x2="209" y2="295" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="212" y="268" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="287" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Natural mix</text>
+  <text x="287" y="309" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">class mix test</text>
+  <line x1="366" y1="295" x2="395" y2="295" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="398" y="268" width="150" height="54" rx="9" fill="#dbeeff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="473" y="292" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Seed check</text>
+  <text x="473" y="309" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">3 training seeds</text>
+  <line x1="101" y1="326" x2="101" y2="353" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="26" y="370" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#52606d">Next, planned</text>
+  <rect x="26" y="380" width="150" height="54" rx="9" fill="#ffffff" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="101" y="404" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Post-hoc fix</text>
+  <text x="101" y="421" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">calibrate probabilities</text>
+  <line x1="180" y1="407" x2="209" y2="407" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="212" y="380" width="150" height="54" rx="9" fill="#ffffff" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="287" y="404" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Hub upload</text>
+  <text x="287" y="421" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">adapter and model card</text>
+  <line x1="366" y1="407" x2="395" y2="407" stroke="#7b8794" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="398" y="380" width="150" height="54" rx="9" fill="#ffffff" stroke="#7b8794" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="473" y="404" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#1f2933">Write-up</text>
+  <text x="473" y="421" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">summary of the results</text>
+  <text x="26" y="464" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#52606d">Filled boxes: done and measured. Dashed boxes: planned, not run.</text>
+</svg>

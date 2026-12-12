@@ -4,6 +4,10 @@ From raw data to the analysis of the results. Each box names the script or file 
 
 Home: [README](../README.md) | Docs index: [README](README.md) | Glossary: [glossary.md](glossary.md) | Study questions: [study-questions.md](study-questions.md)
 
+![Project flow in four rows: built (data pipeline, baselines, QLoRA run, evaluation), deep checks done, experiments done, and planned next steps (post-hoc fix, Hub upload, write-up)](images/project_flow.svg)
+
+The picture shows what is built and measured, from the data pipeline to the seed check, and what is still planned: the post-hoc fix, the Hub upload and the write-up.
+
 ```mermaid
 flowchart TD
     subgraph DATA["1. Data"]
