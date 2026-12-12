@@ -65,6 +65,13 @@ flowchart TD
 | 09 Results and model card | In progress (card filled from the main run and Tier 1) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
 | 10 Extensions | In progress (Tier 1 done, Tier 2 7 of 7, seed check done; post-hoc correction Pending: the validation probabilities are not saved yet) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
 
+**Open items and their blockers.** Full table: [completion checklist](docs/completion-checklist.md#open-items-and-what-blocks-each-one). Nothing below is Done.
+- **Validation probabilities and the post-hoc run:** blocked by the two adapter files, which are not in Colab. Author action: download them from the old Drive folder, upload them with cell 0.4b, run the validation-probability command ([stage 10](docs/stage-10-extensions/README.md#post-hoc-correction-pending-not-run-yet)). Needed file: `results/finetuned_05b_val_probs_predictions.jsonl`, then `results/posthoc_correction.json`.
+- **Review of the 30 draft error labels:** blocked by the author's review of `results/error_analysis_finetuned_05b_severity_test_draft.csv`.
+- **Hub repository name and license:** blocked by the author's decision. The model card and the upload need them.
+- **Adapter on the Hub, article and posts:** not started.
+- **Adapter folder size (244 MB) and the cause of the 50 dropped examples:** still unexplained.
+
 ## Results
 
 One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in 1746 s on a Tesla T4, mean training loss 0.5353). Paired tests and bootstrap intervals against TF-IDF are in [Checks and experiments](#checks-and-experiments). They measure test-set noise, not the noise of training with another seed. Test sets: the natural file (1,000 CVEs published in 2025, real class mix) and the balanced file (600, 150 per class). Macro-F1 is shown for all labels and split by who scored the CVE (NVD or CNA). Method, parsing rules and the fairness rule: [evaluation protocol](docs/evaluation-protocol.md). Every number has a source file in the [results ledger](docs/results-ledger.md).
