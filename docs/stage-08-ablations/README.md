@@ -1,6 +1,6 @@
 # Stage 08: Ablations
 
-**Status:** Metrics done for all 7 planned runs (one seed each). Training time, steps and mean loss of the 6 new runs are Pending: their `results/ablations/train_abl_*.json` files are not imported yet. One optional run outside the plan, `abl_natural_mix`, is also done.
+**Status:** Done for all 7 planned runs (one seed each): metrics, training time, steps and mean loss. One optional run outside the plan, `abl_natural_mix`, is also done. An optional seed check (`abl_r16_n1000` with two more seeds) is prepared and **Pending** until it is run.
 
 ## Goal
 
@@ -66,13 +66,13 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 | Run | Planned steps | Optimizer steps (measured) | Severity macro-F1, natural test (all / NVD / CNA) | ATT&CK exact match |
 |---|---|---|---|---|
-| abl_r8_n4000 | 375 | Pending | 0.381 / 0.397 / 0.352 | 0.066 (parent 0.247) |
+| abl_r8_n4000 | 375 | 372 | 0.381 / 0.397 / 0.352 | 0.066 (parent 0.247) |
 | abl_r16_n4000 | 375 | 372 | 0.383 / 0.394 / 0.356 | 0.176 (parent 0.370) |
-| abl_r32_n4000 | 375 | Pending | 0.375 / 0.392 / 0.349 | 0.270 (parent 0.448) |
-| abl_r16_n2000 | 250 | Pending | 0.381 / 0.425 / 0.334 | 0.116 (parent 0.299) |
-| abl_r16_n1000 | 187 | Pending | 0.285 / 0.297 / 0.266 | 0.113 (parent 0.310) |
-| abl_cna16 | 225 | Pending | 0.334 / 0.383 / 0.287 | 0.109 (parent 0.282) |
-| abl_cna50 | 225 | Pending | 0.303 / 0.360 / 0.262 | 0.113 (parent 0.290) |
+| abl_r32_n4000 | 375 | 372 | 0.375 / 0.392 / 0.349 | 0.270 (parent 0.448) |
+| abl_r16_n2000 | 250 | 248 | 0.381 / 0.425 / 0.334 | 0.116 (parent 0.299) |
+| abl_r16_n1000 | 187 | 187 | 0.285 / 0.297 / 0.266 | 0.113 (parent 0.310) |
+| abl_cna16 | 225 | 225 | 0.334 / 0.383 / 0.287 | 0.109 (parent 0.282) |
+| abl_cna50 | 225 | 225 | 0.303 / 0.360 / 0.262 | 0.113 (parent 0.290) |
 
 **How to read these results.** Each group changes one thing and keeps the rest fixed.
 - **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
@@ -81,7 +81,7 @@ The time of a run is unknown until measured. Plan one or two runs per 2-hour ses
 
 Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000 examples, balanced test 600, ATT&CK test 1,642). There is one seed per run, so a small difference between two runs may be noise. No paired test between ablation runs has been run. Compare runs inside a group, and never with the main run (2 epochs) without saying so.
 
-Every row is **1 epoch**. Planned steps are calculated from the config, not measured. Source of each row: `results/<run>.json` (all numbers were checked against `results/ablations.md` and `docs/results-ledger.md`; no mismatch). Optimizer steps are measured only for `abl_r16_n4000` (`results/ablations/train_abl_r16_n4000.json`). The other six `train_abl_*.json` files are not imported yet.
+Every row is **1 epoch**. Planned steps are calculated from the config, not measured. Source of each row: `results/<run>.json` (all numbers were checked against `results/ablations.md` and `docs/results-ledger.md`; no mismatch). Steps, time and loss are in `results/ablations/train_abl_<run>.json` (the file of `abl_r16_n4000` is the full training log; the other seven are small summaries without the loss of every step).
 
 `abl_cna16` and `abl_cna50` train on 1,600 severity examples, and `abl_r16_n4000` on 4,000. Compare the two label-source runs with each other, not with the rank runs.
 
@@ -96,6 +96,21 @@ Every row is **1 epoch**. Planned steps are calculated from the config, not meas
 
 One seed each, no paired test between them.
 
+**Training of each run** (source: `results/ablations/train_abl_<run>.json`, Colab Tesla T4, fp16, 1 epoch).
+
+| Run | Planned steps | Measured steps | Training time | Mean training loss |
+|---|---|---|---|---|
+| abl_r8_n4000 | 375 | 372 | 872 s (871.6) | 0.8251 |
+| abl_r16_n4000 | 375 | 372 | 857 s (856.9) | 0.7638 |
+| abl_r32_n4000 | 375 | 372 | 881 s (881.3) | 0.7153 |
+| abl_r16_n2000 | 250 | 248 | 593 s (593.4) | 0.9468 |
+| abl_r16_n1000 | 187 | 187 | 426 s (426.3) | 1.0601 |
+| abl_cna16 | 225 | 225 | 545 s (544.8) | 1.0117 |
+| abl_cna50 | 225 | 225 | 530 s (530.4) | 0.9728 |
+| `abl_natural_mix` (optional) | 375 | 371 | 862 s (861.9) | 0.7532 |
+
+The mean loss is taken over different training data in each run. Do not read it as a quality score, and do not compare it between runs with different data. The measured steps are below the planned steps for `abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000` (372 of 375), `abl_r16_n2000` (248 of 250) and `abl_natural_mix` (371 of 375). Possible reason, not tested: examples cut at 512 tokens are dropped, as for the 744 steps of the main run (see [metrics](../metrics.md)). The logs list 32 or 72 examples longer than 512 tokens for two of these runs, but not how many were dropped, so this stays unconfirmed.
+
 **What the table shows, and what it does not.** Each run has one seed. A difference of a few thousandths may be noise, and no paired test or bootstrap interval was run between ablation runs. Every reason below is a possible reason, not tested.
 
 | Group | What the numbers show | Possible reason, not tested |
@@ -108,11 +123,11 @@ One seed each, no paired test between them.
 
 ### Remaining
 
-The six `results/ablations/train_abl_*.json` files (training time, mean loss, optimizer steps) are in the Colab download but are not imported. Until they are, those cells stay Pending.
+Nothing is pending for the 7 planned runs. Pending: the optional seed check below, and the post-hoc correction ([stage 10](../stage-10-extensions/README.md)).
 
 **Optional, outside the plan: the natural class mix (`abl_natural_mix`).** On the natural test file the main model answered MEDIUM 253 times for 510 true MEDIUM examples. This run tests one possible reason: training was class-balanced while the test file is 51% MEDIUM. `src/make_natural_mix_set.py` builds 4,000 severity examples with the test file's class mix (CRITICAL 518, HIGH 1,376, MEDIUM 2,000, LOW 106). MEDIUM is 50.0%, not 51.0%, because the training file holds only 2,000 MEDIUM examples. Only the label counts of the test file are read, no test text. The config is `configs/optional/abl_natural_mix.yaml`. It is not in `configs/ablations/plan.yaml`.
 
-Settings: 1 epoch, rank 16, seed 42, 4,000 severity and 2,000 ATT&CK examples, Colab Tesla T4. Source: `results/abl_natural_mix.json`.
+Settings: 1 epoch, rank 16, seed 42, 4,000 severity and 2,000 ATT&CK examples, Colab Tesla T4. 371 steps in 862 s, mean training loss 0.7532. Source: `results/abl_natural_mix.json` and `results/ablations/train_abl_natural_mix.json`.
 
 | | Natural test (n = 1,000) | Balanced test (n = 600) |
 |---|---|---|
@@ -125,6 +140,8 @@ Settings: 1 epoch, rank 16, seed 42, 4,000 severity and 2,000 ATT&CK examples, C
 The best matching reference is `abl_r16_n4000`: same rank, epochs, seed, 4,000 severity and 2,000 ATT&CK examples. It differs only in the class mix of the training file. It has natural 0.383, balanced 0.466, MEDIUM predicted 247 of 510 (recall 0.359). The main run (`qlora_05b`) is not a match: it trained for 2 epochs.
 
 Possible reason, not tested: the natural mix moves answers toward MEDIUM (615 answers for 510 true MEDIUM), which lifts the natural score and lowers the balanced score, and LOW (106 training examples, 2.6%) is never answered correctly. This is one seed. ECE is not available: label probabilities were not saved for this run (`save_label_probs` was False), and calibration was computed for the main run only. ATT&CK exact 0.155, parent 0.322.
+
+**Optional, outside the plan: seed variance (`abl_r16_n1000`, seeds 43 and 44). Prepared, not run. Status: Pending.** Every run above has one seed, so a small difference may be noise. This check trains the smallest run again with two more training seeds and keeps everything else, including the evaluation seed 42. The configs are `configs/optional/abl_r16_n1000_seed43.yaml` and `configs/optional/abl_r16_n1000_seed44.yaml`, and the Colab cell is 2.4c of `notebooks/colab_experiments.ipynb`. Results will go to `results/abl_r16_n1000_seed43.json` and `results/abl_r16_n1000_seed44.json`. The training seed is read from the `seed` field of the YAML config (there is no `--seed` option for `src/train.py`). The seed changes the LoRA start values, the order of the examples and also which 250 examples per class are picked, so the spread covers all three together. Three values (seeds 42, 43, 44) are a rough idea of the noise, not an interval. The run is the smallest one (about 15 min), and it may not show the noise of the 4,000-example runs.
 
 ## Why this works
 
