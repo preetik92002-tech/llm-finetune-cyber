@@ -1,6 +1,6 @@
 # Stage 10: Extensions
 
-**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: done for 7 of 7 runs. Two optional items are Pending: the seed check and the post-hoc correction. Tier 3 is not planned.
+**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: done for 7 of 7 runs, and the optional seed check is done. The post-hoc correction is Pending. Tier 3 is not planned.
 
 ## Goal
 
@@ -48,6 +48,10 @@ Open `notebooks/colab_experiments.ipynb` on Colab after the main run is finished
 
 Tier 1 results are in [stage 07](../stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting) and the first ablation in [stage 08](../stage-08-ablations/README.md#results-and-metrics). All numbers with their sources: [results ledger](../results-ledger.md). Run log: [experiment-log.md](../experiment-log.md).
 
+![Three charts of natural-test macro-F1 for the ablation runs: by number of severity examples, by LoRA rank and by CNA share in training](../images/ablations.png)
+
+Natural-test macro-F1, one seed per point: 0.285, 0.381 and 0.383 for 1,000, 2,000 and 4,000 severity examples; 0.381, 0.383 and 0.375 for rank 8, 16 and 32; with 16% and 50% CNA labels in training the NVD scores are 0.383 and 0.360 and the CNA scores 0.287 and 0.262. The seed check below shows a spread of 0.089 on one config, so small differences may be noise.
+
 ## Post-hoc correction (Pending: not run yet)
 
 `src/posthoc_correction.py` asks whether a small correction of the label probabilities, fitted on the **validation** file only, changes the test scores. It is **post-hoc**: it does not change the model, it is not part of the main results, and its output goes to its own file, `results/posthoc_correction.json`.
@@ -57,6 +61,12 @@ Tier 1 results are in [stage 07](../stage-07-evaluation/README.md#tier-1-checks-
 - It reports accuracy, macro-F1 and ECE before and after, with 95% bootstrap intervals (1,000 resamples of the test examples, seed 42). Four rows: the saved answers, the raw argmax of the probabilities, the temperature alone (cannot change an answer) and the full correction.
 - It stops if a validation id is also in a test file.
 - There is only a natural validation file (1,000 examples). The fitted weights therefore follow the natural class mix, and the balanced test file may get worse. One seed. The interval covers the test sample, not the fit.
+
+**Status: Pending.** The validation probabilities are still **not saved**: the Colab run for them could not start because the adapter was missing there. Without them `src/posthoc_correction.py` cannot run on real data, so `results/posthoc_correction.json` does not exist and the ledger rows stay Pending. The overconfidence it would try to correct is the one in this chart:
+
+![Reliability chart of the fine-tuned model on the natural severity test file](../images/finetuned_05b_severity_test_reliability.png)
+
+Natural test file: expected calibration error 0.141. Mean confidence is 0.590 and accuracy 0.449, so the model is overconfident.
 
 The validation probabilities are **not saved anywhere yet**. The existing file `results/finetuned_05b_probs_predictions.jsonl` has probabilities for the two test files only. On Colab, after `$ADAPTER` and `$EVAL_ARGS` are set (cell 0.4):
 

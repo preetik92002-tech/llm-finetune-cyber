@@ -59,7 +59,7 @@ flowchart TD
 | 07 Evaluation | Done (Tier 1 checks done, manual error sorting Pending) | Severity macro-F1 0.400 (natural), below TF-IDF by 0.047 [-0.076, -0.018]; ATT&CK exact 0.421 | [stage 07](docs/stage-07-evaluation/README.md) |
 | 08 Ablations | Done for 7 of 7 runs (1 epoch each, one seed) | Severity macro-F1 0.285 to 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
 | 09 Results and model card | In progress (card filled from the main run and Tier 1) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
-| 10 Extensions | In progress (Tier 1 done, Tier 2 7 of 7; seed check and post-hoc correction Pending) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
+| 10 Extensions | In progress (Tier 1 done, Tier 2 7 of 7, seed check done; post-hoc correction Pending: the validation probabilities are not saved yet) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
 
 ## Results
 
@@ -97,6 +97,22 @@ One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in
 
 ![NVD and CNA labels](docs/images/evaluation_by_source.png)
 
+![Confusion matrix of the fine-tuned model on the natural severity test file](docs/images/finetuned_05b_severity_test_confusion.png)
+
+Natural test file (n = 1,000): accuracy 0.448 and macro-F1 0.400. The model answered MEDIUM 253 times for 510 true MEDIUM examples.
+
+![Confusion matrix of the fine-tuned model on the balanced severity test file](docs/images/finetuned_05b_severity_test_balanced_confusion.png)
+
+Balanced test file (n = 600, 150 per class): accuracy 0.483 and macro-F1 0.485.
+
+![Reliability chart of the fine-tuned model on the natural severity test file](docs/images/finetuned_05b_severity_test_reliability.png)
+
+Natural test file: expected calibration error 0.141. Mean confidence is 0.590 and accuracy 0.449, so the model is overconfident.
+
+![Reliability chart of the fine-tuned model on the balanced severity test file](docs/images/finetuned_05b_severity_test_balanced_reliability.png)
+
+Balanced test file: expected calibration error 0.119. Mean confidence is 0.603 and accuracy 0.484.
+
 ### ATT&CK technique naming (test file n = 1,642)
 
 | Model | Exact match | Parent technique match | Unparseable outputs | Predicted ids not in our data |
@@ -107,6 +123,10 @@ One training run with one seed (`configs/qlora_05b.yaml`: 744 optimizer steps in
 
 The fine-tuned model names the exact technique for 42.1% of the test examples, whose groups and software were not in the training data. 45 of its 1,642 predicted technique ids do not appear in the ATT&CK data of this project (they may be invented or may be real techniques that the data does not contain; this was not checked).
 
+![Bar chart of ATT&CK exact match, parent technique match and unparseable outputs for the fine-tuned model](docs/images/finetuned_05b_attack_accuracy.png)
+
+ATT&CK test file (n = 1,642): exact match 0.421, parent technique 0.572, unparseable 0.000.
+
 ### Made-up CVE ids
 
 All three models gave a severity for 50 of 50 CVE ids that do not exist (years 2090 to 2099). None answered with a refusal. Fine-tuning did not change this.
@@ -116,7 +136,7 @@ All three models gave a severity for 50 of 50 CVE ids that do not exist (years 2
 | Item | Value | Source |
 |---|---|---|
 | Examples | 4,000 severity + 2,000 ATT&CK = 6,000 (50 are longer than 512 tokens) | `results/train_qlora_05b_summary.json` |
-| Optimizer steps | 744 (the plan said 750). **Likely cause, not confirmed:** the 50 examples longer than 512 tokens lose their whole answer, so TRL drops them (5,950 left, 372 steps per epoch). See [stage 06](docs/stage-06-qlora-training/README.md#results-and-metrics). | same |
+| Optimizer steps | 744 (the plan said 750). **Dropped count confirmed (50 of 6,000 fully masked examples, 5,950 left, 372 steps per epoch); cause not confirmed.** See [stage 06](docs/stage-06-qlora-training/README.md#results-and-metrics). | same |
 | Training time | 1746 s (the 10-step test estimated about 31 min) | same, from the text log |
 | Mean training loss | 0.5353 | same, from the text log |
 
@@ -165,7 +185,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 |---|---|---|
 | Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
 | Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
-| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked (cell 1.11 ran on a placeholder folder with only `adapter_config.json`). | `results/merge_check.json` |
 | 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
 | Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
 | Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
@@ -184,6 +204,12 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 | `abl_cna50` | label source | 225 | 0.303 / 0.405 / 0.113 |
 
 In this table ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32 (one seed). The label-source runs use 1,600 severity examples and are compared with each other only. Optional run outside the plan, `abl_natural_mix` (training file with the natural class mix): natural 0.421, balanced 0.362, MEDIUM answered 615 times for 510 true MEDIUM, LOW never answered correctly. One seed; see [stage 08](docs/stage-08-ablations/README.md).
+
+![Three charts of natural-test macro-F1 for the ablation runs: by number of severity examples, by LoRA rank and by CNA share in training](docs/images/ablations.png)
+
+Natural-test macro-F1, one seed per point: 0.285, 0.381 and 0.383 for 1,000, 2,000 and 4,000 severity examples; 0.381, 0.383 and 0.375 for rank 8, 16 and 32; with 16% and 50% CNA labels in training the NVD scores are 0.383 and 0.360 and the CNA scores 0.287 and 0.262. The seed check below shows a spread of 0.089 on one config, so small differences may be noise.
+
+**Seed check (optional, outside the plan).** `abl_r16_n1000` was trained with three training seeds. Natural macro-F1 is 0.285, 0.245 and 0.334 for seeds 42, 43 and 44 (a spread of 0.089), balanced 0.362, 0.362 and 0.379, ATT&CK exact 0.113, 0.133 and 0.108. The rank differences of the table above (0.375 to 0.383) are inside this spread. It is one config and three seeds, so it is not applied to the other runs. Details: [stage 08](docs/stage-08-ablations/README.md).
 
 **How to read these results.** Each group changes one thing and keeps the rest fixed.
 - **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
@@ -235,7 +261,7 @@ Every run has 1 epoch, seed 42 and the same evaluation files (natural test 1,000
 - **Labels are CVSS scores, not ground truth.** They are partly a judgement and come from two kinds of scorers.
 - **Uneven classes and small test files.** LOW is about 2% of the cleaned CVEs, and the natural test file holds only 26 LOW examples, so scores on LOW are noisy. The balanced test file helps but has only 600 examples.
 - **ATT&CK covers the Enterprise matrix only,** and each example has one technique as the answer. 45 of 1,642 predicted technique ids are not in the project's data.
-- **Training record.** The run time and mean loss of the main run come from the text log, because the result file was overwritten ([E23](docs/errors-and-fixes.md#e23)). The run had 744 steps while the plan said 750; likely cause (dropped fully masked examples), not confirmed.
+- **Training record.** The run time and mean loss of the main run come from the text log, because the result file was overwritten ([E23](docs/errors-and-fixes.md#e23)). The run had 744 steps while the plan said 750; TRL dropped 50 of 6,000 fully masked examples (confirmed by cell 1.11); why they were fully masked is not confirmed.
 - **The answers of the main evaluation have no CVE ids.** A re-run saved them for the paired tests, the error sample and calibration, and it reproduced the main scores exactly ([E25](docs/errors-and-fixes.md#e25)).
 - **English only.**
 - **Not for real security decisions.** The model can be confidently wrong. See the [model card](MODEL_CARD.md).

@@ -105,9 +105,13 @@ Source: `results/calibration_finetuned_05b.json`. Confidence = probability of th
 
 The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher than its accuracy (0.449 and 0.484). On both files every bin with more than 3 answers has accuracy below its confidence. One tiny bin is above the diagonal on each file (0.2 to 0.3: 2 answers on the natural file, 3 on the balanced file). Several bins hold fewer than 100 answers (for example 47 in the top bin of the balanced file), so a single bin is noisy. No cause is claimed.
 
-![Reliability, natural test](../../results/finetuned_05b_severity_test_reliability.png)
+![Reliability chart of the fine-tuned model on the natural severity test file](../images/finetuned_05b_severity_test_reliability.png)
 
-![Reliability, balanced test](../../results/finetuned_05b_severity_test_balanced_reliability.png)
+Natural test file: expected calibration error 0.141. Mean confidence is 0.590 and accuracy 0.449, so the model is overconfident.
+
+![Reliability chart of the fine-tuned model on the balanced severity test file](../images/finetuned_05b_severity_test_balanced_reliability.png)
+
+Balanced test file: expected calibration error 0.119. Mean confidence is 0.603 and accuracy 0.484.
 
 **Other checks**
 
@@ -115,7 +119,7 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 |---|---|---|
 | Merge the adapter into the fp16 base, 200 natural test examples | 196 of 200 identical outputs and labels; accuracy 0.455 (adapter) and 0.435 (merged); the 4 differences are listed in the file | `results/merge_check.json` |
 | Trainable parameters | 8,798,208 = 1.75% of base + adapter (502,830,976, as counted by the merge check). Counted against the base alone (494,032,768, from the training log) it is 1.78%. Both are right; the denominators differ. | same, and the training log |
-| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. | `results/merge_check.json` |
+| Adapter folder size on disk | 244.0 MB for all files in the folder (the script sums every file, subfolders included). The adapter weights alone are about 35.2 MB in float32 (computed). What else is in the folder was not checked. Cell 1.11 ran on a placeholder folder that held only `adapter_config.json`, so its size is not used and the question is still open. | `results/merge_check.json` |
 | 4-bit against fp16 inference, same 300 natural test examples | 4-bit: accuracy 0.453, macro-F1 0.396, peak GPU memory 1,874 MB, about 20.1 tokens per second. fp16: 0.440, 0.393, 2,404 MB, about 22.5 tokens per second. 250 of 300 outputs identical. | `results/precision_compare.json` |
 | Forgetting check, 300 ARC-Easy questions | Base 0.640, fine-tuned 0.637; 15 questions only the fine-tuned model got right, 16 only the base; McNemar p = 1.0. No clear change was detected. | `results/forgetting_arc_easy.json` |
 | Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
@@ -157,6 +161,18 @@ One run per row, seed 42, one training run. Paired intervals and tests against T
 ![Model comparison](../images/evaluation_scores.png)
 
 ![NVD and CNA labels](../images/evaluation_by_source.png)
+
+![Confusion matrix of the fine-tuned model on the natural severity test file](../images/finetuned_05b_severity_test_confusion.png)
+
+Natural test file (n = 1,000): accuracy 0.448 and macro-F1 0.400. The model answered MEDIUM 253 times for 510 true MEDIUM examples.
+
+![Confusion matrix of the fine-tuned model on the balanced severity test file](../images/finetuned_05b_severity_test_balanced_confusion.png)
+
+Balanced test file (n = 600, 150 per class): accuracy 0.483 and macro-F1 0.485.
+
+![Bar chart of ATT&CK exact match, parent technique match and unparseable outputs for the fine-tuned model](../images/finetuned_05b_attack_accuracy.png)
+
+ATT&CK test file (n = 1,642): exact match 0.421, parent technique 0.572, unparseable 0.000.
 
 ## What the results mean
 

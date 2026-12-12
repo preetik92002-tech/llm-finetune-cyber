@@ -49,6 +49,18 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 | Model card complete (no TODO left) | Pending (the license, the Hub repository name and the checks above) |
 | Adapter published | Pending |
 
+![Confusion matrix of the fine-tuned model on the natural severity test file](../images/finetuned_05b_severity_test_confusion.png)
+
+Natural test file (n = 1,000): accuracy 0.448 and macro-F1 0.400. The model answered MEDIUM 253 times for 510 true MEDIUM examples.
+
+![Reliability chart of the fine-tuned model on the natural severity test file](../images/finetuned_05b_severity_test_reliability.png)
+
+Natural test file: expected calibration error 0.141. Mean confidence is 0.590 and accuracy 0.449, so the model is overconfident.
+
+![Three charts of natural-test macro-F1 for the ablation runs: by number of severity examples, by LoRA rank and by CNA share in training](../images/ablations.png)
+
+Natural-test macro-F1, one seed per point: 0.285, 0.381 and 0.383 for 1,000, 2,000 and 4,000 severity examples; 0.381, 0.383 and 0.375 for rank 8, 16 and 32; with 16% and 50% CNA labels in training the NVD scores are 0.383 and 0.360 and the CNA scores 0.287 and 0.262. The seed check below shows a spread of 0.089 on one config, so small differences may be noise.
+
 ## What the results mean
 
 Read from `results/*.json` and the predictions files. One training run, one seed. Paired tests against TF-IDF are done.
