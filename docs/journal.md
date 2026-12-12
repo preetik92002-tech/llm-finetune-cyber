@@ -428,3 +428,15 @@ Commit: `f004ff8` (14:45).
 **What I could not check.** The six new `train_abl_*.json` files are not imported, so training time, loss and steps of those runs stay Pending. The output of `src/diagnose_run.py` is not in the logs, so the 744 steps keep the label "likely cause, not confirmed".
 
 **What I learned.** One seed is thin evidence. I wrote the numbers and the possible reasons, and I did not call anything a trend.
+
+## Session 23: Training summaries, a post-hoc script and a seed check
+
+**What I did.**
+- **Training summaries.** I copied the training results of the new ablation runs as small summary files (`results/ablations/train_abl_*.json`: settings, training time, mean loss and optimizer steps; the loss of every step and the Colab folder path are left out). The six planned cells and the optional run are now Done in the ledger. Steps: 372 (rank 8, 16, 32), 248 (2,000 examples), 187 (1,000), 225 (both label-source runs) and 371 for the natural-mix run. Training times run from 426 s to 881 s. Possible reason, not tested, for 372 of 375, 248 of 250 and 371 of 375: dropped examples, as for the 744 steps.
+- **Seed.** Every run used seed 42: the training seed is the `seed` field of the YAML config (it is saved in each training file), and the evaluation seed is 42 in each result file. `train.py` and `run_ablations.py` have no `--seed` option. The seed also decides which examples are picked per class.
+- **Post-hoc script.** `src/posthoc_correction.py` fits a temperature and one weight per class on validation probabilities and applies them unchanged to the test files. I checked on the laptop that its "before" numbers reproduce the main results from `results/finetuned_05b_probs_predictions.jsonl` (accuracy 0.448 and 0.483, macro-F1 0.400 and 0.485, ECE 0.141 and 0.119) and that the validation ids do not overlap with the test ids. The self test on made-up numbers passed. I did not run it on real data: the validation probabilities do not exist yet.
+- **Seed check.** Two configs and one notebook cell (2.4c) for `abl_r16_n1000` with seeds 43 and 44. Not run.
+
+**What is still open.** The validation probabilities (one Colab command, in stage 10), the post-hoc run, and the two seed runs. The 744 steps stay "likely cause, not confirmed" until the output of `src/diagnose_run.py` is available.
+
+**What I learned.** A correction fitted on the natural validation mix can only be judged against the natural test file; on the balanced file it may hurt, so both are reported.
