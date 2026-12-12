@@ -9,7 +9,7 @@ Every reported number of the project, with the file it comes from. This file is 
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 - Tier 2 rows: every ablation has 1 epoch and one seed (42), so a small difference between two runs may be noise. What each ablation tests: see [stage 08](stage-08-ablations/README.md#results-and-metrics).
 
-120 of 127 facts are Done.
+128 of 133 facts are Done.
 
 | Group | Fact | Value | Source file | Status |
 |---|---|---|---|---|
@@ -134,8 +134,14 @@ Every reported number of the project, with the file it comes from. This file is 
 | Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.362 / 0.429 / 0.287 | `results/abl_natural_mix.json` | Done |
 | Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): ATT&CK exact / parent | 0.155 / 0.322 | `results/abl_natural_mix.json` | Done |
 | Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): training time in seconds / mean training loss / optimizer steps | 862 / 0.7532 / 371 | `results/ablations/train_abl_natural_mix.json` | Done |
-| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 43: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n1000_seed43.json (file not found)` | Planned |
-| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 44: severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n1000_seed44.json (file not found)` | Planned |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 43: severity macro-F1, natural test (all / NVD / CNA) | 0.245 / 0.282 / 0.215 | `results/abl_r16_n1000_seed43.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 43: severity macro-F1, balanced test (all) | 0.362 | `results/abl_r16_n1000_seed43.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 43: ATT&CK exact / parent | 0.133 / 0.289 | `results/abl_r16_n1000_seed43.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 43: training time in seconds / mean training loss / optimizer steps | 426 / 1.0636 / 187 | `results/ablations/train_abl_r16_n1000_seed43.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 44: severity macro-F1, natural test (all / NVD / CNA) | 0.334 / 0.380 / 0.293 | `results/abl_r16_n1000_seed44.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 44: severity macro-F1, balanced test (all) | 0.379 | `results/abl_r16_n1000_seed44.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 44: ATT&CK exact / parent | 0.108 / 0.299 | `results/abl_r16_n1000_seed44.json` | Done |
+| Seed check (optional, not in the plan) | abl_r16_n1000, training seed 44: training time in seconds / mean training loss / optimizer steps | 433 / 1.0819 / 187 | `results/ablations/train_abl_r16_n1000_seed44.json` | Done |
 | Post-hoc (not main results) | Post-hoc correction fitted on validation: macro-F1 on the natural test, stored answers / corrected | Pending | `results/posthoc_correction.json (file not found)` | Planned |
 | Post-hoc (not main results) | Post-hoc correction fitted on validation: ECE on the natural test, stored answers / corrected | Pending | `results/posthoc_correction.json (file not found)` | Planned |
 | Post-hoc (not main results) | Post-hoc correction fitted on validation: macro-F1 on the balanced test, stored answers / corrected | Pending | `results/posthoc_correction.json (file not found)` | Planned |
