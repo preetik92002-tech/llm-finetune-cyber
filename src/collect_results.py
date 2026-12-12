@@ -241,6 +241,19 @@ def build_facts():
 
         add("Seed check (optional, not in the plan)",
             f"abl_r16_n1000, training seed {seed}: severity macro-F1, natural test (all / NVD / CNA)", sp, seed_macro)
+        add("Seed check (optional, not in the plan)",
+            f"abl_r16_n1000, training seed {seed}: severity macro-F1, balanced test (all)", sp,
+            lambda p=sp: None if dig(load(p), "severity_tests", "severity_test_balanced", "by_source", "all", "macro_f1") is None
+            else num(dig(load(p), "severity_tests", "severity_test_balanced", "by_source", "all", "macro_f1")))
+        add("Seed check (optional, not in the plan)",
+            f"abl_r16_n1000, training seed {seed}: ATT&CK exact / parent", sp,
+            lambda p=sp: None if dig(load(p), "attack", "exact_match_accuracy") is None else
+            f"{dig(load(p), 'attack', 'exact_match_accuracy'):.3f} / {dig(load(p), 'attack', 'parent_accuracy'):.3f}")
+        st = f"results/ablations/train_abl_r16_n1000_seed{seed}.json"
+        add("Seed check (optional, not in the plan)",
+            f"abl_r16_n1000, training seed {seed}: training time in seconds / mean training loss / optimizer steps", st,
+            lambda t=st: None if dig(load(t), "train_runtime_seconds") is None else
+            f"{dig(load(t), 'train_runtime_seconds'):.0f} / {dig(load(t), 'final_train_loss'):.4f} / {steps_of(load(t))}")
 
     # Post-hoc correction, outside the main results. Pending until src/posthoc_correction.py has been run.
     ph = "results/posthoc_correction.json"
