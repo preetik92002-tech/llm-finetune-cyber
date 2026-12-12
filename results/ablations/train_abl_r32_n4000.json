@@ -1,0 +1,43 @@
+{
+  "run": "abl_r32_n4000",
+  "source": "summary of the training json written on Colab",
+  "note": "The loss of every step (log_history) and the output folder path are left out to keep this file small. optimizer_steps is the step number of the last log entry.",
+  "config": {
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "results_subdir": "ablations",
+    "train_file": "data/processed/severity_train.jsonl",
+    "max_samples": null,
+    "max_samples_per_class": 1000,
+    "attack_file": "data/processed/attack_train.jsonl",
+    "max_attack_samples": 2000,
+    "num_train_epochs": 1,
+    "max_steps": null,
+    "max_length": 512,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0002,
+    "warmup_steps": 30,
+    "seed": 42,
+    "lora": {
+      "r": 32,
+      "alpha": 64,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    }
+  },
+  "resumed_from_checkpoint": null,
+  "train_runtime_seconds": 881.2938,
+  "final_train_loss": 0.7152987662101945,
+  "optimizer_steps": 372,
+  "epochs_completed": 1.0,
+  "train_samples_per_second": 6.751,
+  "train_steps_per_second": 0.422
+}
