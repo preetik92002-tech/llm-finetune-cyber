@@ -125,7 +125,7 @@ Checks after the main evaluation (sources in `docs/results-ledger.md`):
 | 4-bit against fp16 inference, 300 examples | accuracy 0.453 against 0.440, peak GPU memory 1,874 MB against 2,404 MB |
 | Trainable parameters | 8,798,208 (1.75% of base + adapter) |
 
-Pending: the review of the draft categories of 30 sampled mistakes (draft counts: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3), and the ablations (1 of 7 runs done: rank 16 with 4,000 severity examples and 1 epoch, severity macro-F1 0.383 natural). Plans: `docs/roadmap-advanced.md`.
+Pending: the review of the draft categories of 30 sampled mistakes (draft counts: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3), and the training time of the six new ablation runs. The ablations have metrics for 7 of 7 runs (1 epoch, one seed each): severity macro-F1 on the natural test between 0.285 and 0.383, ATT&CK exact match between 0.066 and 0.270. Differences of a few thousandths may be noise. See `docs/stage-08-ablations/README.md`. Plans: `docs/roadmap-advanced.md`.
 
 ## Bias and label noise
 

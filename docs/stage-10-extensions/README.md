@@ -1,6 +1,6 @@
 # Stage 10: Extensions
 
-**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: 1 of 7 runs done. Tier 3 is not planned.
+**Status:** In progress. Tier 1 is done except the manual sorting of the error sample. Tier 2: metrics done for 7 of 7 runs (training times Pending). Tier 3 is not planned.
 
 ## Goal
 

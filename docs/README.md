@@ -33,7 +33,7 @@ Home: [project README](../README.md)
 | [05](stage-05-smoke-test/README.md) | Smoke test | Done (a code check, not a result) |
 | [06](stage-06-qlora-training/README.md) | QLoRA training | Done (one run, one seed) |
 | [07](stage-07-evaluation/README.md) | Evaluation | Main evaluation done. Checks Pending |
-| [08](stage-08-ablations/README.md) | Ablations | Pending (7 runs planned) |
+| [08](stage-08-ablations/README.md) | Ablations | Metrics done for 7 of 7 runs. Training times Pending |
 | [09](stage-09-results-and-model-card/README.md) | Results and model card | In progress (card filled from the main run) |
 | [10](stage-10-extensions/README.md) | Extensions | Planned (nothing run) |
 

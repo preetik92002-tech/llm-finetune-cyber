@@ -45,7 +45,7 @@ python src/upload_to_hub.py --adapter outputs/qlora_main --repo-id <your-hub-use
 | Paired test against TF-IDF (macro-F1 difference, natural all) | -0.047 [95% interval -0.076 to -0.018] |
 | Calibration (ECE, natural / balanced) | 0.141 / 0.119 (overconfident) |
 | ARC-Easy forgetting check (base / fine-tuned) | 0.640 / 0.637, McNemar p = 1.0 |
-| Ablations | 1 of 7 runs done (`abl_r16_n4000`, 1 epoch) |
+| Ablations | Metrics for 7 of 7 runs (1 epoch, one seed). Training times Pending |
 | Model card complete (no TODO left) | Pending (the license, the Hub repository name and the checks above) |
 | Adapter published | Pending |
 

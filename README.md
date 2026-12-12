@@ -57,9 +57,9 @@ flowchart TD
 | 05 Smoke test | Done (a code check, not a result) | Ran 20 steps on a Tesla T4 | [stage 05](docs/stage-05-smoke-test/README.md) |
 | 06 QLoRA training | Done (one run, one seed) | 744 steps in 1746 s, mean training loss 0.5353 | [stage 06](docs/stage-06-qlora-training/README.md) |
 | 07 Evaluation | Done (Tier 1 checks done, manual error sorting Pending) | Severity macro-F1 0.400 (natural), below TF-IDF by 0.047 [-0.076, -0.018]; ATT&CK exact 0.421 | [stage 07](docs/stage-07-evaluation/README.md) |
-| 08 Ablations | In progress (1 of 7 runs, 1 epoch each) | `abl_r16_n4000`: severity macro-F1 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
+| 08 Ablations | Metrics done for 7 of 7 runs (1 epoch each, one seed). Training times Pending | Severity macro-F1 0.285 to 0.383 natural | [stage 08](docs/stage-08-ablations/README.md) |
 | 09 Results and model card | In progress (card filled from the main run and Tier 1) | See results | [stage 09](docs/stage-09-results-and-model-card/README.md) |
-| 10 Extensions | In progress (Tier 1 done, Tier 2 1 of 7) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
+| 10 Extensions | In progress (Tier 1 done, Tier 2 metrics 7 of 7) | See checks | [stage 10](docs/stage-10-extensions/README.md) |
 
 ## Results
 
@@ -126,7 +126,7 @@ All three models gave a severity for 50 of 50 CVE ids that do not exist (years 2
 
 ### Checks and experiments
 
-Tier 1 ran on Colab after the main evaluation. Tier 2 has 1 of 7 runs. Plans: [advanced roadmap](docs/roadmap-advanced.md). Details: [stage 07](docs/stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting).
+Tier 1 ran on Colab after the main evaluation. Tier 2 has result files for 7 of 7 runs. Plans: [advanced roadmap](docs/roadmap-advanced.md). Details: [stage 07](docs/stage-07-evaluation/README.md#tier-1-checks-done-except-the-manual-error-sorting).
 
 **Paired test, fine-tuned model against TF-IDF (macro-F1 difference, 95% bootstrap interval)**
 
@@ -171,17 +171,19 @@ The model is **overconfident**: its mean confidence (0.590 and 0.603) is higher 
 | Error analysis sample | 30 sampled mistakes of the natural file are in the CSV (24 one level off, 6 two levels off). **Draft** categories, not yet reviewed by the author: adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3. The 4 "other" rows all carry VulDB wording in the text ("classified as critical", "declared as problematic") that the model seems to follow; this is a draft observation, possible reason not tested. Draft file: `results/error_analysis_finetuned_05b_severity_test_draft.csv`. | `results/error_analysis_finetuned_05b_severity_test.csv` |
 | Answers with CVE ids | The re-run of the fine-tuned model saved ids for all 1,600 severity answers and reproduced the main scores exactly. The base-model re-runs (`zeroshot_05b_ids`, `fewshot_05b_ids`) also reproduce their main scores. | `results/finetuned_05b_probs.json` and the `*_ids.json` files |
 
-**Ablations (Tier 2, each 1 epoch).** Only the reference run `abl_r16_n4000` is done: severity macro-F1 0.383 (natural) and 0.466 (balanced), ATT&CK exact 0.176, 372 steps in 857 s. It uses 1 epoch while the main run uses 2, so it is not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)).
+**Ablations (Tier 2, each 1 epoch).** All 7 planned runs have result files. Each run has one seed, so a small difference may be noise. The runs use 1 epoch while the main run uses 2, so they are not in the result tables above ([stage 08](docs/stage-08-ablations/README.md#results-and-metrics)). Training time and loss of the 6 new runs are Pending.
 
 | Run (1 epoch) | Group | Planned steps | Natural macro-F1 / balanced macro-F1 / ATT&CK exact |
 |---|---|---|---|
-| `abl_r8_n4000` | rank | 375 | Pending |
+| `abl_r8_n4000` | rank | 375 | 0.381 / 0.480 / 0.066 |
 | `abl_r16_n4000` | rank | 375 | 0.383 / 0.466 / 0.176 |
-| `abl_r32_n4000` | rank | 375 | Pending |
-| `abl_r16_n2000` | size | 250 | Pending |
-| `abl_r16_n1000` | size | 187 | Pending |
-| `abl_cna16` | label source | 225 | Pending |
-| `abl_cna50` | label source | 225 | Pending |
+| `abl_r32_n4000` | rank | 375 | 0.375 / 0.473 / 0.270 |
+| `abl_r16_n2000` | size | 250 | 0.381 / 0.458 / 0.116 |
+| `abl_r16_n1000` | size | 187 | 0.285 / 0.362 / 0.113 |
+| `abl_cna16` | label source | 225 | 0.334 / 0.421 / 0.109 |
+| `abl_cna50` | label source | 225 | 0.303 / 0.405 / 0.113 |
+
+In this table ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32 (one seed). The label-source runs use 1,600 severity examples and are compared with each other only. Optional run outside the plan, `abl_natural_mix` (training file with the natural class mix): natural 0.421, balanced 0.362, MEDIUM answered 615 times for 510 true MEDIUM, LOW never answered correctly. One seed; see [stage 08](docs/stage-08-ablations/README.md).
 
 **How to read these results.** Each group changes one thing and keeps the rest fixed.
 - **Rank** (`abl_r8_n4000`, `abl_r16_n4000`, `abl_r32_n4000`): the size of the adapter. Does a bigger adapter help? Alpha changes with the rank (alpha = 2 x rank), as in the main run.
