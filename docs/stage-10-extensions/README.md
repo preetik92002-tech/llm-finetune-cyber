@@ -68,7 +68,7 @@ Natural-test macro-F1, one seed per point: 0.285, 0.381 and 0.383 for 1,000, 2,0
 
 Natural test file: expected calibration error 0.141. Mean confidence is 0.590 and accuracy 0.449, so the model is overconfident.
 
-The validation probabilities are **not saved anywhere yet**. The existing file `results/finetuned_05b_probs_predictions.jsonl` has probabilities for the two test files only. On Colab, after `$ADAPTER` and `$EVAL_ARGS` are set (cell 0.4):
+The validation probabilities are **not saved anywhere yet**. The existing file `results/finetuned_05b_probs_predictions.jsonl` has probabilities for the two test files only. On Colab, after `$ADAPTER` and `$EVAL_ARGS` are set (cell 0.4; if the adapter is not in Drive, upload the two adapter files with cell 0.4b first):
 
 ```
 !python -u src/evaluate.py --mode fine-tuned --adapter "$ADAPTER" $EVAL_ARGS --task severity --severity-test data/processed/severity_val.jsonl --save-label-probs --hallucination-n 0 --name finetuned_05b_val_probs

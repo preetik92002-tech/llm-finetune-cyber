@@ -258,6 +258,7 @@ Everything in this section is read from `results/*.json` and `results/*_predicti
 - [E09](../errors-and-fixes.md#e09): the evaluation script also needs the Colab packages.
 - [E25](../errors-and-fixes.md#e25): the predictions of the main evaluation have no CVE ids.
 - [E24](../errors-and-fixes.md#e24): TF-IDF is stronger than the fine-tuned 0.5B model on severity (a finding, not a failure).
+- [E29](../errors-and-fixes.md#e29): a placeholder adapter config hid a missing adapter in one Colab session. The notebooks now check for both adapter files.
 
 ## What was learned
 

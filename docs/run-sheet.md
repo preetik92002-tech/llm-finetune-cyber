@@ -99,7 +99,9 @@ Open `notebooks/colab_main_run.ipynb` in Colab and choose a T4 GPU runtime. Run 
 | 6 | 10-step test of `configs/qlora_05b.yaml`. | The printed lines: length check, task mix, plan, time estimate |
 | 7 | Full training. A checkpoint is saved to Drive every 100 steps. | The last 15 lines and the time estimate |
 | 8 | Resume after a disconnect. | The `Resuming from` line |
-| 9a, 9b, 9c | Evaluate zero-shot, few-shot (4 examples) and fine-tuned, on both severity test files and the ATT&CK test file. | The summary lines and any `WARNING` block |
+| 9a, 9b | Evaluate zero-shot and few-shot (4 examples), on both severity test files and the ATT&CK test file. | The summary lines and any `WARNING` block |
+| 9b2 (optional) | Upload `adapter_config.json` and `adapter_model.safetensors` if the adapter is not in Drive. Prints the size of each file. | The two file sizes |
+| 9c | Evaluate the fine-tuned model. First checks that the adapter folder holds both adapter files, and stops with a message if not. | The summary lines and any `WARNING` block |
 | 10 | Majority and TF-IDF baselines. | The printed lines |
 | 11 | Copy results and logs to Drive, make and download `results_download.zip`. | Nothing |
 | 12 | Print the final tables. | The whole output |
@@ -159,7 +161,7 @@ python src\baseline_tfidf.py
 
 It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example, with the CVE id). The paired test needs this file in the repository. The numbers in `results/baseline_tfidf.json` stay the same if the package versions are the same.
 
-**On Colab:** open `notebooks/colab_experiments.ipynb`. Cells 0.1 to 0.4 are the setup (GPU check, clone or pull, install, Drive and shared settings). They stop with a clear message if the main adapter is missing or was trained on another base model.
+**On Colab:** open `notebooks/colab_experiments.ipynb`. Cells 0.1 to 0.4 are the setup (GPU check, clone or pull, install, Drive and shared settings). They stop with a clear message if the adapter folder does not hold both `adapter_config.json` and `adapter_model.safetensors`, or if the adapter was trained on another base model. Cell 0.4b (optional) uploads the two files if Drive is full or not mounted. No cell creates an adapter or a config file.
 
 | Cell | Job | Paste back |
 |---|---|---|
@@ -193,6 +195,6 @@ Common errors of this part:
 | `has predictions without an 'id'` (cell 1.3) | The predictions file comes from an evaluation run before the id was saved | Run cell 1.2 again |
 | `The first tokens of the four labels are not all different` | The tokenizer gives two labels the same first token | Calibration cannot use this tokenizer. Tell me the message. |
 | `has no label_probs` (cell 1.9) | The evaluation was run without `--save-label-probs` | Run cell 1.2 |
-| `No adapter found in ...` (cell 0.4) | The main run is not finished or `ADAPTER` is wrong | Check the Drive folder of the main run |
+| `The adapter folder ... is not complete: ...` (cell 0.4, or cell 9c in the main notebook) | One of the two adapter files is missing or empty, the main run is not finished, or `ADAPTER` is wrong ([E29](errors-and-fixes.md#e29)) | Check the Drive folder of the main run, or upload the two files with cell 0.4b (cell 9b2 in the main notebook) |
 | `Not enough examples: class ..., source ...` (cell 2.1) | A class has too few examples of one label source | Lower `--per-class` or the CNA share, and tell me |
 | ARC-Easy download fails (cell 1.8) | No internet access or a Hub outage | Run the cell again later |
