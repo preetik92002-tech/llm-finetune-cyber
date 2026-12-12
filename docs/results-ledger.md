@@ -9,7 +9,7 @@ Every reported number of the project, with the file it comes from. This file is 
 - A smoke test or a `--max_steps` test (files in `results/smoke/`) is never a source here.
 - Tier 2 rows: every ablation has 1 epoch and one seed (42), so a small difference between two runs may be noise. What each ablation tests: see [stage 08](stage-08-ablations/README.md#results-and-metrics).
 
-92 of 117 facts are Done.
+113 of 120 facts are Done.
 
 | Group | Fact | Value | Source file | Status |
 |---|---|---|---|---|
@@ -102,31 +102,34 @@ Every reported number of the project, with the file it comes from. This file is 
 | Tier 1 | Expected calibration error (10 bins), balanced test | 0.119 | `results/calibration_finetuned_05b.json` | Done |
 | Tier 1 | Mean confidence / accuracy of the readable answers, balanced test | 0.603 / 0.484 | `results/calibration_finetuned_05b.json` | Done |
 | Tier 1 | Error analysis, 30 sampled mistakes: DRAFT category counts, not reviewed by the author | adjacent 11, text_too_vague 8, far 4, other 4, cna_style 3 | `results/error_analysis_finetuned_05b_severity_test_draft.csv` | Draft |
-| Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r8_n4000 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_r8_n4000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.381 / 0.397 / 0.352 | `results/abl_r8_n4000.json` | Done |
+| Tier 2 | Ablation abl_r8_n4000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.480 / 0.523 / 0.422 | `results/abl_r8_n4000.json` | Done |
+| Tier 2 | Ablation abl_r8_n4000 (1 epoch): ATT&CK exact / parent | 0.066 / 0.247 | `results/abl_r8_n4000.json` | Done |
 | Tier 2 | Ablation abl_r8_n4000 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_r8_n4000.json (file not found)` | Planned |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.383 / 0.394 / 0.356 | `results/abl_r16_n4000.json` | Done |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.466 / 0.503 / 0.417 | `results/abl_r16_n4000.json` | Done |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): ATT&CK exact / parent | 0.176 / 0.370 | `results/abl_r16_n4000.json` | Done |
 | Tier 2 | Ablation abl_r16_n4000 (1 epoch): training time in seconds / mean training loss / optimizer steps | 857 / 0.7638 / 372 | `results/ablations/train_abl_r16_n4000.json` | Done |
-| Tier 2 | Ablation abl_r32_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r32_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r32_n4000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_r32_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r32_n4000 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_r32_n4000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r32_n4000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.375 / 0.392 / 0.349 | `results/abl_r32_n4000.json` | Done |
+| Tier 2 | Ablation abl_r32_n4000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.473 / 0.504 / 0.432 | `results/abl_r32_n4000.json` | Done |
+| Tier 2 | Ablation abl_r32_n4000 (1 epoch): ATT&CK exact / parent | 0.270 / 0.448 | `results/abl_r32_n4000.json` | Done |
 | Tier 2 | Ablation abl_r32_n4000 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_r32_n4000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n2000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n2000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n2000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_r16_n2000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n2000 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_r16_n2000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r16_n2000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.381 / 0.425 / 0.334 | `results/abl_r16_n2000.json` | Done |
+| Tier 2 | Ablation abl_r16_n2000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.458 / 0.515 / 0.400 | `results/abl_r16_n2000.json` | Done |
+| Tier 2 | Ablation abl_r16_n2000 (1 epoch): ATT&CK exact / parent | 0.116 / 0.299 | `results/abl_r16_n2000.json` | Done |
 | Tier 2 | Ablation abl_r16_n2000 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_r16_n2000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n1000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_r16_n1000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n1000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_r16_n1000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_r16_n1000 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_r16_n1000.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_r16_n1000 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.285 / 0.297 / 0.266 | `results/abl_r16_n1000.json` | Done |
+| Tier 2 | Ablation abl_r16_n1000 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.362 / 0.383 / 0.325 | `results/abl_r16_n1000.json` | Done |
+| Tier 2 | Ablation abl_r16_n1000 (1 epoch): ATT&CK exact / parent | 0.113 / 0.310 | `results/abl_r16_n1000.json` | Done |
 | Tier 2 | Ablation abl_r16_n1000 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_r16_n1000.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna16 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna16.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna16 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_cna16.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna16 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_cna16.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_cna16 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.334 / 0.383 / 0.287 | `results/abl_cna16.json` | Done |
+| Tier 2 | Ablation abl_cna16 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.421 / 0.418 / 0.390 | `results/abl_cna16.json` | Done |
+| Tier 2 | Ablation abl_cna16 (1 epoch): ATT&CK exact / parent | 0.109 / 0.282 | `results/abl_cna16.json` | Done |
 | Tier 2 | Ablation abl_cna16 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_cna16.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna50 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | Pending | `results/abl_cna50.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna50 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | Pending | `results/abl_cna50.json (file not found)` | Planned |
-| Tier 2 | Ablation abl_cna50 (1 epoch): ATT&CK exact / parent | Pending | `results/abl_cna50.json (file not found)` | Planned |
+| Tier 2 | Ablation abl_cna50 (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.303 / 0.360 / 0.262 | `results/abl_cna50.json` | Done |
+| Tier 2 | Ablation abl_cna50 (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.405 / 0.454 / 0.365 | `results/abl_cna50.json` | Done |
+| Tier 2 | Ablation abl_cna50 (1 epoch): ATT&CK exact / parent | 0.113 / 0.290 | `results/abl_cna50.json` | Done |
 | Tier 2 | Ablation abl_cna50 (1 epoch): training time in seconds / mean training loss / optimizer steps | Pending | `results/ablations/train_abl_cna50.json (file not found)` | Planned |
+| Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): severity macro-F1, natural test (all / NVD / CNA) | 0.421 / 0.465 / 0.355 | `results/abl_natural_mix.json` | Done |
+| Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): severity macro-F1, balanced test (all / NVD / CNA) | 0.362 / 0.429 / 0.287 | `results/abl_natural_mix.json` | Done |
+| Tier 2 (optional, not in the plan) | abl_natural_mix (1 epoch): ATT&CK exact / parent | 0.155 / 0.322 | `results/abl_natural_mix.json` | Done |
