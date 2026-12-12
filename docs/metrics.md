@@ -256,17 +256,17 @@ Each ablation is **1 epoch**; the main run is 2 epochs, so the two are never in 
 
 | Run | Epochs | LoRA rank | Severity examples | Severity macro-F1, natural (all / NVD / CNA) | Balanced (all) | ATT&CK exact / parent | Steps, time, mean loss | Source |
 |---|---|---|---|---|---|---|---|---|
-| abl_r8_n4000 | 1 | 8 | 4,000 | 0.381 / 0.397 / 0.352 | 0.480 | 0.066 / 0.247 | Pending (375 steps planned) | `results/abl_r8_n4000.json` |
+| abl_r8_n4000 | 1 | 8 | 4,000 | 0.381 / 0.397 / 0.352 | 0.480 | 0.066 / 0.247 | 372, 872 s, 0.8251 | `results/abl_r8_n4000.json`, `results/ablations/train_abl_r8_n4000.json` |
 | abl_r16_n4000 | 1 | 16 | 4,000 | 0.383 / 0.394 / 0.356 | 0.466 | 0.176 / 0.370 | 372, 857 s, 0.7638 | `results/abl_r16_n4000.json`, `results/ablations/train_abl_r16_n4000.json` |
-| abl_r32_n4000 | 1 | 32 | 4,000 | 0.375 / 0.392 / 0.349 | 0.473 | 0.270 / 0.448 | Pending (375 steps planned) | `results/abl_r32_n4000.json` |
-| abl_r16_n2000 | 1 | 16 | 2,000 | 0.381 / 0.425 / 0.334 | 0.458 | 0.116 / 0.299 | Pending (250 steps planned) | `results/abl_r16_n2000.json` |
-| abl_r16_n1000 | 1 | 16 | 1,000 | 0.285 / 0.297 / 0.266 | 0.362 | 0.113 / 0.310 | Pending (187 steps planned) | `results/abl_r16_n1000.json` |
-| abl_cna16 | 1 | 16 | 1,600 (16% CNA) | 0.334 / 0.383 / 0.287 | 0.421 | 0.109 / 0.282 | Pending (225 steps planned) | `results/abl_cna16.json` |
-| abl_cna50 | 1 | 16 | 1,600 (50% CNA) | 0.303 / 0.360 / 0.262 | 0.405 | 0.113 / 0.290 | Pending (225 steps planned) | `results/abl_cna50.json` |
+| abl_r32_n4000 | 1 | 32 | 4,000 | 0.375 / 0.392 / 0.349 | 0.473 | 0.270 / 0.448 | 372, 881 s, 0.7153 | `results/abl_r32_n4000.json`, `results/ablations/train_abl_r32_n4000.json` |
+| abl_r16_n2000 | 1 | 16 | 2,000 | 0.381 / 0.425 / 0.334 | 0.458 | 0.116 / 0.299 | 248, 593 s, 0.9468 | `results/abl_r16_n2000.json`, `results/ablations/train_abl_r16_n2000.json` |
+| abl_r16_n1000 | 1 | 16 | 1,000 | 0.285 / 0.297 / 0.266 | 0.362 | 0.113 / 0.310 | 187, 426 s, 1.0601 | `results/abl_r16_n1000.json`, `results/ablations/train_abl_r16_n1000.json` |
+| abl_cna16 | 1 | 16 | 1,600 (16% CNA) | 0.334 / 0.383 / 0.287 | 0.421 | 0.109 / 0.282 | 225, 545 s, 1.0117 | `results/abl_cna16.json`, `results/ablations/train_abl_cna16.json` |
+| abl_cna50 | 1 | 16 | 1,600 (50% CNA) | 0.303 / 0.360 / 0.262 | 0.405 | 0.113 / 0.290 | 225, 530 s, 0.9728 | `results/abl_cna50.json`, `results/ablations/train_abl_cna50.json` |
 
-One seed per run. Small differences (for example 0.381 and 0.383) may be noise, and no paired test was run between ablation runs. ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32 in this table (one seed each). The two label-source runs (1,600 severity examples) are compared with each other only. Steps, time and mean loss of the six new runs are in `results/ablations/train_abl_*.json`, which are not imported yet, so they stay Pending.
+One seed per run. Small differences (for example 0.381 and 0.383) may be noise, and no paired test was run between ablation runs. ATT&CK exact match is 0.066, 0.176 and 0.270 for rank 8, 16 and 32 in this table (one seed each). The two label-source runs (1,600 severity examples) are compared with each other only. The steps, time and mean loss columns come from the training files. The mean loss uses different data in each run, so it is not a quality score. For the planned and measured steps see [stage 08](stage-08-ablations/README.md#results-and-metrics).
 
-**Optional, outside the plan: `abl_natural_mix`** (1 epoch, rank 16, 4,000 severity examples with the natural class mix, 2,000 ATT&CK examples). Source: `results/abl_natural_mix.json`.
+**Optional, outside the plan: `abl_natural_mix`** (1 epoch, rank 16, 4,000 severity examples with the natural class mix, 2,000 ATT&CK examples). Source: `results/abl_natural_mix.json`, `results/ablations/train_abl_natural_mix.json` (371 steps, 862 s, mean loss 0.7532).
 
 | Test | Macro-F1 (all / NVD / CNA) | Accuracy | MEDIUM true / predicted | MEDIUM precision / recall | LOW recall |
 |---|---|---|---|---|---|
