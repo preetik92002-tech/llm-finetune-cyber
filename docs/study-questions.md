@@ -41,7 +41,7 @@ With fp16 mixed precision the loss is multiplied by a large scale before the bac
 Linear warmup to 0.0002 over 30 real steps (the rate grows by about 0.0000067 per step), reached at logged step 34 because 3 steps were skipped, then cosine decay to almost 0 (1.5e-8 at step 744).
 
 **11. The plan said 750 steps, the run had 744. Why?**
-Likely cause, not confirmed. 50 training examples are longer than 512 tokens, and in all 50 the prompt alone already fills the 512 tokens, so the whole answer is cut. Their labels are fully masked, and TRL's step "Dropping fully masked examples" would remove them. 5,950 examples left, 1,488 batches of 4, 372 steps per epoch, 744 for 2 epochs. The log shows epoch 1.0 at step 372 but not how many examples were dropped.
+Dropped count confirmed, cause not confirmed. TRL's step "Dropping fully masked examples" removed 50 of 6,000 examples (cell 1.11), which leaves 5,950, 1,488 batches of 4, 372 steps per epoch and 744 for 2 epochs. The idea that the prompt of each of the 50 fills all 512 tokens is not supported: the author's check found 0 prompts longer than 512 tokens. Why 50 examples were fully masked is not known.
 
 ## Evaluation
 

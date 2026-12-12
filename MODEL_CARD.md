@@ -79,7 +79,7 @@ Settings of the main run, from `configs/qlora_05b.yaml`. Source of the results: 
 | Seed | 42 (one run) |
 | Hardware | Google Colab, Tesla T4, fp16, Python 3.13 |
 | Libraries | torch 2.14.1+cu130, transformers 5.24.1, trl 1.19.0, peft 0.22.0, bitsandbytes 0.50.2, datasets 5.0.1, accelerate 1.16.0, scikit-learn 1.6.1 |
-| Optimizer steps | 744 (the plan said 750; likely cause: 50 examples longer than 512 tokens lose their whole answer and are dropped; not confirmed) |
+| Optimizer steps | 744 (the plan said 750; TRL dropped 50 of 6,000 fully masked examples, confirmed; why they were fully masked is not confirmed) |
 | Training time | 1746 s |
 | Mean training loss | 0.5353 |
 
