@@ -161,7 +161,7 @@ python src\baseline_tfidf.py
 
 It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example, with the CVE id). The paired test needs this file in the repository. The numbers in `results/baseline_tfidf.json` stay the same if the package versions are the same.
 
-**On Colab:** open `notebooks/colab_experiments.ipynb`. Cells 0.1 to 0.4 are the setup (GPU check, clone or pull, install, Drive and shared settings). They stop with a clear message if the adapter folder does not hold both `adapter_config.json` and `adapter_model.safetensors`, or if the adapter was trained on another base model. Cell 0.4b (optional) uploads the two files if Drive is full or not mounted. No cell creates an adapter or a config file.
+**On Colab:** open `notebooks/colab_experiments.ipynb`. **Do not use Run all.** Cells 0.1 to 0.4 are the setup (GPU check, clone or pull, install, adapter and shared settings). Drive is used only to read the adapter: nothing is written to Drive. Logs, ablation adapters and results stay in `/content` (`/content/logs`, `/content/ablations`, `results/`), so download the zip at the end of each part. Cell 0.4 uses the adapter in `/content/drive/MyDrive/cyber-slm/qlora_05b` if it holds both adapter files, and otherwise `/content/qlora_05b`, which cell 0.4b fills from your upload. They stop with a clear message if the adapter folder does not hold both `adapter_config.json` and `adapter_model.safetensors`, or if the adapter was trained on another base model. Cell 0.4b (optional) uploads the two files if Drive is full or not mounted. No cell creates an adapter or a config file.
 
 | Cell | Job | Paste back |
 |---|---|---|
@@ -175,11 +175,26 @@ It writes `results/baseline_tfidf_predictions.jsonl` (one line per test example,
 | 1.7 | 4-bit against fp16 | Printed lines |
 | 1.8 | Forgetting check on ARC-Easy | The printed line |
 | 1.9 | Calibration | Printed lines |
-| 1.10 | Save the Tier 1 results (zip download) | Nothing |
+| 1.9b | Probabilities of the fine-tuned model on the **validation** file (never a test file), zipped as `val_probs.zip` and downloaded. Needed by `src/posthoc_correction.py`. | The last 10 lines |
+| 1.10 | Save the Tier 1 results (zip download, nothing copied to Drive) | Nothing |
 | 2.1 to 2.4 | Label-source sets, plan, ablation runs (`RUN_NAMES`), table and charts | The last 20 lines of 2.3 and the table of 2.4 |
-| 2.5 | Results ledger, save the Tier 2 results (zip download) | The ledger table |
+| 2.5 | Results ledger, save the Tier 2 results (zip download, nothing copied to Drive) | The ledger table |
 
-Time: every experiment is "unknown until measured". Plan one or two per 2-hour session. If the session disconnects, run cells 0.2 and 0.4 again. A finished experiment is not repeated (ablations skip runs that have a result file; add `--resume` to continue a training run).
+Time: every experiment is "unknown until measured". Plan one or two per 2-hour session. If the session disconnects, `/content` is gone: run cells 0.2, 0.4 (or 0.4b) again, and a training run starts from the beginning, because its checkpoints were in `/content/ablations`.
+
+**Cells that are already done (do not run them again).** Each has its result file in `results/`:
+
+| Cells | Result file |
+|---|---|
+| 1.1 | `results/baseline_tfidf_predictions.jsonl` |
+| 1.2, 1.2b | `results/finetuned_05b_probs.json`, `results/zeroshot_05b_ids.json`, `results/fewshot_05b_ids.json` |
+| 1.3 | `results/significance_finetuned_vs_tfidf.json` |
+| 1.4 | Display only (reads existing results). Nothing to run. |
+| 1.5 | `results/error_analysis_finetuned_05b_severity_test.csv` (the draft labels are Pending your review) |
+| 1.6, 1.7, 1.8, 1.9 | `results/merge_check.json`, `results/precision_compare.json`, `results/forgetting_arc_easy.json`, `results/calibration_finetuned_05b.json` |
+| 2.1 to 2.4, 2.4b, 2.4c | `results/abl_*.json`, `results/ablations.md`, `results/abl_natural_mix.json`, `results/abl_r16_n1000_seed43.json`, `results/abl_r16_n1000_seed44.json` |
+
+**Cells still needed:** 0.1 to 0.4 (and 0.4b if the adapter is not in Drive), then **1.9b**. Cell 1.11 was run once with a placeholder adapter folder, so its adapter-folder part is Pending ([E29](errors-and-fixes.md#e29)); the result file `results/finetuned_05b_val_probs_predictions.jsonl` does not exist yet.
 
 **After Colab, on the laptop:**
 

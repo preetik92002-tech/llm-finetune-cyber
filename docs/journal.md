@@ -468,3 +468,5 @@ Commit: `f004ff8` (14:45).
 **What is still open.** Everything in the blockers table. Nothing was marked Done without its file.
 
 **What I learned.** Check for the file that matters (the weights), not for a small config. A placeholder makes the failure appear later and in other cells.
+
+**Colab with a full Drive (session 25, later).** In `notebooks/colab_experiments.ipynb`, Drive is now used only to read the adapter. Cell 0.4 uses `/content/drive/MyDrive/cyber-slm/qlora_05b` when both adapter files are there, and otherwise `/content/qlora_05b` (cell 0.4b). Logs, ablation adapters and results stay in `/content`; the copies to Drive in cells 1.10 and 2.5 are removed and only the zip download is kept. New cell 1.9b computes probabilities on the validation file (never a test file) and downloads `val_probs.zip`. The notebook says not to use Run all, and `docs/run-sheet.md` lists the cells that are already done. Cost: a disconnect now loses unfinished training runs, because their checkpoints are no longer on Drive. Not run on Colab.
